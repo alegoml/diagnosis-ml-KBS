@@ -21,8 +21,10 @@ decisions: 2026-10-14-documentation-system, 2026-10-14-shared-ai-instructions, 2
   first assumed `.claude/settings.local.json` had been committed; `git ls-files` showed
   it never was (it was ignored by a global setting on Alex's machine), so the project
   `.gitignore` now ignores it for everyone.
-- Agreed commit convention: commits are authored by the human who owns the task; AI
-  help is declared with an `Assisted-by:` trailer instead of `Co-Authored-By`.
+- Agreed commit convention: commits are authored by the human who owns the task and
+  carry no AI attribution; AI usage is documented in the journal entries. (The first two
+  commits of this branch still have an `Assisted-by:` trailer from an earlier version
+  of the convention.)
 
 ## Why
 - No conflicts were found between the brief and the statement.
@@ -70,8 +72,8 @@ Risks identified for later work:
 
 ## Next steps and open questions
 - Alex reviews these files and updates `human_review` (and this section if anything changes).
-- Add the remaining teammate as a GitHub collaborator (one was already added on
-  2026-10-14); decide whether to protect `main`.
+- Add Bernie as a GitHub collaborator (Chacaraz was added on 2026-10-14); decide
+  whether to protect `main`.
 - Draft the project plan as a team: knowledge-acquisition process (how rules are
   extracted from the sources), milestones and role split.
 - Write a short Git guide for the team (branch, commit, pull request, review).

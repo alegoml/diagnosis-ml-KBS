@@ -70,9 +70,8 @@ See `docs/README.md` for the full documentation map.
 - Open a pull request; another teammate reviews it before merging.
 - Commit messages in English, imperative mood ("Add rule schema", not "Added").
 - Commits are always authored by the human team member who owns the task, even when an
-  AI tool runs the command. Do not add the AI as author or `Co-Authored-By`. Instead,
-  when an AI tool helped, end the message with a trailer naming it, e.g.
-  `Assisted-by: Claude Code (claude-opus-5-5)` or `Assisted-by: Codex`.
+  AI tool runs the command. Do not add AI attribution to commits (no `Co-Authored-By`,
+  no `Assisted-by`): AI usage is documented in the task's journal entry instead.
 
 ## Repository layout
 
