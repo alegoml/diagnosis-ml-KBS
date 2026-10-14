@@ -17,8 +17,10 @@ decisions: 2026-10-14-documentation-system, 2026-10-14-shared-ai-instructions, 2
 - Alex answered the questions (see *Why*) and the documentation system was created:
   `AGENTS.md`, `CLAUDE.md`, `docs/README.md`, `docs/journal/` and `docs/decisions/`
   (each with a README and a template), three decision records and this entry.
-- Added a `.gitignore` and stopped tracking `.claude/settings.local.json` (personal
-  editor settings that had been committed in the initial commit).
+- Added a `.gitignore` (personal AI settings, Python caches, `.env`, OS files). The AI
+  first assumed `.claude/settings.local.json` had been committed; `git ls-files` showed
+  it never was (it was ignored by a global setting on Alex's machine), so the project
+  `.gitignore` now ignores it for everyone.
 - Agreed commit convention: commits are authored by the human who owns the task; AI
   help is declared with an `Assisted-by:` trailer instead of `Co-Authored-By`.
 
