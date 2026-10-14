@@ -1,0 +1,21 @@
+# Documentation map
+
+| Path | What it contains | Who writes it |
+|---|---|---|
+| `project-brief.md` | Original idea and working principles (written before any code) | Team |
+| `course/` | Official course material. The statement always wins. | Professor |
+| `journal/` | One entry per task: what was done, by whom, why, how it was verified, what we learned, AI usage, next steps | The member responsible for the task (with AI help) |
+| `decisions/` | Decision records: context, options considered, the choice and its consequences | Whoever takes the decision |
+
+## Why this structure
+
+- **No merge conflicts.** Every task creates *new* files named by date and author, so
+  three people working in parallel never edit the same file.
+- **Easy to compile into the IEEE report.** Each journal entry starts with a small
+  header of `key: value` lines (date, author, area, AI tool...). A script can collect
+  them into tables for the *Methodology* and *Contribution of Authors* sections.
+- **Transparent AI use.** The course allows AI if it is documented; every entry says
+  which tool helped, what the human accepted, changed or rejected, and how they checked it.
+
+The full rules for AI assistants are in `../AGENTS.md`. The rationale is in
+`decisions/2026-10-14-documentation-system.md`.
