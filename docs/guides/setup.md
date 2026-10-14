@@ -124,10 +124,15 @@ git switch -c docs/setup-<yourname>      # create your branch for this task
    git commit -m "Add setup journal entry for <yourname>"
    git push -u origin docs/setup-<yourname>
    ```
-3. Open the pull request on GitHub (the link appears in the `git push` output) and add a
-   teammate as reviewer.
-4. After approval: **Squash and merge**, then **Delete branch**. Locally:
-   `git switch main && git pull`.
+3. Open the pull request on GitHub (the link appears in the `git push` output). You do
+   **not** need to add a reviewer: GitHub requests Alex's review automatically (he is
+   the code owner, see `.github/CODEOWNERS`), and his approval is required to merge.
+   You may also add the other teammate so they can read and comment.
+4. After Alex approves: **Squash and merge** (the only option allowed; the branch is
+   deleted automatically). Locally: `git switch main && git pull`.
+
+Note: `main` is protected. `git push` to `main` is rejected by GitHub; always work on a
+branch.
 
 ## Daily routine
 
