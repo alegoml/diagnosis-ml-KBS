@@ -38,7 +38,7 @@ that knowledge comes from.
    commands, show them and explain what each one does.
 6. **Language.** Talk to the humans in **Spanish**. Everything written in the repo (code,
    comments, docs, commit messages) is in **English**.
-7. **Cross-platform.** Two members use macOS and one uses Windows. Use `pathlib` for
+7. **Cross-platform.** Alex and Chacaraz use macOS; Bernie uses Windows. Use `pathlib` for
    paths, avoid shell-specific scripts, and prefer tools that work on both (uv, Python).
 
 ## Documentation is part of every task (mandatory)
@@ -90,6 +90,7 @@ docs/
   course/            Official course material (statement)
   journal/           One entry per task: what, who, why, verification, AI usage
   decisions/         Decision records: options considered and the choice made
+  guides/            How-to guides for the team (setup, ...)
 ```
 
 Planned (not created yet): a Python package `doctor_ml` (knowledge base, inference
