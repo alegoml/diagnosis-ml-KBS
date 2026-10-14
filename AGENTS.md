@@ -18,6 +18,7 @@ that knowledge comes from.
   statement always wins** over any other document. If you see a conflict, tell the team.
 - Milestones: **27 Oct 2026** proposal presentation with a working prototype;
   **9 Dec 2026** final code, presentation and IEEE report.
+- **Current plan, scope and roles: `docs/plan.md`.** Read it before starting a task.
 
 ## How to work with the team
 
