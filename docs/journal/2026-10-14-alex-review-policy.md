@@ -19,6 +19,11 @@ decisions: 2026-10-14-review-policy
   role as a pull-request-only bypass and enabled "require review from code owners".
 - Added `.github/CODEOWNERS` (`* @alegoml`), the decision record and an update of the
   Git workflow section in `AGENTS.md`.
+- Reviewer requests: GitHub requests Alex automatically on his teammates' pull requests
+  (CODEOWNERS), but nobody on Alex's own. `AGENTS.md` now tells AI tools to request
+  Chacaraz and Bernie when opening a pull request for Alex (reading and commenting only;
+  their approval does not unblock merges). Adding them to CODEOWNERS was rejected
+  because it would make their approval count.
 
 ## Why
 The AI checked the repository and found that `main` was not protected: pull requests
