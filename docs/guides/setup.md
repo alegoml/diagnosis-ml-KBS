@@ -60,6 +60,12 @@ cd diagnosis-ml-KBS
 Check: `git log --oneline` shows the commit
 `Add documentation system and shared AI instructions (#1)`.
 
+To open the project in VS Code, run `code .` inside the project folder (`.` means "this
+folder"). If you get `command not found: code` on macOS: open VS Code, press
+`Cmd + Shift + P`, run **Shell Command: Install 'code' command in PATH**, and reopen the
+terminal. Alternatively use *File → Open Folder…*. Always open the **project folder**,
+not a single file, so that Git and your AI tool see the whole repository.
+
 ## 5. Install uv (the project's Python manager)
 
 uv installs the right Python version by itself; you do not need to install Python
@@ -122,6 +128,30 @@ git switch -c docs/setup-<yourname>      # create your branch for this task
    teammate as reviewer.
 4. After approval: **Squash and merge**, then **Delete branch**. Locally:
    `git switch main && git pull`.
+
+## Daily routine
+
+`git clone` is done only once. After that, `git pull` downloads only the new changes.
+
+```bash
+git status                     # first thing: which branch am I on? unsaved changes?
+```
+
+**Starting a new task:** always start from an up-to-date `main`.
+
+```bash
+git switch main && git pull    # get what teammates have merged
+git switch -c feat/my-task     # create your branch from that fresh main
+```
+
+**Continuing a task:** stay on your branch (`git switch feat/my-task`). Only if you need
+something that was merged into `main` meanwhile, bring it into your branch:
+
+```bash
+git switch main && git pull    # update main
+git switch feat/my-task        # back to your branch
+git merge main                 # bring main's new changes into your branch
+```
 
 ## Troubleshooting
 

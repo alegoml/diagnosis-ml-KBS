@@ -15,7 +15,9 @@ decisions: none
 - Added `docs/guides/setup.md`: step-by-step setup for macOS (Alex, Chacaraz) and
   Windows (Bernie): Git, identity, GitHub CLI authentication, cloning, uv, AI tool
   (Claude Code or Codex), a check that the AI loaded `AGENTS.md`, and a practice pull
-  request.
+  request. Added later in the same pull request: how to open the project in VS Code
+  (`code .`) and a "daily routine" section (when to `pull` and how to update a branch
+  with `main`).
 - Added `.gitattributes` with `* text=auto` so line endings are stored as LF and
   converted per OS on checkout.
 - Updated the documentation map (`docs/README.md`) and the layout in `AGENTS.md`.
