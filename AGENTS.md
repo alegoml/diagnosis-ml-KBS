@@ -71,6 +71,10 @@ See `docs/README.md` for the full documentation map.
   owner); Alex may merge his own pull requests without approval. Everyone is still
   encouraged to read and comment on the others' pull requests. Only *Squash and merge*
   is allowed. Details: `docs/decisions/2026-10-14-review-policy.md`.
+- Requesting reviewers: pull requests by Chacaraz or Bernie request Alex's review
+  automatically (CODEOWNERS). When an AI tool opens a pull request **for Alex**, it must
+  request review from Chacaraz and Bernie so they can read and comment on it:
+  `gh pr create --reviewer joelalcarazclaret-scape,bernat11vicens-source ...`
 - Commit messages in English, imperative mood ("Add rule schema", not "Added").
 - Commits are always authored by the human team member who owns the task, even when an
   AI tool runs the command. Do not add AI attribution to commits (no `Co-Authored-By`,
