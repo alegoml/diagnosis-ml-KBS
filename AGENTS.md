@@ -64,10 +64,13 @@ See `docs/README.md` for the full documentation map.
 
 ## Git workflow (summary)
 
-- `main` must always work. Nobody commits directly to `main`.
+- `main` must always work. Nobody commits directly to `main` (GitHub blocks it).
 - One branch per task, named `<type>/<short-description>`, where type is `feat`, `fix`,
   `docs`, `test` or `chore` (e.g. `docs/documentation-system`).
-- Open a pull request; another teammate reviews it before merging.
+- Open a pull request. Every pull request needs **Alex's approval** (he is the code
+  owner); Alex may merge his own pull requests without approval. Everyone is still
+  encouraged to read and comment on the others' pull requests. Only *Squash and merge*
+  is allowed. Details: `docs/decisions/2026-10-14-review-policy.md`.
 - Commit messages in English, imperative mood ("Add rule schema", not "Added").
 - Commits are always authored by the human team member who owns the task, even when an
   AI tool runs the command. Do not add AI attribution to commits (no `Co-Authored-By`,
