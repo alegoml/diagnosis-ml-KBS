@@ -1,7 +1,7 @@
 ---
 date: 2026-10-14
-status: proposed
-deciders: Alex (to be confirmed by Bernie and Chacaraz at the kickoff meeting, 15 Oct)
+status: accepted
+deciders: Alex, Bernie, Chacaraz (confirmed at the kickoff meeting, 15 Oct)
 ---
 
 # Role split: cross matrix of components and pitfall families

@@ -2,8 +2,8 @@
 
 > Living document: it describes the **current** plan. When the plan changes, update this
 > file in a pull request and record the reason in a decision record (`docs/decisions/`).
-> Last updated: 2026-10-14 (first version, to be confirmed at the kickoff meeting on
-> 15 Oct).
+> Last updated: 2026-10-16 (confirmed at the kickoff meeting on 15 Oct, with the
+> professor's answer about the prototype).
 
 ## 1. Goal
 
@@ -42,9 +42,10 @@ Design rules:
 - **The engine knows nothing about the interface.** It receives facts and returns
   conclusions plus a trace. The terminal prototype, the future web and the tests all use
   the same engine.
-- **Two contracts are agreed before parallel work starts:** (1) the JSON format of a
-  rule; (2) the engine's input/output (facts in, conclusions + trace out). With them,
-  each person can work on their part using fake data.
+- **Three contracts are agreed before parallel work starts:** (1) the fact vocabulary
+  (`facts.json`); (2) the JSON format of a rule (`rules.json`); (3) the engine's
+  input/output (facts in, conclusions + trace out). With them, each person can work on
+  their part using fake data. Proposal: `docs/contracts.md` (pull request #6).
 
 ## 3. How rules are obtained (knowledge acquisition)
 
@@ -73,40 +74,56 @@ test cases of **another member's family**, so nobody evaluates their own rules.
 
 Everyone: reviews the others' pull requests, presents their own component and family,
 writes the report sections of their component, and writes a journal entry per task.
-Status: proposed by Alex on 14 Oct, to be confirmed at the kickoff meeting (15 Oct).
+Status: confirmed at the kickoff meeting (15 Oct).
 
-## 5. Prototype for 27 October (very simple)
+Other owners for 27 Oct, agreed at the same meeting:
+
+| Task | Owner |
+|---|---|
+| Project skeleton (uv, `doctor_ml` package, pytest) | Alex |
+| Mockup of the future web interface | Chacaraz |
+| Evaluation plan (for the slides) | Bernie |
+| Slide template | Bernie |
+| Demo video | Chacaraz |
+
+## 5. Prototype for 27 October (option B, mockup as fallback)
 
 The proposal presentation evaluates the idea: clarity, feasibility, understanding of
-expert systems and visual quality. The prototype only has to show that the system
-reasons.
+expert systems and visual quality. The professor answered by email on 15 Oct that a
+mockup or a partially working prototype is enough. We still aim for a small system that
+really reasons, because it shows the expert-system principles best and the engine is
+needed for the final delivery anyway. Decision:
+`decisions/2026-10-15-prototype-scope-option-b.md`.
 
-- **6 rules** (2 per family) in a JSON file, at least one chain through an intermediate fact.
-- **Engine:** forward chaining, certainty-factor combination, "how" trace.
-- **Terminal program:** asks the questions, prints the diagnosis, confidence, fix,
-  source and how it got there.
-- **2 demo cases**, plus a recorded video of the demo as a backup.
+- **Minimum:** one rule per family (3 rules), plus one rule that concludes an
+  intermediate fact if none of them does, so there is at least one chain (3-4 rules in
+  total). Engine with forward chaining and certainty factors. Terminal program that asks
+  the questions and prints the diagnosis, confidence, fix and source.
+- **Extras, if time allows:** up to 6 rules, the "how did you conclude that?" trace in
+  the terminal, 2 demo cases, a recorded video of the demo.
+- **Fallback:** if the minimum does not work end to end at noon on Sat 24 Oct, we
+  present a mockup of the workflow instead.
 - **Slides:** domain and motivation, objectives and scope, knowledge base, a **mockup of
   the future web interface** (including the reasoning graph), planned APIs (none
   required; optional LLM), evaluation plan, prototype demo.
 
 ## 6. Calendar
 
-Availability: 4-8 h per person per week. Exams until **Thursday 22 Oct**, so most of the
-prototype work happens on **Fri 23 - Sun 25**. The days before only prepare the ground,
-so that nobody waits for anybody on the 23rd.
+Availability: 4-8 h per person per week. Exams until **Thursday 22 Oct**. At the kickoff
+meeting the team agreed to start working on **Fri 23 Oct**; before that, only Alex
+prepares the project skeleton. The contracts are already written (pull request #6), so
+the morning of the 23rd only has to approve them.
 
 | When | What | Who |
 |---|---|---|
-| **Thu 15 Oct** | Kickoff meeting: confirm plan, roles and calendar | All |
-| 15-18 Oct (light) | Setup + practice pull request | Bernie, Chacaraz |
-| 15-18 Oct (light) | Propose contract 1 (rule JSON format) and contract 2 (engine input/output) | Alex (all review) |
-| 15-18 Oct (light) | Project skeleton (uv, `doctor_ml` package, pytest) | To decide at kickoff |
-| 15-22 Oct (light) | Skim the sources of your family; pick 2 candidate rules (knowledge cards) | Each member |
-| 19-22 Oct | Exams: only short messages in the group chat | All |
-| **Fri 23 Oct** | Engine + tests · terminal program (with fake engine output first) · fact list + demo cases · 2 rules + tests each | Alex · Chacaraz · Bernie · all |
-| **Sat 24 Oct** | Integration: demo working end to end. Web mockup. Evaluation plan. **Feature freeze at night.** | All |
-| **Sun 25 Oct** | Slides (each member their part), demo video | All |
+| **Thu 15 Oct** | Kickoff meeting: plan, roles, scope and calendar confirmed (done) | All |
+| 16-22 Oct | Project skeleton (uv, `doctor_ml` package, pytest) | Alex |
+| 16-22 Oct | Exams. Reading the contracts (pull request #6) is optional | All |
+| 16-22 Oct (recommended, 20 min) | Check that the setup guide works on Windows | Bernie |
+| **Fri 23 Oct, morning** (together, about 2 h) | Approve the contracts · each member picks 1 rule of their family and writes its knowledge card · Alex builds `facts.json` | All · Alex |
+| **Fri 23 Oct, afternoon** | Engine + tests · terminal program (with fake engine output first) · demo cases · each member's rule with its examples | Alex · Chacaraz · Bernie · all |
+| **Sat 24 Oct** | Integration. **Noon: go/no-go** (works end to end: option B; otherwise: mockup). Afternoon: web mockup, evaluation plan. **Feature freeze at night.** | All · Chacaraz · Bernie |
+| **Sun 25 Oct** | Slides on Bernie's template (each member their part), demo video | All · Chacaraz |
 | **Mon 26 Oct** | Timed rehearsal + practice questions | All |
 | **Tue 27 Oct** | **Proposal presentation** | All |
 
@@ -122,22 +139,26 @@ After 27 Oct (tentative, to be reviewed after the presentation):
 ## 7. Coordination
 
 - Group chat: a short message every 2 days: *done X, next Y, blocked by Z*.
-- Short syncs: Mon 19 Oct (messages only, exams) and Sat 24 Oct (integration check).
+- Working sessions: Fri 23 Oct morning (all together: contracts, rules, facts) and
+  Sat 24 Oct noon (integration check and go/no-go).
 - All work through branches and pull requests (`docs/guides/setup.md`).
 
 ## 8. Risks
 
 | Risk | Mitigation |
 |---|---|
-| Only 3 working days before the presentation | Contracts and skeleton ready before the exams; very small scope; feature freeze on Sat 24 |
+| Only 2-3 working days before the presentation | Contracts written and skeleton ready before 23 Oct; minimum of 3-4 rules; go/no-go at noon on Sat 24 with a mockup as accepted fallback; feature freeze on Sat 24 |
+| The Fri 23 morning session runs long (nobody can write rules before it ends) | Contracts readable in advance (pull request #6); one rule per member; work together, not over chat |
 | Custom web is too ambitious | Not needed for 27 Oct (mockup only); engine stays independent; Streamlit as fallback |
 | AI-generated code nobody can explain | Each owner must be able to explain their code in the Q&A; review every pull request |
 | Thresholds presented as if they came from papers | Every rule separates the source of the concept from our threshold choice |
 | Evaluation biased by the rule authors | Cross matrix: test patients designed by another member |
-| Windows/Codex setup untested | Bernie follows the setup guide early and reports problems |
+| Windows/Codex setup untested | Bernie checks the setup guide before 23 Oct (recommended) and reports problems |
 
 ## 9. Open questions
 
-- Who builds the project skeleton?
-- Do we rotate components after 27 Oct?
-- Are there exams or other deadlines in late November / early December?
+- Do we rotate components after 27 Oct? (Decide after the presentation.)
+- There will be some exams or deadlines in late November / early December; dates not
+  known yet. Adjust the calendar after 27 Oct when they are.
+- Who writes the general sections of the IEEE report (Abstract, Introduction, Related
+  Work, Discussion, Conclusion)? (Decide after 27 Oct.)
