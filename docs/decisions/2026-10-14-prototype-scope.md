@@ -1,6 +1,6 @@
 ---
 date: 2026-10-14
-status: accepted
+status: superseded by 2026-10-14-reduced-prototype-scope
 deciders: Alex
 ---
 
