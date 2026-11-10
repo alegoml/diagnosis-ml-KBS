@@ -3,11 +3,13 @@
 | Path | What it contains | Who writes it |
 |---|---|---|
 | `project-brief.md` | Original idea and working principles (written before any code) | Team |
+| `plan.md` | Current plan: scope, architecture, roles, calendar, risks. Kept up to date. | Team |
 | `contracts.md` | Formats every part of the system relies on: facts, rules, engine input/output | Alex proposes; whole team approves |
 | `course/` | Official course material. The statement always wins. | Professor |
 | `journal/` | One entry per task: what was done, by whom, why, how it was verified, what we learned, AI usage, next steps | The member responsible for the task (with AI help) |
 | `decisions/` | Decision records: context, options considered, the choice and its consequences | Whoever takes the decision |
 | `guides/` | How-to guides for the team (e.g. `setup.md`: environment set-up on macOS and Windows) | Team |
+| `research/` | Background research (verified sources, related work, fact checks), dated. Raw material for knowledge cards and the report; check a quote in its source before citing it | Whoever asked for it (often with AI help, stated at the top of each file) |
 
 ## Why this structure
 

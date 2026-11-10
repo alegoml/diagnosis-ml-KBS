@@ -1,7 +1,7 @@
 ---
 date: 2026-10-15
-status: proposed
-deciders: Alex (to be approved by Bernie and Chacaraz, at the latest on 23 Oct)
+status: accepted
+deciders: Alex (Bernie and Chacaraz read the contracts on 25 Oct; merged on 2026-11-10)
 ---
 
 # Knowledge-base and engine contracts
@@ -54,3 +54,8 @@ engine's output is a plain JSON-compatible dict with `conclusions` and `trace`.
 - Diagnoses cannot be lowered by evidence against them until negative CFs are added.
 - Known limitation: a rule that already fired is not recomputed if one of its
   intermediate facts later gains certainty. Ordering the rules avoids it for now.
+
+## Update (2026-11-10)
+The team session of 23 Oct did not take place as planned and the proposal presentation
+used the mockup fallback. The contracts were not changed. They are accepted as written,
+and the fact vocabulary will be completed from the first knowledge cards instead.

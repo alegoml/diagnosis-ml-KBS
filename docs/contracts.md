@@ -1,10 +1,9 @@
 # Contracts: knowledge base and inference engine
 
-> **Status: proposed** by Alex on 2026-10-15. Bernie and Chacaraz review it in the pull
-> request; approval at the latest in the team session on **Friday 23 Oct, morning**
-> (after the exams). Once approved, changes
-> go through a pull request that all three members approve, because every part of the
-> system depends on these formats.
+> **Status: accepted.** Proposed by Alex on 2026-10-15, read by Bernie and Chacaraz on
+> 25 Oct and merged on 2026-11-10. Changes go through a pull request that the whole
+> team reads before it is merged, because every part of the system depends on these
+> formats.
 
 A *contract* is an agreement on the shape of the data that passes between two parts of
 the system. With it, each member can build their part in parallel using fake data,
@@ -114,9 +113,9 @@ cannot subtract two facts. Arithmetic is not reasoning, so it does not belong in
 
 ### Fact vocabulary for the prototype
 
-To be completed in the team session on **Friday 23 Oct, morning**: each member picks
-their rule and lists the facts it needs (from their knowledge card, see `plan.md`,
-section 3), and Alex merges them into `facts.json`. Until then, nobody invents new fact names on their own.
+To be completed from the first knowledge cards (see `plan.md`, section 3): each member
+lists the facts their rules need, and Alex merges them into `facts.json`. Until then,
+nobody invents new fact names on their own.
 
 ---
 
