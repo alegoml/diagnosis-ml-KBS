@@ -2,8 +2,8 @@
 
 > Living document: it describes the **current** plan. When the plan changes, update this
 > file in a pull request and record the reason in a decision record (`docs/decisions/`).
-> Last updated: 2026-10-16 (confirmed at the kickoff meeting on 15 Oct, with the
-> professor's answer about the prototype).
+> Last updated: 2026-10-24 (research question added; previous update on 16 Oct after the
+> kickoff meeting and the professor's answer about the prototype).
 
 ## 1. Goal
 
@@ -19,6 +19,26 @@ Pitfall families in scope:
 | **Overfitting** | Train score far above test score | Lones (2024); scikit-learn user guide |
 | **Misleading metrics** | 95% accuracy when 95% of samples are one class | Lones (2024); scikit-learn user guide (model evaluation) |
 | **Data leakage** | Scaling the whole dataset before the train/test split | Kapoor & Narayanan (2023); scikit-learn *Common pitfalls and recommended practices* |
+
+### Research question
+
+The project is framed as a question to **test**, not a result to prove. A "no" is also a
+valid result and will be reported. Decision: `decisions/2026-10-24-research-question.md`.
+
+> **Can an expert system be a useful check-up for machine-learning models?** Can it
+> tell when a model's reported performance is misleading, and explain why?
+
+| | Sub-question | How it is measured |
+|---|---|---|
+| **Q1** | Does it catch the pitfalls we inject on purpose? | Share of broken patients that get the right diagnosis |
+| **Q2** | Does it stay quiet on healthy models? | Share of healthy patients that get any diagnosis |
+| **Q3** | Does reasoning help? | Same rules with chaining and certainty factors switched off (a plain checklist), compared with the full engine |
+
+- Success thresholds for Q1 and Q2 are **not** set yet. They must be written in a dated
+  decision record **before** the benchmark is run, so they cannot be adjusted after
+  seeing the results.
+- Q3 is a requirement for the engine: it must be able to run with chaining and
+  certainty factors disabled.
 
 ## 2. Architecture
 
