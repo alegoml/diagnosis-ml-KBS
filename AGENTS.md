@@ -13,7 +13,8 @@ that knowledge comes from.
 
 - The expert system itself is **not** machine learning. ML only appears in the test
   "patients": models trained and broken on purpose to evaluate the system.
-- Course: Knowledge-Based Systems, La Salle Barcelona. Team: Alex, Bernie, Chacaraz.
+- Course: Knowledge-Based Systems, La Salle Barcelona. Team: Alex, Bernie, Joel.
+  (Records written before 10 Nov 2026 call Joel by his nickname, "Chacaraz".)
 - Official requirements: `docs/course/Expert_System_Project_Statement.pdf`. **The
   statement always wins** over any other document. If you see a conflict, tell the team.
 - Milestones: **27 Oct 2026** proposal presentation with a working prototype;
@@ -39,7 +40,7 @@ that knowledge comes from.
    commands, show them and explain what each one does.
 6. **Language.** Talk to the humans in **Spanish**. Everything written in the repo (code,
    comments, docs, commit messages) is in **English**.
-7. **Cross-platform.** Alex and Chacaraz use macOS; Bernie uses Windows. Use `pathlib` for
+7. **Cross-platform.** Alex and Joel use macOS; Bernie uses Windows. Use `pathlib` for
    paths, avoid shell-specific scripts, and prefer tools that work on both (uv, Python).
 
 ## Documentation is part of every task (mandatory)
@@ -72,9 +73,9 @@ See `docs/README.md` for the full documentation map.
   owner); Alex may merge his own pull requests without approval. Everyone is still
   encouraged to read and comment on the others' pull requests. Only *Squash and merge*
   is allowed. Details: `docs/decisions/2026-10-14-review-policy.md`.
-- Requesting reviewers: pull requests by Chacaraz or Bernie request Alex's review
+- Requesting reviewers: pull requests by Joel or Bernie request Alex's review
   automatically (CODEOWNERS). When an AI tool opens a pull request **for Alex**, it must
-  request review from Chacaraz and Bernie so they can read and comment on it:
+  request review from Joel and Bernie so they can read and comment on it:
   `gh pr create --reviewer joelalcarazclaret-scape,bernat11vicens-source ...`
 - Commit messages in English, imperative mood ("Add rule schema", not "Added").
 - Commits are always authored by the human team member who owns the task, even when an
@@ -93,6 +94,7 @@ docs/
   decisions/         Decision records: options considered and the choice made
   guides/            How-to guides for the team (setup, ...)
   research/          Background research: verified sources, related work, fact checks
+  knowledge-cards/   One card per pitfall: source, symptom, cause, fix, facts needed
 ```
 
 Planned (not created yet): a Python package `doctor_ml` (knowledge base, inference
