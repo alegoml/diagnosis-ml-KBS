@@ -6,7 +6,7 @@ version of how the team works. Full background: `docs/project-brief.md`.
 
 ## Project
 
-**Doctor ML** (working name): a rule-based expert system that diagnoses common pitfalls
+**Doctor ML**: a rule-based expert system that diagnoses common pitfalls
 in machine-learning models (overfitting, misleading metrics, data leakage, ...). It
 explains what is wrong, how confident it is, how to fix it, why it thinks so, and where
 that knowledge comes from.
@@ -92,6 +92,7 @@ docs/
   journal/           One entry per task: what, who, why, verification, AI usage
   decisions/         Decision records: options considered and the choice made
   guides/            How-to guides for the team (setup, ...)
+  research/          Background research: verified sources, related work, fact checks
 ```
 
 Planned (not created yet): a Python package `doctor_ml` (knowledge base, inference
