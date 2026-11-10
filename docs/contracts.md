@@ -1,6 +1,6 @@
 # Contracts: knowledge base and inference engine
 
-> **Status: accepted.** Proposed by Alex on 2026-10-15, read by Bernie and Chacaraz on
+> **Status: accepted.** Proposed by Alex on 2026-10-15, read by Bernie and Joel on
 > 25 Oct and merged on 2026-11-10. Changes go through a pull request that the whole
 > team reads before it is merged, because every part of the system depends on these
 > formats.

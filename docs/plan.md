@@ -1,9 +1,10 @@
 # Project plan
 
-> Living document: it describes the **current** plan. When the plan changes, update this
-> file in a pull request and record the reason in a decision record (`docs/decisions/`).
-> Last updated: 2026-10-24 (research question added; previous update on 16 Oct after the
-> kickoff meeting and the professor's answer about the prototype).
+> Living document: it describes the **current** plan. **Only Alex edits this file**; the
+> other members propose changes in the group chat. Every change goes through a pull
+> request and its reason is recorded in a decision record (`docs/decisions/`).
+> Last updated: 2026-11-10 (calendar until the final delivery, team workflow, plan B and
+> who writes `rules.json`; previous update on 24 Oct).
 
 ## 1. Goal
 
@@ -65,15 +66,20 @@ Design rules:
 - **Three contracts are agreed before parallel work starts:** (1) the fact vocabulary
   (`facts.json`); (2) the JSON format of a rule (`rules.json`); (3) the engine's
   input/output (facts in, conclusions + trace out). With them, each person can work on
-  their part using fake data. Proposal: `docs/contracts.md` (pull request #6).
+  their part using fake data. They are in `docs/contracts.md` (accepted on 10 Nov).
 
 ## 3. How rules are obtained (knowledge acquisition)
 
 1. **Source → knowledge card.** For each pitfall, a short note: quote and page/section
-   of the source, symptom, cause, fix.
+   of the source, symptom, cause, fix, and the facts a rule would need. One card per
+   file in `docs/knowledge-cards/`, written by the owner of the family.
 2. **Card → rule.** `IF facts THEN conclusion (CF)`, with source ID and justification.
    Thresholds and certainty factors are **our design choices**, not taken from the
-   sources; each rule says so explicitly.
+   sources; each rule says so explicitly. The **owner of the family decides** the
+   conditions, the threshold, the certainty factor and the examples, and writes them in
+   the card. **Bernie translates** the finished cards into the single `rules.json`
+   without changing their content; the rule's `author` is the owner of the family.
+   Decision: `decisions/2026-11-10-rules-file-integration.md`.
 3. **Rule → tests.** At least one case where the rule must fire and one where it must not.
 4. **Cross-review.** Another team member reviews the rule in the pull request.
 
@@ -89,24 +95,30 @@ test cases of **another member's family**, so nobody evaluates their own rules.
 | Member | Component | Writes rules for | Designs test patients for |
 |---|---|---|---|
 | **Alex** | Inference engine (and the rule format) | Overfitting | Data leakage |
-| **Chacaraz** | User interface (terminal now, custom web later) | Data leakage | Misleading metrics |
+| **Joel** | User interface (terminal now, custom web later) | Data leakage | Misleading metrics |
 | **Bernie** | Evaluation and facts (fact list, demo cases, extractors, benchmark) | Misleading metrics | Overfitting |
 
 Everyone: reviews the others' pull requests, presents their own component and family,
 writes the report sections of their component, and writes a journal entry per task.
 Status: confirmed at the kickoff meeting (15 Oct).
 
+Since 10 Nov, Bernie also keeps `rules.json`: he is the only one who edits that file,
+translating the cards of the three families (section 3).
+
 Other owners for 27 Oct, agreed at the same meeting:
 
 | Task | Owner |
 |---|---|
 | Project skeleton (uv, `doctor_ml` package, pytest) | Alex |
-| Mockup of the future web interface | Chacaraz |
+| Mockup of the future web interface | Joel |
 | Evaluation plan (for the slides) | Bernie |
 | Slide template | Bernie |
-| Demo video | Chacaraz |
+| Demo video | Joel |
 
 ## 5. Prototype for 27 October (option B, mockup as fallback)
+
+> **Closed.** The presentation took place on 27 Oct and used the mockup fallback. This
+> section is kept as a record of what was planned.
 
 The proposal presentation evaluates the idea: clarity, feasibility, understanding of
 expert systems and visual quality. The professor answered by email on 15 Oct that a
@@ -129,56 +141,81 @@ needed for the final delivery anyway. Decision:
 
 ## 6. Calendar
 
-Availability: 4-8 h per person per week. Exams until **Thursday 22 Oct**. At the kickoff
-meeting the team agreed to start working on **Fri 23 Oct**; before that, only Alex
-prepares the project skeleton. The contracts are already written (pull request #6), so
-the morning of the 23rd only has to approve them.
+Availability: 4-8 h per person per week. Status on 10 Nov: the documentation, the plan
+and the contracts are in `main`; there is no code yet.
 
-| When | What | Who |
-|---|---|---|
-| **Thu 15 Oct** | Kickoff meeting: plan, roles, scope and calendar confirmed (done) | All |
-| 16-22 Oct | Project skeleton (uv, `doctor_ml` package, pytest) | Alex |
-| 16-22 Oct | Exams. Reading the contracts (pull request #6) is optional | All |
-| 16-22 Oct (recommended, 20 min) | Check that the setup guide works on Windows | Bernie |
-| **Fri 23 Oct, morning** (together, about 2 h) | Approve the contracts · each member picks 1 rule of their family and writes its knowledge card · Alex builds `facts.json` | All · Alex |
-| **Fri 23 Oct, afternoon** | Engine + tests · terminal program (with fake engine output first) · demo cases · each member's rule with its examples | Alex · Chacaraz · Bernie · all |
-| **Sat 24 Oct** | Integration. **Noon: go/no-go** (works end to end: option B; otherwise: mockup). Afternoon: web mockup, evaluation plan. **Feature freeze at night.** | All · Chacaraz · Bernie |
-| **Sun 25 Oct** | Slides on Bernie's template (each member their part), demo video | All · Chacaraz |
-| **Mon 26 Oct** | Timed rehearsal + practice questions | All |
-| **Tue 27 Oct** | **Proposal presentation** | All |
-
-After 27 Oct (tentative, to be reviewed after the presentation):
+Done so far:
 
 | When | What |
 |---|---|
-| 28 Oct - 15 Nov | All families completed with more rules; engine asks only what it needs and answers "why?"; custom web v1 with reasoning graph; automatic fact extractors and first datasets |
-| 16 Nov - 29 Nov | Benchmark with injected errors (cross matrix), evaluation results, web polish, optional LLM; report sections drafted |
-| 30 Nov - 8 Dec | IEEE report, final presentation, README, code freeze |
-| **Wed 9 Dec, 11:30** | **Final delivery** (zip: code, slides, report) |
+| Thu 15 Oct | Kickoff meeting: plan, roles, scope and calendar confirmed |
+| Tue 27 Oct | Proposal presentation (mockup fallback) |
+| Tue 10 Nov | Contracts accepted; presentation records and background research merged |
+
+From 10 Nov to the final delivery. The first week is fixed; the following weeks are a
+guide, and Alex assigns the concrete tasks of each week in the group chat (section 7).
+
+| Week | Alex | Bernie | Joel |
+|---|---|---|---|
+| **10-15 Nov** | Card template and one example card; this plan; project skeleton (uv, `doctor_ml` package, pytest); first `facts.json` from the cards | 3 knowledge cards (misleading metrics) | 3 knowledge cards (data leakage) |
+| **16-22 Nov** | Engine, knowledge-base loader and the generic rule test; own cards → rules | Own cards → rules; translate all cards into `rules.json`; demo cases | Own cards → rules; terminal program (with fake engine output first) |
+| **23-29 Nov** | Engine asks only what it needs and answers "why?"; test patients for data leakage | Fact extractors and first datasets; test patients for overfitting | Custom web v1 with reasoning graph; test patients for misleading metrics |
+| **30 Nov - 6 Dec** | Benchmark run with Bernie; report sections | Benchmark and evaluation results; report sections | Web polish; optional LLM; report sections |
+| **7-8 Dec** | IEEE report, final presentation, README, rehearsal, **code freeze** | same | same |
+| **Wed 9 Dec, 11:30** | **Final delivery** (zip: code, slides, report) | | |
+
+Before the benchmark is run, the success thresholds for Q1 and Q2 are written in a dated
+decision record (section 1).
+
+### Plan B (scope cut)
+
+The full scope stays: custom web, automatic fact extractors and optional LLM. If the
+project is late, the scope is cut to **plan B**:
+
+- terminal interface only (no custom web);
+- no general fact extractors (facts come from the questionnaire and from the benchmark's
+  own scripts);
+- no LLM.
+
+**Checkpoint:** the engine and the terminal program work end to end (questions in,
+diagnosis with confidence, fix and source out). If they do not on the checkpoint date,
+plan B applies from that day. The date is set by Alex in the group chat; the proposal
+is Sun 22 Nov, not confirmed yet. Decision: `decisions/2026-11-10-team-workflow-and-plan-b.md`.
 
 ## 7. Coordination
 
-- Group chat: a short message every 2 days: *done X, next Y, blocked by Z*.
-- Working sessions: Fri 23 Oct morning (all together: contracts, rules, facts) and
-  Sat 24 Oct noon (integration check and go/no-go).
-- All work through branches and pull requests (`docs/guides/setup.md`).
+- **Tasks are assigned in the group chat** by Alex, not with GitHub Issues. Each task
+  says what to do, by when and when it counts as done.
+- **Delivery is always a pull request**: one branch per person and task, created from an
+  up-to-date `main` (`docs/guides/setup.md`).
+- **Weekly rhythm:**
+  - a short team meeting at the start of the week (day set in the chat);
+  - **Thursday:** anyone who is blocked says so in the chat, without waiting for Sunday;
+  - **Sunday:** the pull requests of the week are open;
+  - Alex reviews every pull request within 24 hours.
+- **This plan is edited only by Alex.** Proposals to change it go to the chat.
 
 ## 8. Risks
 
 | Risk | Mitigation |
 |---|---|
-| Only 2-3 working days before the presentation | Contracts written and skeleton ready before 23 Oct; minimum of 3-4 rules; go/no-go at noon on Sat 24 with a mockup as accepted fallback; feature freeze on Sat 24 |
-| The Fri 23 morning session runs long (nobody can write rules before it ends) | Contracts readable in advance (pull request #6); one rule per member; work together, not over chat |
-| Custom web is too ambitious | Not needed for 27 Oct (mockup only); engine stays independent; Streamlit as fallback |
+| Four weeks left and no code yet | Fixed first week with small tasks; plan B with a checkpoint (section 6) |
+| Alex is the only approver and becomes the bottleneck | Reviews within 24 hours; small pull requests; Alex merges his own pull requests |
+| Members stall because they do not know what to do next | Concrete weekly tasks in the chat; blockers reported on Thursday |
+| Custom web is too ambitious | Engine stays independent of the interface; plan B keeps the terminal only |
 | AI-generated code nobody can explain | Each owner must be able to explain their code in the Q&A; review every pull request |
-| Thresholds presented as if they came from papers | Every rule separates the source of the concept from our threshold choice |
+| One person writes all the rules and the others cannot explain theirs | The owner of each family decides the rule in the card; Bernie only translates it to JSON |
+| Thresholds presented as if they came from papers | Every card and rule separates the source of the concept from our threshold choice |
 | Evaluation biased by the rule authors | Cross matrix: test patients designed by another member |
-| Windows/Codex setup untested | Bernie checks the setup guide before 23 Oct (recommended) and reports problems |
 
 ## 9. Open questions
 
-- Do we rotate components after 27 Oct? (Decide after the presentation.)
-- There will be some exams or deadlines in late November / early December; dates not
-  known yet. Adjust the calendar after 27 Oct when they are.
+- Date of the plan B checkpoint and day of the weekly meeting (Alex, in the chat).
+- Exams or deadlines in late November / early December: dates not known yet. Adjust the
+  calendar when they are.
+- How certainty factors are chosen: do we agree on a common scale for all rules? No
+  source gives them. To be decided, with a decision record, before the first rules are
+  written.
 - Who writes the general sections of the IEEE report (Abstract, Introduction, Related
-  Work, Discussion, Conclusion)? (Decide after 27 Oct.)
+  Work, Discussion, Conclusion)?
+- Do we rotate components? (Open since the kickoff meeting; not discussed yet.)
