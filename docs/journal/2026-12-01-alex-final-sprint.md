@@ -1,0 +1,74 @@
+---
+date: 2026-12-01
+author: Alex
+area: planning, inference-engine, knowledge-base, documentation
+task: Final sprint (1-9 Dec) - restructure the project, then engine, loader and overfitting rules
+ai_tool: Claude Code
+ai_outcome: accepted
+human_review: pending
+decisions: 2026-12-01-final-sprint-cuts
+---
+
+# Final sprint (Alex)
+
+Running entry for the whole final sprint, updated as work happens. Newest notes at the
+end of each section.
+
+## What was done
+- **1 Dec - restructure.** No code existed and nothing had been merged since 10 Nov.
+  Plan B applied; knowledge cards dropped (rules written directly in JSON); one rules
+  file per family; hand-written test patients for the evaluation; common
+  certainty-factor scale; one journal entry per member for the sprint. Updated
+  `docs/plan.md`, `docs/contracts.md` (rules files per family, Bernie writes
+  `facts.json`), `AGENTS.md` and `docs/README.md`; removed `docs/knowledge-cards/`.
+- **1 Dec - no pull requests.** Everyone commits directly to `main`, editing only their
+  own files. On GitHub, the pull-request rule was removed from the `protect-main`
+  ruleset; force-push and deletion of `main` stay blocked. `AGENTS.md` and
+  `docs/guides/setup.md` (new "Daily routine") updated; the 14 Oct review policy is
+  superseded.
+- **1 Dec - members choose their own sources** for their rules; the research file is
+  only a starting point.
+- **1 Dec - project skeleton.** `pyproject.toml` (uv, Python >= 3.12, pytest as dev
+  dependency, `doctor-ml` command), `uv.lock`, package `src/doctor_ml/` with empty
+  knowledge-base files (`facts.json` and one rules file per family), stubs for
+  `loader.py`, `computed.py` and `engine.py` (signatures from the contracts, no logic),
+  a placeholder `cli.py`, one test that every knowledge-base file is a JSON list, and a
+  root `README.md` with how to run it and who owns each file.
+
+## Why
+- Eight days left and no code: every step that did not produce part of the delivery was
+  removed. Details and alternatives: `../decisions/2026-12-01-final-sprint-cuts.md`.
+
+## How it was verified
+- 1 Dec: documentation only. Checked the cuts against the course statement
+  (`docs/course/Expert_System_Project_Statement.pdf`): a knowledge base file, an
+  inference mechanism and a text interface are required; web, LLM and extractors are
+  not.
+- 1 Dec, skeleton: `uv sync`, `uv run doctor-ml` (prints the placeholder line) and
+  `uv run pytest` (1 passed) work on macOS with Python 3.14; the test also passed on
+  Python 3.12. `uv.lock` includes the Windows-only dependency of pytest (`colorama`).
+  Not yet tried on Bernie's Windows machine.
+
+## What we learned
+- Contracts agreed early let three people build the knowledge base, the engine and the
+  interface in parallel, even starting late.
+
+## AI usage
+- 1 Dec: Claude Code (Opus 5.5) checked the repository and the course statement,
+  proposed the cuts, and wrote the plan, contract and AGENTS.md changes, the decision
+  record and this entry. Alex accepted all the cuts and decided that the AI writes code
+  only when a member asks for it. Human review of the written text: pending.
+- 1 Dec: Alex proposed dropping pull requests and choosing sources themselves; Claude
+  Code changed the GitHub ruleset (keeping force-push and deletion protection) and
+  updated the docs.
+- 1 Dec: at Alex's request, a Claude Code subagent created the project skeleton. Alex
+  asked for it to be simple and understandable; it contains no engine, loader or rule
+  logic (only stubs). The main agent reviewed every file. The subagent wrote
+  `pyproject.toml` by hand instead of keeping `uv init`'s output, which pinned Python
+  3.14 and added personal data. Human review: pending.
+
+## Next steps and open questions
+- Agree the fact vocabulary with Bernie and Joel; engine and loader; overfitting rules;
+  test patients for data leakage.
+- Bernie: check that `uv sync` and `uv run pytest` work on Windows.
+- Success thresholds for Q1 and Q2 before running the evaluation.

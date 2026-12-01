@@ -10,7 +10,6 @@
 | `decisions/` | Decision records: context, options considered, the choice and its consequences | Whoever takes the decision |
 | `guides/` | How-to guides for the team (e.g. `setup.md`: environment set-up on macOS and Windows) | Team |
 | `research/` | Background research (verified sources, related work, fact checks), dated. Raw material for knowledge cards and the report; check a quote in its source before citing it | Whoever asked for it (often with AI help, stated at the top of each file) |
-| `knowledge-cards/` | One card per pitfall: source and exact quote, symptom, cause, fix and the facts a rule would need. The step between a source and a rule | The member who owns the pitfall family |
 
 ## Why this structure
 

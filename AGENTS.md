@@ -36,7 +36,7 @@ that knowledge comes from.
    you are not sure, say so and verify. Every reference needs a verifiable identifier
    (DOI, arXiv ID or official URL).
 5. **Git safety.** Never commit, push, merge, rebase or delete branches without explicit
-   permission in the current conversation. Never push to `main`. When you suggest Git
+   permission in the current conversation. Never force-push. When you suggest Git
    commands, show them and explain what each one does.
 6. **Language.** Talk to the humans in **Spanish**. Everything written in the repo (code,
    comments, docs, commit messages) is in **English**.
@@ -49,8 +49,11 @@ The course allows AI use **if it is documented**, and the documentation feeds th
 IEEE report. So every task ends with documentation, without the humans having to ask:
 
 1. **Journal entry.** Create `docs/journal/YYYY-MM-DD-<author>-<short-slug>.md` from
-   `docs/journal/_template.md`. One new file per task (normally one branch / pull
-   request). Never edit another person's entry.
+   `docs/journal/_template.md`. During the final sprint (from 1 Dec 2026) each member
+   keeps **one entry for the whole sprint** and adds to it as they work, instead of one
+   per pull request: record what was done, decisions, problems, numbers and AI usage as
+   they happen, because these entries are the raw material of the IEEE report. Never
+   edit another person's entry.
 2. **Decision record.** If the task chose between alternatives (architecture, library,
    scope, rule format, threshold...), also create
    `docs/decisions/YYYY-MM-DD-<short-slug>.md` from `docs/decisions/_template.md`, and
@@ -66,21 +69,20 @@ See `docs/README.md` for the full documentation map.
 
 ## Git workflow (summary)
 
-- `main` must always work. Nobody commits directly to `main` (GitHub blocks it).
-- One branch per task, named `<type>/<short-description>`, where type is `feat`, `fix`,
-  `docs`, `test` or `chore` (e.g. `docs/documentation-system`).
-- Open a pull request. Every pull request needs **Alex's approval** (he is the code
-  owner); Alex may merge his own pull requests without approval. Everyone is still
-  encouraged to read and comment on the others' pull requests. Only *Squash and merge*
-  is allowed. Details: `docs/decisions/2026-10-14-review-policy.md`.
-- Requesting reviewers: pull requests by Joel or Bernie request Alex's review
-  automatically (CODEOWNERS). When an AI tool opens a pull request **for Alex**, it must
-  request review from Joel and Bernie so they can read and comment on it:
-  `gh pr create --reviewer joelalcarazclaret-scape,bernat11vicens-source ...`
+- Since 1 Dec 2026 (final sprint) there are **no branches and no pull requests**:
+  everyone commits directly to `main`
+  (`docs/decisions/2026-12-01-final-sprint-cuts.md`). GitHub still blocks force-pushes
+  and deleting `main`.
+- Each member edits **only their own files** (see the table in `README.md`), so pushes
+  never collide on the same lines.
+- Cycle: `git pull` → work → `git add <your files>` → `git commit` →
+  `git pull --rebase` → `git push`. Details: `docs/guides/setup.md`, "Daily routine".
+- `main` must always work: run `uv run pytest` before every push.
 - Commit messages in English, imperative mood ("Add rule schema", not "Added").
 - Commits are always authored by the human team member who owns the task, even when an
   AI tool runs the command. Do not add AI attribution to commits (no `Co-Authored-By`,
-  no `Assisted-by`): AI usage is documented in the task's journal entry instead.
+  no `Assisted-by`, no "Generated with" lines): AI usage is documented in the
+  member's journal entry instead.
 
 ## Repository layout
 
@@ -94,8 +96,7 @@ docs/
   decisions/         Decision records: options considered and the choice made
   guides/            How-to guides for the team (setup, ...)
   research/          Background research: verified sources, related work, fact checks
-  knowledge-cards/   One card per pitfall: source, symptom, cause, fix, facts needed
 ```
 
-Planned (not created yet): a Python package `doctor_ml` (knowledge base, inference
-engine, fact extraction, user interface) and a separate benchmark of "patient" models.
+Code: Python package `doctor_ml` in `src/doctor_ml/` (knowledge base, loader, engine,
+terminal program) and tests in `tests/`. File owners: the table in `README.md`.

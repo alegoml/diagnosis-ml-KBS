@@ -1,6 +1,6 @@
 ---
 date: 2026-11-10
-status: accepted
+status: superseded by 2026-12-01-final-sprint-cuts.md
 deciders: Alex
 ---
 

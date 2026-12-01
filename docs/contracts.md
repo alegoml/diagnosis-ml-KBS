@@ -1,9 +1,10 @@
 # Contracts: knowledge base and inference engine
 
 > **Status: accepted.** Proposed by Alex on 2026-10-15, read by Bernie and Joel on
-> 25 Oct and merged on 2026-11-10. Changes go through a pull request that the whole
-> team reads before it is merged, because every part of the system depends on these
-> formats.
+> 25 Oct and merged on 2026-11-10. Changed on 2026-12-01: one rules file per family
+> instead of a single `rules.json` (`decisions/2026-12-01-final-sprint-cuts.md`).
+> Changes go through a pull request that the whole team reads before it is merged,
+> because every part of the system depends on these formats.
 
 A *contract* is an agreement on the shape of the data that passes between two parts of
 the system. With it, each member can build their part in parallel using fake data,
@@ -13,13 +14,26 @@ and the parts fit together on integration day. Rationale for the choices:
 ```
    facts.json  ──┐                                 ┌── conclusions (diagnoses + CF)
    (contract 1)  ├──> INFERENCE ENGINE (contract 3)┤
-   rules.json  ──┘     input facts (from the UI)   └── trace (for "how?")
+   rules/*.json──┘     input facts (from the UI)   └── trace (for "how?")
    (contract 2)
 ```
 
-The knowledge base is two JSON files inside the `doctor_ml` package (planned location:
-`src/doctor_ml/knowledge_base/`; the project skeleton may adjust it). The engine never
-contains domain knowledge: adding a rule means editing JSON, not Python.
+The knowledge base is a set of JSON files inside the `doctor_ml` package (planned
+location: `src/doctor_ml/knowledge_base/`; the project skeleton may adjust it):
+
+```
+knowledge_base/
+  facts.json                     fact vocabulary, shared by all families (Bernie)
+  rules/
+    overfitting.json             Alex
+    misleading_metrics.json      Bernie
+    data_leakage.json            Joel
+```
+
+Each member edits only their own rules file, so parallel branches do not collide. The
+loader reads the rules files in the order listed above and joins them into one list.
+The engine never contains domain knowledge: adding a rule means editing JSON, not
+Python.
 
 All examples in this document are **illustrations of the format**. The real facts and
 rules are written by the team (see *Fact vocabulary* below).
@@ -113,15 +127,16 @@ cannot subtract two facts. Arithmetic is not reasoning, so it does not belong in
 
 ### Fact vocabulary for the prototype
 
-To be completed from the first knowledge cards (see `plan.md`, section 3): each member
-lists the facts their rules need, and Alex merges them into `facts.json`. Until then,
-nobody invents new fact names on their own.
+Agreed by the whole team at the start of the final sprint (1 Dec): each member lists
+the facts their rules need, and Bernie writes them into `facts.json`. A member who needs
+a new fact asks Bernie to add it, so the three families share the same names. Nobody
+invents fact names on their own.
 
 ---
 
-## Contract 2: `rules.json` (rule format)
+## Contract 2: rules files (rule format)
 
-A rule says: **IF all conditions hold, THEN the conclusion is true with certainty
+Each rules file (`rules/<family>.json`) is a JSON list of rules. A rule says: **IF all conditions hold, THEN the conclusion is true with certainty
 `cf`**. Conditions are joined by AND only. An OR is written as two rules with the same
 conclusion (MYCIN did the same).
 
@@ -215,7 +230,9 @@ appear (`does_not_fire`) in the trace. This also tests chaining: `MET-02` only f
 ### What the loader checks
 
 When the knowledge base is loaded, the program stops with a clear error if:
-- two rules or two facts share an `id` / `name`;
+- two rules or two facts share an `id` / `name` (rule ids must be unique across all
+  rules files);
+- a rule's `family` does not match the file it is in;
 - a rule uses a fact that is not in `facts.json`;
 - `then` is not an `intermediate` or `diagnosis` fact;
 - `cf` is not in (0, 1], an operator is not allowed, or a `value` does not match the
@@ -233,7 +250,8 @@ When the knowledge base is loaded, the program stops with a clear error if:
 result = infer(rules, facts)
 ```
 
-- `rules`: the loaded `rules.json` (a list of dicts).
+- `rules`: the loaded rules of all families, joined into one list in the loader's
+  order (a list of dicts).
 - `facts`: a dict from fact name to `{"value": ..., "cf": ...}` with the **input and
   computed** facts. The UI fills it from the questionnaire. An answer the user is sure
   about has `cf` 1.0 (MYCIN's default); the UI may offer less certain answers (for

@@ -1,4 +1,4 @@
-# Setup guide: from zero to your first pull request
+# Setup guide: from zero to your first push
 
 Follow this once on your own computer. Estimated time: 20-30 minutes.
 Commands go in **Terminal** (macOS) or **PowerShell** (Windows).
@@ -33,8 +33,8 @@ git config --global pull.ff only
 
 ## 3. Connect your computer to GitHub
 
-We use the **GitHub CLI** (`gh`), which also lets you create pull requests from the
-terminal.
+We use the **GitHub CLI** (`gh`) only to log in to GitHub once, so that `git push`
+works without typing a password.
 
 - **macOS:** install Homebrew (copy the command from https://brew.sh), then
   `brew install gh`.
@@ -106,62 +106,43 @@ It should mention: no commits without permission, never push to `main`, talk in 
 and write the repo in English, and create a `docs/journal/` entry for every task. If it
 does not, it has not read `AGENTS.md`: tell the team.
 
-## 8. Your first pull request (practice)
-
-Practise the whole cycle with something harmless: document your own setup.
+## 8. Run the project
 
 ```bash
-git switch main && git pull              # go to main and get the latest changes
-git switch -c docs/setup-<yourname>      # create your branch for this task
+uv sync            # creates .venv and installs the project and pytest
+uv run doctor-ml   # starts the terminal program
+uv run pytest      # runs the tests
 ```
 
-1. Ask your AI tool: *"Create my journal entry about setting up my environment"*. It
-   should create `docs/journal/YYYY-MM-DD-<yourname>-setup.md`. Read it and fix anything
-   that is not true.
-2. Save and upload:
-   ```bash
-   git add docs/journal/
-   git commit -m "Add setup journal entry for <yourname>"
-   git push -u origin docs/setup-<yourname>
-   ```
-3. Open the pull request on GitHub (the link appears in the `git push` output). You do
-   **not** need to add a reviewer: GitHub requests Alex's review automatically (he is
-   the code owner, see `.github/CODEOWNERS`), and his approval is required to merge.
-   You may also add the other teammate so they can read and comment.
-4. After Alex approves: **Squash and merge** (the only option allowed; the branch is
-   deleted automatically). Locally: `git switch main && git pull`.
+## Daily routine (final sprint: no branches, no pull requests)
 
-Note: `main` is protected. `git push` to `main` is rejected by GitHub; always work on a
-branch.
-
-## Daily routine
-
-`git clone` is done only once. After that, `git pull` downloads only the new changes.
+Since 1 Dec everyone works directly on `main` and edits **only their own files** (the
+table in `README.md`). Because nobody touches the same lines, Git can always join the
+work of the three of you automatically.
 
 ```bash
-git status                     # first thing: which branch am I on? unsaved changes?
+git switch main                # make sure you are on main
+git pull                       # 1. get what the others pushed
+# ... work on YOUR files ...
+uv run pytest                  # 2. check that nothing is broken
+git add <your files>           # 3. choose what to save (never "git add ." blindly)
+git commit -m "Add overfitting rules OVF-01 and OVF-02"
+git pull --rebase              # 4. get the others' new commits and put yours on top
+git push                       # 5. upload
 ```
 
-**Starting a new task:** always start from an up-to-date `main`.
-
-```bash
-git switch main && git pull    # get what teammates have merged
-git switch -c feat/my-task     # create your branch from that fresh main
-```
-
-**Continuing a task:** stay on your branch (`git switch feat/my-task`). Only if you need
-something that was merged into `main` meanwhile, bring it into your branch:
-
-```bash
-git switch main && git pull    # update main
-git switch feat/my-task        # back to your branch
-git merge main                 # bring main's new changes into your branch
-```
+- `git pull --rebase` is needed in step 4 because the others may have pushed while you
+  were working. It downloads their commits and replays yours after them, so the history
+  stays a straight line.
+- If `git push` is rejected with "fetch first" or "non-fast-forward", someone pushed in
+  the meantime: repeat steps 4 and 5.
+- GitHub blocks force-pushes (`git push --force`) and deleting `main`. Never try them.
 
 ## Troubleshooting
 
-- **`git pull` says "Not possible to fast-forward"**: someone (maybe you) committed on
-  `main`. Do not force anything; ask the team.
+- **`git pull` says "Not possible to fast-forward"**: you have local commits and the
+  others pushed new ones. Run `git pull --rebase` instead. If it reports a conflict,
+  someone edited your file: run `git rebase --abort` and ask the team.
 - **Whole files appear as modified without changes (Windows)**: line-ending problem.
   The repository's `.gitattributes` should prevent it; ask the team if it happens.
 - **Your commits on GitHub show a grey avatar**: the email from step 2 is not in your
