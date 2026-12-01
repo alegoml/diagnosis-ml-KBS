@@ -1,1 +1,274 @@
-[]
+[
+  {
+    "name": "train_score",
+    "kind": "input",
+    "type": "number",
+    "description": "Score of the model on the training data, between 0 and 1.",
+    "question": "What score does the model get on the data it was trained on?",
+    "min": 0,
+    "max": 1
+  },
+  {
+    "name": "test_score",
+    "kind": "input",
+    "type": "number",
+    "description": "Reported score of the model in the same metric as train_score, between 0 and 1.",
+    "question": "What is the reported score for the model (in the same metric as train_score)?",
+    "min": 0,
+    "max": 1
+  },
+  {
+    "name": "reported_score_origin",
+    "kind": "input",
+    "type": "choice",
+    "description": "Evaluation procedure that produced the reported score.",
+    "question": "Where does the reported score come from?",
+    "choices": [
+      "held_out_test",
+      "training_data",
+      "best_cv_score_of_search",
+      "nested_cv",
+      "plain_cv"
+    ]
+  },
+  {
+    "name": "test_set_reused",
+    "kind": "input",
+    "type": "boolean",
+    "description": "Whether the test set was used to choose between models or settings.",
+    "question": "Did you use the test set to choose between models or settings?"
+  },
+  {
+    "name": "n_samples",
+    "kind": "input",
+    "type": "number",
+    "description": "Total number of samples in the dataset.",
+    "question": "How many samples does your dataset have?",
+    "min": 1
+  },
+  {
+    "name": "majority_class_ratio",
+    "kind": "input",
+    "type": "number",
+    "description": "Fraction of the samples that belong to the most frequent class.",
+    "question": "What fraction of the samples belong to the most frequent class?",
+    "min": 0.5,
+    "max": 1
+  },
+  {
+    "name": "main_metric",
+    "kind": "input",
+    "type": "choice",
+    "description": "Primary evaluation metric used to report the model's performance.",
+    "question": "Which metric do you report?",
+    "choices": [
+      "accuracy",
+      "balanced_accuracy",
+      "f1",
+      "roc_auc",
+      "pr_auc",
+      "mcc",
+      "other"
+    ]
+  },
+  {
+    "name": "minority_class_is_target",
+    "kind": "input",
+    "type": "boolean",
+    "description": "Whether the rare class is the primary class the user wants to detect.",
+    "question": "Is the rare class the one you most want to detect?"
+  },
+  {
+    "name": "compared_with_different_class_ratio",
+    "kind": "input",
+    "type": "boolean",
+    "description": "Whether the reported score is compared with a result obtained on data with a different class ratio.",
+    "question": "Do you compare your score with a result obtained on data with a different class ratio?"
+  },
+  {
+    "name": "feature_selection_before_split",
+    "kind": "input",
+    "type": "boolean",
+    "description": "Whether features were selected using all data before splitting into training and test sets.",
+    "question": "Did you select features using all the data, before splitting into train and test?"
+  },
+  {
+    "name": "repeated_entities_split_randomly",
+    "kind": "input",
+    "type": "boolean",
+    "description": "Whether samples from the same subject or entity can appear in both training and test data.",
+    "question": "Can the same subject (patient, user, ...) appear in both the training and the test data?"
+  },
+  {
+    "name": "preprocessing_before_split",
+    "kind": "input",
+    "type": "boolean",
+    "description": "Whether preprocessing steps such as scaling, imputation, or PCA were fitted on all data before splitting.",
+    "question": "Did you fit scaling, imputation or PCA on all the data before splitting?"
+  },
+  {
+    "name": "resampling_before_split",
+    "kind": "input",
+    "type": "boolean",
+    "description": "Whether oversampling, undersampling, or class balancing was performed before splitting into training and test sets.",
+    "question": "Did you oversample, undersample or balance the classes before splitting?"
+  },
+  {
+    "name": "train_test_gap",
+    "kind": "computed",
+    "type": "number",
+    "description": "How much higher the model scores on training data than on the reported evaluation data.",
+    "formula": "train_score - test_score"
+  },
+  {
+    "name": "accuracy_over_baseline",
+    "kind": "computed",
+    "type": "number",
+    "description": "Margin of the reported score above the majority-class proportion (meaningful only when the metric is accuracy).",
+    "formula": "test_score - majority_class_ratio"
+  },
+  {
+    "name": "large_generalization_gap",
+    "kind": "intermediate",
+    "type": "boolean",
+    "description": "The gap between training score and reported score is large enough to exceed typical sampling noise."
+  },
+  {
+    "name": "small_sample",
+    "kind": "intermediate",
+    "type": "boolean",
+    "description": "The dataset is small enough that evaluation estimates carry large sampling error bars."
+  },
+  {
+    "name": "imbalanced_classes",
+    "kind": "intermediate",
+    "type": "boolean",
+    "description": "One class makes up a large majority of the dataset."
+  },
+  {
+    "name": "suspiciously_high_score",
+    "kind": "intermediate",
+    "type": "boolean",
+    "description": "The reported score is unusually high and warrants closer inspection."
+  },
+  {
+    "name": "overfitting",
+    "kind": "diagnosis",
+    "type": "boolean",
+    "description": "The model fits the training data much better than it generalizes to unseen data.",
+    "title": "Overfitting",
+    "fix": "Reduce the model's complexity (for example with regularisation or a simpler model), choosing it with a validation curve, or collect more training data."
+  },
+  {
+    "name": "in_sample_evaluation",
+    "kind": "diagnosis",
+    "type": "boolean",
+    "description": "The model was evaluated on the same data it was trained on, producing a falsely optimistic score.",
+    "title": "In-sample evaluation",
+    "fix": "Evaluate the model on a separate held-out test set or with cross-validation instead of the training data."
+  },
+  {
+    "name": "optimistic_model_selection",
+    "kind": "diagnosis",
+    "type": "boolean",
+    "description": "Reporting the best cross-validation score from a hyperparameter search yields an optimistically biased performance estimate.",
+    "title": "Optimistic model selection",
+    "fix": "Use nested cross-validation, or evaluate the chosen model on a large independent validation set."
+  },
+  {
+    "name": "test_set_overfitting",
+    "kind": "diagnosis",
+    "type": "boolean",
+    "description": "Repeatedly using the holdout test set to select models or settings leaks test information and inflates the reported score.",
+    "title": "Test-set overfitting",
+    "fix": "Keep a separate untouched test set for final evaluation, or use nested cross-validation for model selection."
+  },
+  {
+    "name": "optimistic_small_sample_result",
+    "kind": "diagnosis",
+    "type": "boolean",
+    "description": "A very high reported score on a small dataset is often inflated by overfitting or sampling noise.",
+    "title": "Optimistic small-sample result",
+    "fix": "Use robust validation procedures and report confidence intervals to reflect the uncertainty of the estimate."
+  },
+  {
+    "name": "misleading_accuracy",
+    "kind": "diagnosis",
+    "type": "boolean",
+    "description": "Accuracy can look high on imbalanced classes even when the classifier ignores the minority class.",
+    "title": "Misleading accuracy",
+    "fix": "Use the Matthews correlation coefficient (MCC), which accounts for the balance between positive and negative classes."
+  },
+  {
+    "name": "misleading_f1",
+    "kind": "diagnosis",
+    "type": "boolean",
+    "description": "F1 score can be inflated on imbalanced datasets because it ignores true negatives and depends on which class is labeled positive.",
+    "title": "Misleading F1 score",
+    "fix": "Use the Matthews correlation coefficient (MCC), which accounts for all four confusion-matrix outcomes and the class ratio."
+  },
+  {
+    "name": "roc_auc_hides_false_positives",
+    "kind": "diagnosis",
+    "type": "boolean",
+    "description": "On imbalanced datasets where the minority class is the target, ROC-AUC can look deceptively high even when precision is low.",
+    "title": "ROC-AUC hides false positives",
+    "fix": "Use precision-recall curves and PR-AUC instead, comparing PR-AUC against the class-dependent random baseline P / (P + N)."
+  },
+  {
+    "name": "no_better_than_baseline",
+    "kind": "diagnosis",
+    "type": "boolean",
+    "description": "Reported accuracy is barely above always predicting the majority class.",
+    "title": "No better than baseline",
+    "fix": "Always compare the classifier against dummy and simple baselines and diagnose why it does not outperform them."
+  },
+  {
+    "name": "misleading_cross_dataset_comparison",
+    "kind": "diagnosis",
+    "type": "boolean",
+    "description": "Comparing class-ratio-sensitive metrics across datasets with different class balances can reflect class skew rather than model quality.",
+    "title": "Misleading cross-dataset comparison",
+    "fix": "Compare models on the same dataset or using skew-invariant metrics such as balanced accuracy, or report skew-normalized scores alongside the class ratio."
+  },
+  {
+    "name": "feature_selection_leakage",
+    "kind": "diagnosis",
+    "type": "boolean",
+    "description": "Selecting features on the full dataset before splitting lets test labels influence feature choice and drastically inflates performance.",
+    "title": "Feature-selection leakage",
+    "fix": "Select features strictly on the training data inside each cross-validation fold, never before splitting."
+  },
+  {
+    "name": "subject_leakage",
+    "kind": "diagnosis",
+    "type": "boolean",
+    "description": "Allowing samples from the same subject or entity into both training and test sets inflates performance because the model exploits subject-specific patterns.",
+    "title": "Subject leakage",
+    "fix": "Split the dataset by subject using group-aware cross-validation (such as group k-fold) so all samples from each subject stay in the same partition."
+  },
+  {
+    "name": "preprocessing_leakage",
+    "kind": "diagnosis",
+    "type": "boolean",
+    "description": "Fitting preprocessing transformations on the entire dataset before splitting leaks test-set distribution information into training.",
+    "title": "Preprocessing leakage",
+    "fix": "Fit all preprocessing transformations on the training data only, for example inside a scikit-learn pipeline."
+  },
+  {
+    "name": "oversampling_leakage",
+    "kind": "diagnosis",
+    "type": "boolean",
+    "description": "Resampling or balancing classes before splitting leaks information across partitions and alters the test distribution, inflating performance.",
+    "title": "Oversampling leakage",
+    "fix": "Split the dataset first and apply class balancing or resampling strictly inside the training fold."
+  },
+  {
+    "name": "possible_hidden_leakage",
+    "kind": "diagnosis",
+    "type": "boolean",
+    "description": "A surprisingly high score can be a warning sign of undetected data leakage or another evaluation flaw.",
+    "title": "Possible hidden leakage",
+    "fix": "Inspect the most informative features and observations for legitimacy through exploratory data analysis, and ask a colleague to review the code or rerun it on synthetic data."
+  }
+]

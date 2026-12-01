@@ -113,7 +113,11 @@ invalid, incomplete or conflicting inputs").
      - `train_test_gap = train_score - test_score`, if both are known;
      - `accuracy_over_baseline = test_score - majority_class_ratio`, if both are known;
    - the `cf` of a computed fact is the **minimum** of the `cf` of the facts it uses;
-   - a computed fact whose inputs are unknown is left out.
+   - a computed fact whose inputs are unknown is left out;
+   - **round the result to 6 decimals** (`round(x, 6)`): in floating point,
+     `0.90 - 0.80` is `0.09999999999999998`, which would wrongly fail the `>= 0.10`
+     threshold of OVF-01 (same for `accuracy_over_baseline` and MET-05). Add a test
+     for exactly this case.
    - Tests in `tests/test_computed.py`: both known, one unknown, the minimum CF.
 2. **Decision record before running anything**:
    `docs/decisions/2026-12-0X-evaluation-protocol.md` (agree it with Alex):

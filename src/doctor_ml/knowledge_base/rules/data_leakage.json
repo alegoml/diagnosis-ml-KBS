@@ -1,1 +1,253 @@
-[]
+[
+  {
+    "id": "LEAK-01",
+    "family": "data_leakage",
+    "author": "Joel",
+    "description": "If features were selected using all data before splitting into training and test sets, the evaluation suffers from feature-selection leakage.",
+    "if": [
+      {
+        "fact": "feature_selection_before_split",
+        "op": "==",
+        "value": true
+      }
+    ],
+    "then": "feature_selection_leakage",
+    "cf": 0.9,
+    "cf_basis": {
+      "evidence": "A",
+      "specificity": "specific"
+    },
+    "justification": "Selecting features on the combined dataset exposes the selection step to test labels, choosing features that correlate with the test set by chance and drastically inflating reported performance.",
+    "source": {
+      "citation": "M. Rosenblatt, L. Tejavibulya, R. Jiang, S. Noble, and D. Scheinost, \"Data leakage inflates prediction performance in connectome-based machine learning models\", Nature Communications, vol. 15, art. 1829, 2024",
+      "link": "https://doi.org/10.1038/s41467-024-46150-w",
+      "location": "Abstract",
+      "quote": "Leakage via feature selection and repeated subjects drastically inflates prediction performance, whereas other forms of leakage have minor effects.",
+      "research_row": "L9"
+    },
+    "design_choices": "Evidence A: controlled experiments across more than 400 pipelines measuring large inflation from feature selection before splitting. Specificity specific: selecting features before splitting directly causes feature-selection leakage. Table gives 0.9.",
+    "examples": {
+      "fires": [
+        {
+          "feature_selection_before_split": true
+        }
+      ],
+      "does_not_fire": [
+        {
+          "feature_selection_before_split": false
+        }
+      ]
+    }
+  },
+  {
+    "id": "LEAK-02",
+    "family": "data_leakage",
+    "author": "Joel",
+    "description": "If samples from the same subject or entity can appear in both training and test splits, the evaluation suffers from subject leakage.",
+    "if": [
+      {
+        "fact": "repeated_entities_split_randomly",
+        "op": "==",
+        "value": true
+      }
+    ],
+    "then": "subject_leakage",
+    "cf": 0.9,
+    "cf_basis": {
+      "evidence": "A",
+      "specificity": "specific"
+    },
+    "justification": "When the same subject appears in both training and test partitions, the model can memorize subject-specific traits instead of generalizing to new subjects, heavily inflating performance.",
+    "source": {
+      "citation": "M. Rosenblatt, L. Tejavibulya, R. Jiang, S. Noble, and D. Scheinost, \"Data leakage inflates prediction performance in connectome-based machine learning models\", Nature Communications, vol. 15, art. 1829, 2024",
+      "link": "https://doi.org/10.1038/s41467-024-46150-w",
+      "location": "Abstract",
+      "quote": "Leakage via feature selection and repeated subjects drastically inflates prediction performance, whereas other forms of leakage have minor effects.",
+      "research_row": "L12"
+    },
+    "design_choices": "Evidence A: controlled experiments across more than 400 pipelines showing that repeated subjects across splits drastically inflate prediction performance. Specificity specific: splitting repeated subjects randomly across train and test directly causes subject leakage. Table gives 0.9.",
+    "examples": {
+      "fires": [
+        {
+          "repeated_entities_split_randomly": true
+        }
+      ],
+      "does_not_fire": [
+        {
+          "repeated_entities_split_randomly": false
+        }
+      ]
+    }
+  },
+  {
+    "id": "LEAK-03",
+    "family": "data_leakage",
+    "author": "Joel",
+    "description": "If preprocessing transformations such as scaling, imputation, or PCA were fitted on all data before splitting, preprocessing leakage is present.",
+    "if": [
+      {
+        "fact": "preprocessing_before_split",
+        "op": "==",
+        "value": true
+      }
+    ],
+    "then": "preprocessing_leakage",
+    "cf": 0.4,
+    "cf_basis": {
+      "evidence": "A",
+      "specificity": "weak_hint"
+    },
+    "justification": "Fitting transformations on the full dataset leaks test-set distribution statistics into training; although it is a real methodological flaw that should be fixed, on its own it often inflates the reported score only marginally.",
+    "source": {
+      "citation": "C. Yang, R. A. Brower-Sinning, G. A. Lewis, and C. Kästner, \"Data Leakage in Notebooks: Static Detection and Better Processes\", in Proc. 37th IEEE/ACM International Conference on Automated Software Engineering (ASE '22), 2022, pp. 1-12 (arXiv:2209.03345v1 read)",
+      "link": "https://doi.org/10.1145/3551349.3556918",
+      "location": "§2, p. 3 (arXiv:2209.03345v1)",
+      "quote": "In many practical settings, training and test data have very similar distributions and preprocessing leakage has only marginal influence on training data and hence the model; however, it is easy to construct examples where the mere knowledge about the distribution of test data can lead to substantial overfitting (see Fig. 1) and out-of-distribution predictions are particularly affected.",
+      "research_row": "L10"
+    },
+    "design_choices": "Evidence A: static analysis of 107,603 public notebooks plus constructed demonstrations. Specificity weak_hint: although preprocessing before splitting is an error to fix, on its own it usually inflates the reported score only slightly (consistent with Rosenblatt et al. 2024: other forms of leakage have minor effects). Table gives 0.4.",
+    "examples": {
+      "fires": [
+        {
+          "preprocessing_before_split": true
+        }
+      ],
+      "does_not_fire": [
+        {
+          "preprocessing_before_split": false
+        }
+      ]
+    }
+  },
+  {
+    "id": "LEAK-04",
+    "family": "data_leakage",
+    "author": "Joel",
+    "description": "If oversampling, undersampling, or class balancing was performed before splitting, the evaluation suffers from oversampling leakage.",
+    "if": [
+      {
+        "fact": "resampling_before_split",
+        "op": "==",
+        "value": true
+      }
+    ],
+    "then": "oversampling_leakage",
+    "cf": 0.9,
+    "cf_basis": {
+      "evidence": "A",
+      "specificity": "specific"
+    },
+    "justification": "Balancing classes on the entire dataset before splitting lets synthetic or duplicated points cross between training and test partitions and evaluates the model on an artificially balanced test set, inflating performance.",
+    "source": {
+      "citation": "S. Whalen, J. Schreiber, W. S. Noble, and K. S. Pollard, \"Navigating the pitfalls of applying machine learning in genomics\", Nature Reviews Genetics, vol. 23, no. 3, pp. 169-181, 2022",
+      "link": "https://doi.org/10.1038/s41576-021-00434-9",
+      "location": "Fig. 5 caption, p. 177",
+      "quote": "Balancing classes inflates performance when applied outside cross-validation.",
+      "research_row": "L11"
+    },
+    "design_choices": "Evidence A: peer-reviewed review with accompanying demonstration notebook (Fig. 5, notebook D) showing performance inflation. Specificity specific: resampling before splitting directly causes oversampling leakage. Table gives 0.9.",
+    "examples": {
+      "fires": [
+        {
+          "resampling_before_split": true
+        }
+      ],
+      "does_not_fire": [
+        {
+          "resampling_before_split": false
+        }
+      ]
+    }
+  },
+  {
+    "id": "LEAK-05",
+    "family": "data_leakage",
+    "author": "Joel",
+    "description": "If the reported score is 0.95 or higher, it is flagged as a suspiciously high score.",
+    "if": [
+      {
+        "fact": "test_score",
+        "op": ">=",
+        "value": 0.95
+      }
+    ],
+    "then": "suspiciously_high_score",
+    "cf": 1.0,
+    "cf_basis": {
+      "evidence": "definition"
+    },
+    "justification": "A score of 0.95 or higher is unusually close to perfection and merits checking whether the result is legitimate.",
+    "source": {
+      "citation": "S. Kaufman, S. Rosset, and C. Perlich, \"Leakage in data mining: Formulation, detection, and avoidance\", in Proc. 17th ACM SIGKDD International Conference on Knowledge Discovery and Data Mining (KDD '11), 2011, pp. 556-563",
+      "link": "https://doi.org/10.1145/2020408.2020496",
+      "location": "§5, pp. 561-562",
+      "quote": "A substantial divergence from this expected performance is surprising and merits testing the most informative observations the model is based on more closely for legitimacy.",
+      "research_row": "L16"
+    },
+    "design_choices": "The 0.95 threshold is our choice. Kaufman et al. compare against the performance expected for the task; we approximate that with a fixed 0.95 cut-off because users rarely know the expected score. CF 1.0 because, with our threshold, test_score >= 0.95 defines suspiciously_high_score.",
+    "examples": {
+      "fires": [
+        {
+          "test_score": 0.98
+        },
+        {
+          "test_score": 0.95
+        }
+      ],
+      "does_not_fire": [
+        {
+          "test_score": 0.94
+        },
+        {
+          "test_score": 0.8
+        }
+      ]
+    }
+  },
+  {
+    "id": "LEAK-06",
+    "family": "data_leakage",
+    "author": "Joel",
+    "description": "A suspiciously high score is a weak hint of possible hidden data leakage.",
+    "if": [
+      {
+        "fact": "suspiciously_high_score",
+        "op": "==",
+        "value": true
+      }
+    ],
+    "then": "possible_hidden_leakage",
+    "cf": 0.3,
+    "cf_basis": {
+      "evidence": "C",
+      "specificity": "weak_hint"
+    },
+    "justification": "Surprisingly strong performance can be an early clue of a leaking proxy feature or hidden evaluation flaw, though many legitimate models also achieve high scores.",
+    "source": {
+      "citation": "S. Kaufman, S. Rosset, and C. Perlich, \"Leakage in data mining: Formulation, detection, and avoidance\", in Proc. 17th ACM SIGKDD International Conference on Knowledge Discovery and Data Mining (KDD '11), 2011, pp. 556-563",
+      "link": "https://doi.org/10.1145/2020408.2020496",
+      "location": "§5, pp. 561-562",
+      "quote": "A substantial divergence from this expected performance is surprising and merits testing the most informative observations the model is based on more closely for legitimacy.",
+      "research_row": "L16"
+    },
+    "design_choices": "Evidence C: expert reasoning with documented case examples rather than a controlled experiment. Specificity weak_hint: Kaufman et al. note overfitting, concept drift, and sampling bias as alternative causes, and genuinely easy problems can score above 0.95 honestly. Table gives 0.3.",
+    "examples": {
+      "fires": [
+        {
+          "test_score": 0.99
+        },
+        {
+          "test_score": 0.95
+        }
+      ],
+      "does_not_fire": [
+        {
+          "test_score": 0.94
+        },
+        {
+          "test_score": 0.85
+        }
+      ]
+    }
+  }
+]

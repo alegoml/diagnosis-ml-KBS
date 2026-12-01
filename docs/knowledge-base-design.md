@@ -3,7 +3,8 @@
 > Draft of the whole knowledge base before it is written as JSON. Proposed on 2026-12-01
 > by the AI tool (Claude Code) at Alex's request; **each family owner must review and
 > approve their rules** (Alex: overfitting, Bernie: misleading metrics, Joel: data
-> leakage) and be able to explain them. Status: **draft, not reviewed**.
+> leakage) and be able to explain them. Status: **approved by the team on 2026-12-01**;
+> written as JSON in `src/doctor_ml/knowledge_base/` the same day.
 > Decision on how sources were chosen: `decisions/2026-12-01-rule-source-selection.md`.
 
 ## 1. How the source of each rule was chosen
@@ -135,7 +136,7 @@ section 1) and the main alternative not chosen; verbatim quote and location; `cf
 - `cf_basis`: A, specific → **0.9**.
 
 **OVF-05** `test_set_reused == true` → `test_set_overfitting`.
-- Source: REFORMS, item 5d "Model selection method" (L8 / O7). Why: consensus of 19
+- Source: REFORMS, item 5d "Model selection method" (L8; the same pitfall as O7). Why: consensus of 19
   experts (3: B over Lones's C). Alternative: Yang 2022 (A) shows how common it is
   (18.5% of notebooks) but not that it inflates the score (4).
 - Quote: "Testing multiple models on the holdout set and choosing the one with the best performance on the holdout set can result in an overoptimistic estimate of performance."

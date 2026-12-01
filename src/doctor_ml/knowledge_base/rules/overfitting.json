@@ -1,1 +1,327 @@
-[]
+[
+  {
+    "id": "OVF-01",
+    "family": "overfitting",
+    "author": "Alex",
+    "description": "If the training score exceeds the reported score by at least 0.10, there is a large generalization gap.",
+    "if": [
+      {
+        "fact": "train_test_gap",
+        "op": ">=",
+        "value": 0.1
+      }
+    ],
+    "then": "large_generalization_gap",
+    "cf": 1.0,
+    "cf_basis": {
+      "evidence": "definition"
+    },
+    "justification": "A drop of 0.10 or more between training and evaluation performance indicates a substantial gap beyond typical sampling noise.",
+    "source": {
+      "citation": "scikit-learn developers, \"3.5. Validation curves: plotting scores to evaluate models\", scikit-learn 1.9.1 User Guide",
+      "link": "https://scikit-learn.org/1.9/modules/learning_curve.html",
+      "location": "§3.5.1 \"Validation curve\"",
+      "quote": "If the training score is high and the validation score is low, the estimator is overfitting and otherwise it is working very well.",
+      "research_row": "O1"
+    },
+    "design_choices": "The 0.10 threshold is our choice; no source gives one. Varoquaux (2018, Table 1) shows sampling noise alone is about ±6-10% for 100-300 samples, so a smaller gap can be noise. CF 1.0 because, with our threshold, a gap of 0.10 or more is a large generalization gap by definition.",
+    "examples": {
+      "fires": [
+        {
+          "train_score": 0.95,
+          "test_score": 0.75
+        },
+        {
+          "train_score": 0.8,
+          "test_score": 0.7
+        }
+      ],
+      "does_not_fire": [
+        {
+          "train_score": 0.88,
+          "test_score": 0.82
+        },
+        {
+          "train_score": 0.89,
+          "test_score": 0.8
+        }
+      ]
+    }
+  },
+  {
+    "id": "OVF-02",
+    "family": "overfitting",
+    "author": "Alex",
+    "description": "A large generalization gap suggests that the model is overfitting.",
+    "if": [
+      {
+        "fact": "large_generalization_gap",
+        "op": "==",
+        "value": true
+      }
+    ],
+    "then": "overfitting",
+    "cf": 0.6,
+    "cf_basis": {
+      "evidence": "B",
+      "specificity": "other_causes"
+    },
+    "justification": "When a model scores much higher on training data than on evaluation data, it has likely memorized training noise rather than generalizable patterns, though distribution shift or a tiny test set can also create a gap.",
+    "source": {
+      "citation": "scikit-learn developers, \"3.5. Validation curves: plotting scores to evaluate models\", scikit-learn 1.9.1 User Guide",
+      "link": "https://scikit-learn.org/1.9/modules/learning_curve.html",
+      "location": "§3.5.1 \"Validation curve\"",
+      "quote": "If the training score is high and the validation score is low, the estimator is overfitting and otherwise it is working very well.",
+      "research_row": "O1"
+    },
+    "design_choices": "Evidence B: official documentation without experimental data. Specificity other_causes: a large gap can also be caused by a test set from a different distribution or a very small test set. Table gives 0.6.",
+    "examples": {
+      "fires": [
+        {
+          "train_score": 0.99,
+          "test_score": 0.8
+        },
+        {
+          "train_score": 0.8,
+          "test_score": 0.7
+        }
+      ],
+      "does_not_fire": [
+        {
+          "train_score": 0.85,
+          "test_score": 0.82
+        },
+        {
+          "train_score": 0.89,
+          "test_score": 0.8
+        }
+      ]
+    }
+  },
+  {
+    "id": "OVF-03",
+    "family": "overfitting",
+    "author": "Alex",
+    "description": "If the reported score comes from the training data itself, the evaluation is in-sample and falsely optimistic.",
+    "if": [
+      {
+        "fact": "reported_score_origin",
+        "op": "==",
+        "value": "training_data"
+      }
+    ],
+    "then": "in_sample_evaluation",
+    "cf": 0.8,
+    "cf_basis": {
+      "evidence": "B",
+      "specificity": "specific"
+    },
+    "justification": "Testing a model on the same samples used to fit it measures memorization (re-substitution error) rather than generalization to new data.",
+    "source": {
+      "citation": "S. Varma and R. Simon, \"Bias in error estimation when using cross-validation for model selection\", BMC Bioinformatics, vol. 7, art. 91, 2006",
+      "link": "https://doi.org/10.1186/1471-2105-7-91",
+      "location": "Background",
+      "quote": "Testing the classifier on the same samples that were used to train it gives the re-substitution estimate of the true error, which is known to give falsely low (usually zero) error estimates for small n.",
+      "research_row": "O13"
+    },
+    "design_choices": "Evidence B: Varma and Simon state this citing prior work without new experimental data of their own. Specificity specific: reporting training-set performance directly identifies in-sample evaluation. Table gives 0.8.",
+    "examples": {
+      "fires": [
+        {
+          "reported_score_origin": "training_data"
+        }
+      ],
+      "does_not_fire": [
+        {
+          "reported_score_origin": "held_out_test"
+        },
+        {
+          "reported_score_origin": "nested_cv"
+        }
+      ]
+    }
+  },
+  {
+    "id": "OVF-04",
+    "family": "overfitting",
+    "author": "Alex",
+    "description": "If the reported score is the best cross-validation score from a hyperparameter search, model selection is optimistically biased.",
+    "if": [
+      {
+        "fact": "reported_score_origin",
+        "op": "==",
+        "value": "best_cv_score_of_search"
+      }
+    ],
+    "then": "optimistic_model_selection",
+    "cf": 0.9,
+    "cf_basis": {
+      "evidence": "A",
+      "specificity": "specific"
+    },
+    "justification": "Selecting the parameters that optimize cross-validation and reporting that same cross-validation score uses the same data for tuning and evaluation, systematically underestimating true error.",
+    "source": {
+      "citation": "S. Varma and R. Simon, \"Bias in error estimation when using cross-validation for model selection\", BMC Bioinformatics, vol. 7, art. 91, 2006",
+      "link": "https://doi.org/10.1186/1471-2105-7-91",
+      "location": "Abstract",
+      "quote": "The CV error estimate for the classifier with the optimal parameters was found to be a substantially biased estimate of the true error that the classifier would incur on independent data.",
+      "research_row": "O11"
+    },
+    "design_choices": "Evidence A: Varma and Simon show this with simulations on null data (mean CV error 37.8% and 41.7% when true error is 50%). Specificity specific: reporting the best CV score of a search directly causes optimistic model-selection bias. Table gives 0.9.",
+    "examples": {
+      "fires": [
+        {
+          "reported_score_origin": "best_cv_score_of_search"
+        }
+      ],
+      "does_not_fire": [
+        {
+          "reported_score_origin": "nested_cv"
+        },
+        {
+          "reported_score_origin": "held_out_test"
+        }
+      ]
+    }
+  },
+  {
+    "id": "OVF-05",
+    "family": "overfitting",
+    "author": "Alex",
+    "description": "If the test set was used to choose between models or settings, the evaluation suffers from test-set overfitting.",
+    "if": [
+      {
+        "fact": "test_set_reused",
+        "op": "==",
+        "value": true
+      }
+    ],
+    "then": "test_set_overfitting",
+    "cf": 0.8,
+    "cf_basis": {
+      "evidence": "B",
+      "specificity": "specific"
+    },
+    "justification": "Using the holdout test set to pick the best model or configuration leaks test information into model selection and produces an overoptimistic performance estimate.",
+    "source": {
+      "citation": "S. Kapoor et al., \"REFORMS: Consensus-based Recommendations for Machine-learning-based Science\", Science Advances, vol. 10, no. 18, art. eadk3452, 2024",
+      "link": "https://doi.org/10.1126/sciadv.adk3452",
+      "location": "Item 5d \"Model selection method\"",
+      "quote": "Testing multiple models on the holdout set and choosing the one with the best performance on the holdout set can result in an overoptimistic estimate of performance.",
+      "research_row": "L8"
+    },
+    "design_choices": "Evidence B: consensus recommendation of 19 experts without new experimental measurements for this claim. Specificity specific: reusing the test set for selection directly leads to test-set overfitting. Table gives 0.8.",
+    "examples": {
+      "fires": [
+        {
+          "test_set_reused": true
+        }
+      ],
+      "does_not_fire": [
+        {
+          "test_set_reused": false
+        }
+      ]
+    }
+  },
+  {
+    "id": "OVF-06",
+    "family": "overfitting",
+    "author": "Alex",
+    "description": "If the dataset has fewer than 300 samples, it is classified as a small sample.",
+    "if": [
+      {
+        "fact": "n_samples",
+        "op": "<",
+        "value": 300
+      }
+    ],
+    "then": "small_sample",
+    "cf": 1.0,
+    "cf_basis": {
+      "evidence": "definition"
+    },
+    "justification": "With fewer than 300 samples, finite-sample variance produces wide confidence bounds around estimated model performance.",
+    "source": {
+      "citation": "G. Varoquaux, \"Cross-validation failure: Small sample sizes lead to large error bars\", NeuroImage, vol. 180, pp. 68-77, 2018 (arXiv:1706.07581v1 read)",
+      "link": "https://doi.org/10.1016/j.neuroimage.2017.06.061",
+      "location": "Abstract, p. 1, and Table 1, §3.3, p. 6 (arXiv:1706.07581v1)",
+      "quote": "Simple experiments show that sample sizes of many neuroimaging studies inherently lead to large error bars, eg ±10% for 100 samples.",
+      "research_row": "O15"
+    },
+    "design_choices": "The 300-sample threshold is our choice, guided by Varoquaux (2018, Table 1: n = 300 gives ±6%, n = 100 gives ±10%, n = 30 gives ±15%). CF 1.0 because, with our threshold, fewer than 300 samples defines a small sample.",
+    "examples": {
+      "fires": [
+        {
+          "n_samples": 100
+        },
+        {
+          "n_samples": 299
+        }
+      ],
+      "does_not_fire": [
+        {
+          "n_samples": 300
+        },
+        {
+          "n_samples": 1000
+        }
+      ]
+    }
+  },
+  {
+    "id": "OVF-07",
+    "family": "overfitting",
+    "author": "Alex",
+    "description": "A suspiciously high reported score on a small sample suggests an optimistic small-sample result.",
+    "if": [
+      {
+        "fact": "small_sample",
+        "op": "==",
+        "value": true
+      },
+      {
+        "fact": "suspiciously_high_score",
+        "op": "==",
+        "value": true
+      }
+    ],
+    "then": "optimistic_small_sample_result",
+    "cf": 0.7,
+    "cf_basis": {
+      "evidence": "A",
+      "specificity": "other_causes"
+    },
+    "justification": "Across published studies, smaller sample sizes are strongly correlated with higher reported accuracy, indicating that very high scores on small datasets are frequently inflated by validation flaws or chance.",
+    "source": {
+      "citation": "A. Vabalas, E. Gowen, E. Poliakoff, and A. J. Casson, \"Machine learning algorithm validation with a limited sample size\", PLOS ONE, vol. 14, no. 11, e0224365, 2019",
+      "link": "https://doi.org/10.1371/journal.pone.0224365",
+      "location": "Abstract",
+      "quote": "Our review of studies which have applied ML to predict autistic from non-autistic individuals showed that small sample size is associated with higher reported classification accuracy.",
+      "research_row": "O14"
+    },
+    "design_choices": "Evidence A: survey of 55 studies measuring r = -0.70 between log10 sample size and reported accuracy. Specificity other_causes: evidence comes from one domain, and a genuinely easy small-sample task can score high honestly. Table gives 0.7.",
+    "examples": {
+      "fires": [
+        {
+          "n_samples": 80,
+          "test_score": 0.97
+        },
+        {
+          "n_samples": 299,
+          "test_score": 0.95
+        }
+      ],
+      "does_not_fire": [
+        {
+          "n_samples": 300,
+          "test_score": 0.97
+        },
+        {
+          "n_samples": 80,
+          "test_score": 0.85
+        }
+      ]
+    }
+  }
+]

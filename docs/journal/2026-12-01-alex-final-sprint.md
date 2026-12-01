@@ -67,6 +67,17 @@ end of each section.
   suspiciously high score). Decision: `../decisions/2026-12-01-rule-source-selection.md`.
   Status: draft, to be reviewed by each family owner before the JSON is written.
 
+- **1 Dec - sprint task list and loader.** `docs/sprint-tasks.md` (temporary) tells Bernie,
+  Joel and their AI tools what to do and how to work; `AGENTS.md` points to it. Contract 3
+  now has `infer(rules, facts, chaining=True, use_cf=True)` for the Q3 ablation.
+  `loader.py` written (option c: the AI writes the loader, Alex writes the engine), with
+  11 tests; it collects every problem into one `KnowledgeBaseError`.
+- **1 Dec - knowledge base in JSON.** `facts.json` (13 input, 2 computed, 4 intermediate,
+  15 diagnosis facts) and the three rules files (19 rules, 64 examples) written from the
+  approved design. The loader accepts them. A floating-point issue was found:
+  `0.90 - 0.80` is `0.09999999999999998` in Python, so computed facts must be rounded
+  (added to Bernie's task for `computed.py`).
+
 ## Why
 - Eight days left and no code: every step that did not produce part of the delivery was
   removed. Details and alternatives: `../decisions/2026-12-01-final-sprint-cuts.md`.
@@ -112,6 +123,14 @@ end of each section.
   explicit request. It re-checked the reference details of the 12 sources against the
   verified research files and Crossref, and the location of five quotes in the original
   texts. Pending: review by each family owner.
+
+- 1 Dec: the JSON files were written by an AI agent (Gemini 4 Neon through Antigravity,
+  chosen by Alex to save credits) from the approved design, with a throwaway checker
+  that simulated every example. Claude Code re-checked the result: loader and tests pass,
+  every quote is in the design, every CF matches the table; it rewrote the `overfitting`
+  fix text (too narrow) and documented why MET-06 excludes balanced accuracy (source:
+  Chicco, Tötsch & Jurman 2021). `loader.py` and its tests were written by Claude Code at
+  Alex's request; Alex has not reviewed them yet.
 
 ## Next steps and open questions
 - Agree the fact vocabulary with Bernie and Joel; engine and loader; overfitting rules;
