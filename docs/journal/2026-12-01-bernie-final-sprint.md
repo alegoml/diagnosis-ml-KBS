@@ -1,0 +1,139 @@
+---
+date: 2026-12-01
+author: Bernie
+area: computed facts, testing, learning
+task: Implement Bernie's sprint tasks incrementally with explanations
+ai_tool: Codex
+ai_outcome: pending
+human_review: pending
+decisions: none
+---
+
+# Bernie's final sprint
+
+## What was done
+
+### Step 1: computed facts (2026-12-01)
+
+- Bernie explicitly asked Codex to implement the tasks from `docs/sprint-tasks.md`
+  together, explain the terminology as work progresses and document the work here.
+- Read the sprint tasks, shared instructions, project plan, contracts, knowledge-base
+  design and rubric checklist before implementation. Followed the sprint workflow
+  requested in this turn, keeping the existing main checkout. Initially left the work
+  uncommitted; Bernie subsequently authorized commits at coherent milestones. No push.
+- Implemented `compute_facts()` in `src/doctor_ml/computed.py`:
+  - return a new dictionary without modifying the input;
+  - calculate `train_test_gap = train_score - test_score` when both inputs exist;
+  - calculate `accuracy_over_baseline = test_score - majority_class_ratio` when both
+    inputs exist;
+  - use the minimum certainty factor of each calculation's inputs;
+  - round each calculated value to six decimal places;
+  - omit calculations whose inputs are unknown.
+- Added `tests/test_computed.py` with 18 test cases, including parameterized cases.
+- Created this continuous sprint journal as requested by the sprint instructions.
+  Earlier onboarding, environment and pull entries remain unchanged.
+- At Bernie's subsequent explicit request, prepared two local commits: the existing
+  onboarding/setup/pull records, then the computed-facts implementation, tests and this
+  sprint journal. Used Bernie's configured Git identity without AI attribution lines.
+
+## Why
+
+Rules compare a fact against a fixed value; they do not subtract facts. This module
+prepares the arithmetic before inference, as already specified in the sprint tasks.
+It does not diagnose overfitting or change any rule, threshold or source.
+
+No new design decision was made. Missing-data handling, minimum CF and rounding follow
+the existing contracts and sprint instructions; no separate decision record is needed
+for implementing them.
+
+## How it was verified
+
+- `uv run --locked pytest`: **30 passed in 0.39s** on Windows, Python 3.12.10.
+  This includes 18 computed-fact cases and the existing 12 JSON/loader cases.
+- Checks cover both calculations, preservation of input data and unrelated facts,
+  missing inputs, either operand carrying the minimum CF, CF zero, zero scores,
+  negative differences and values at or beside rule thresholds.
+- Regression cases verify that `0.90 - 0.80` becomes `0.10`, and `0.58 - 0.56`
+  becomes `0.02`, preserving the intended `>= 0.10` and `< 0.02` comparisons.
+- `git diff --check`: passed.
+- The inference engine is still a placeholder. These are unit tests, not benchmark
+  results, and no diagnostic performance claim is made.
+
+## What we learned
+
+The following explanations were provided by Codex. Bernie's independent explanation
+and confirmation of understanding remain pending.
+
+### Terms used in this step
+
+| Term | Meaning in this project | Example |
+|---|---|---|
+| Fact | A named piece of information available to the system | `train_score` with value `0.90` |
+| Computed fact | Information calculated from other facts before inference | `0.90 - 0.80 = 0.10` |
+| Gap | Difference between two scores measured with the same metric | 90% versus 80%: 10 percentage points |
+| Baseline | A simple reference prediction to compare against | Always predict the majority class; a 60% majority gives 60% accuracy |
+| Accuracy over baseline | The reported accuracy minus that reference accuracy | `0.75 - 0.60 = 0.15` |
+| CF | Certainty factor attached to a fact; not automatically a calibrated probability | Inputs with CF 1.0 and 0.6 give a computed CF of 0.6 |
+| Dictionary (`dict`) | Python's mapping of names to values | A fact name maps to a record with `value` and `cf` |
+| Unit test | A small automated check of a component's expected behavior | Missing test score must not produce a gap |
+| Edge case | An input at a boundary or unusual but valid condition | Gap exactly 0.10, missing score, zero or negative difference |
+| Floating-point rounding | Limiting decimal noise from number representation | Round `0.09999999999999998` to `0.10` |
+
+The baseline subtraction is computed whenever its numeric inputs exist, as specified.
+Its interpretation is meaningful for accuracy; rule MET-05 checks `main_metric`
+before using it. Score values and certainty are different: a score of zero is a
+known value, while a missing fact is unknown.
+
+### Walkthrough of the function
+
+1. `result = facts.copy()` creates a new outer dictionary. The function only adds
+   new calculated records; it never edits existing input records. This is a shallow
+   copy, so it does not promise fully independent nested input records for later edits.
+2. Each `if` checks that both required fact names exist.
+3. `round(..., 6)` calculates and rounds the difference.
+4. `min(...)` keeps the less certain input's CF.
+5. `return result` hands the augmented facts back to the caller.
+
+### Why unknown is different from zero
+
+Codex asked what to do if `train_score` is 0.90 but `test_score` is unknown. Bernie
+requested an explanation of how the alternatives would affect the result, rather than
+choosing an answer. The alternatives were explained as follows:
+
+| Handling | What it asserts | Effect on downstream rules |
+|---|---|---|
+| Leave the gap absent | There is insufficient information to calculate it | Rules requiring the gap cannot fire; unrelated rules may still fire |
+| Set the gap to 0.90 | Treat the missing test score as zero | Can create unsupported overfitting evidence and a false alarm |
+| Set the gap to zero | Treat the train and test scores as equal | Can hide a real gap and miss overfitting evidence |
+
+Both invented numbers replace ignorance with an unsupported assertion. Omitting the
+gap preserves the distinction between "not evaluated" and "evaluated with no gap".
+For example, the missing test score could really be 0.89 (gap 0.01) or 0.50 (gap 0.40).
+The same known training score is compatible with either case.
+
+## AI usage
+
+Codex wrote the computed-facts implementation and tests at Bernie's explicit request,
+ran the test suite, explained the concepts, and drafted this record. Bernie asked for
+the consequences of alternative missing-data treatments. No answer or understanding
+was inferred from that question. Human acceptance, code review, changes or rejection,
+and independent verification remain pending.
+
+Bernie later requested further explanation of the score names; Codex used a spam
+classification example to distinguish training score, reported evaluation score,
+majority-class proportion, baseline improvement and certainty. Bernie authorized
+commits when appropriate. This authorizes saving the work but does not establish that
+the code or journal has been independently reviewed; `human_review` remains pending.
+
+## Next steps and open questions
+
+- Review this first code block and its terms with Bernie before moving to the next
+  learning block. Tests passing do not replace the human review required for the Q&A.
+- Next sprint step: prepare the evaluation protocol and agree it with Alex **before
+  running the benchmark**. The sprint's proposed detection CF 0.5, Q1 >= 80% and
+  Q2 <= 10% are proposals, not recorded approvals.
+- Later: implement the evaluation runner with a fake inference function for tests,
+  and design the overfitting patients before seeing evaluation results.
+- Human review of this journal and code remains pending. Bernie was reminded of that
+  status before the authorized commits; review is still needed before treating the
+  implementation as understood for the course interview.
