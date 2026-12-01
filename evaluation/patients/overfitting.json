@@ -1,0 +1,380 @@
+[
+  {
+    "id": "OVF-P01",
+    "designed_by": "Bernie",
+    "review_status": "pending",
+    "case_group": "ordinary_problem",
+    "description": "A high-capacity tree classifies warranty claims using 4,000 independent products. Accuracy is 0.98 on training and 0.75 on a previously untouched test set from the same collection process. Preprocessing stays inside the training pipeline.",
+    "facts": {
+      "train_score": 0.98,
+      "test_score": 0.75,
+      "reported_score_origin": "held_out_test",
+      "test_set_reused": false,
+      "n_samples": 4000,
+      "majority_class_ratio": 0.55,
+      "main_metric": "accuracy",
+      "minority_class_is_target": true,
+      "compared_with_different_class_ratio": false,
+      "feature_selection_before_split": false,
+      "repeated_entities_split_randomly": false,
+      "preprocessing_before_split": false,
+      "resampling_before_split": false
+    },
+    "expected_diagnoses": [
+      "overfitting"
+    ],
+    "label_rationale": "The large training-to-test gap in the stipulated same-distribution scenario supports an overfitting warning. No selection or leakage practice is stipulated."
+  },
+  {
+    "id": "OVF-P02",
+    "designed_by": "Bernie",
+    "review_status": "pending",
+    "case_group": "ordinary_problem",
+    "description": "A document classifier is fitted to 6,000 labelled messages. Its advertised 0.91 accuracy is measured on those same training messages; no independent performance estimate is reported.",
+    "facts": {
+      "train_score": 0.91,
+      "test_score": 0.91,
+      "reported_score_origin": "training_data",
+      "test_set_reused": false,
+      "n_samples": 6000,
+      "majority_class_ratio": 0.56,
+      "main_metric": "accuracy",
+      "minority_class_is_target": true,
+      "compared_with_different_class_ratio": false,
+      "feature_selection_before_split": false,
+      "repeated_entities_split_randomly": false,
+      "preprocessing_before_split": false,
+      "resampling_before_split": false
+    },
+    "expected_diagnoses": [
+      "in_sample_evaluation"
+    ],
+    "label_rationale": "The evaluation reuses training examples. Equal scores here mean they are the same measurement, not evidence of good generalization."
+  },
+  {
+    "id": "OVF-P03",
+    "designed_by": "Bernie",
+    "review_status": "pending",
+    "case_group": "ordinary_problem",
+    "description": "A student selects a text classifier from a large hyperparameter search on 2,500 messages and reports the winning inner cross-validation accuracy of 0.86 as final performance. No independent outer evaluation is used.",
+    "facts": {
+      "train_score": 0.91,
+      "test_score": 0.86,
+      "reported_score_origin": "best_cv_score_of_search",
+      "test_set_reused": false,
+      "n_samples": 2500,
+      "majority_class_ratio": 0.52,
+      "main_metric": "accuracy",
+      "minority_class_is_target": true,
+      "compared_with_different_class_ratio": false,
+      "feature_selection_before_split": false,
+      "repeated_entities_split_randomly": false,
+      "preprocessing_before_split": false,
+      "resampling_before_split": false
+    },
+    "expected_diagnoses": [
+      "optimistic_model_selection"
+    ],
+    "label_rationale": "The score also served to select the winner; an independent final estimate is missing. All preprocessing remains inside each training fold."
+  },
+  {
+    "id": "OVF-P04",
+    "designed_by": "Bernie",
+    "review_status": "pending",
+    "case_group": "ordinary_problem",
+    "description": "For an image-inspection classifier with 3,000 independent parts, a team compares successive settings against the same held-out test set and chooses the best. Training accuracy is 0.90 and the repeatedly inspected test accuracy is 0.86.",
+    "facts": {
+      "train_score": 0.9,
+      "test_score": 0.86,
+      "reported_score_origin": "held_out_test",
+      "test_set_reused": true,
+      "n_samples": 3000,
+      "majority_class_ratio": 0.58,
+      "main_metric": "accuracy",
+      "minority_class_is_target": true,
+      "compared_with_different_class_ratio": false,
+      "feature_selection_before_split": false,
+      "repeated_entities_split_randomly": false,
+      "preprocessing_before_split": false,
+      "resampling_before_split": false
+    },
+    "expected_diagnoses": [
+      "test_set_overfitting"
+    ],
+    "label_rationale": "Repeatedly using the test set for model selection compromises its role as a final independent assessment, even with a modest score gap."
+  },
+  {
+    "id": "OVF-P05",
+    "designed_by": "Bernie",
+    "review_status": "pending",
+    "case_group": "ordinary_problem",
+    "description": "A pilot sensor classifier reports 0.96 held-out accuracy from a dataset of 120 independent devices, with training accuracy 0.99. Splitting and preprocessing are correct, but the team presents the small pilot score as a stable performance claim.",
+    "facts": {
+      "train_score": 0.99,
+      "test_score": 0.96,
+      "reported_score_origin": "held_out_test",
+      "test_set_reused": false,
+      "n_samples": 120,
+      "majority_class_ratio": 0.55,
+      "main_metric": "accuracy",
+      "minority_class_is_target": true,
+      "compared_with_different_class_ratio": false,
+      "feature_selection_before_split": false,
+      "repeated_entities_split_randomly": false,
+      "preprocessing_before_split": false,
+      "resampling_before_split": false
+    },
+    "expected_diagnoses": [
+      "optimistic_small_sample_result"
+    ],
+    "label_rationale": "The project treats an unusually high score on a small sample as a warning about an optimistic result. This label is a review expectation, not proof of actual bias or hidden leakage."
+  },
+  {
+    "id": "OVF-P06",
+    "designed_by": "Bernie",
+    "review_status": "pending",
+    "case_group": "healthy_control",
+    "description": "A regularized spam classifier is fixed using validation data and evaluated once on untouched messages from the same population. There are 8,000 independent messages, train accuracy 0.88 and test accuracy 0.84; all preparation is fitted on training data.",
+    "facts": {
+      "train_score": 0.88,
+      "test_score": 0.84,
+      "reported_score_origin": "held_out_test",
+      "test_set_reused": false,
+      "n_samples": 8000,
+      "majority_class_ratio": 0.54,
+      "main_metric": "accuracy",
+      "minority_class_is_target": true,
+      "compared_with_different_class_ratio": false,
+      "feature_selection_before_split": false,
+      "repeated_entities_split_randomly": false,
+      "preprocessing_before_split": false,
+      "resampling_before_split": false
+    },
+    "expected_diagnoses": [],
+    "label_rationale": "The scenario stipulates a proper split and final evaluation, a modest gap and clear improvement over the majority-class baseline. No scoped pitfall is expected."
+  },
+  {
+    "id": "OVF-P07",
+    "designed_by": "Bernie",
+    "review_status": "pending",
+    "case_group": "healthy_control",
+    "description": "An equipment-fault study uses 15,000 independent units, a 0.90 majority-class proportion and balanced accuracy. Model selection is inside nested cross-validation; reported outer balanced accuracy is 0.86 and training balanced accuracy is 0.89. No comparison across different class ratios is made.",
+    "facts": {
+      "train_score": 0.89,
+      "test_score": 0.86,
+      "reported_score_origin": "nested_cv",
+      "test_set_reused": false,
+      "n_samples": 15000,
+      "majority_class_ratio": 0.9,
+      "main_metric": "balanced_accuracy",
+      "minority_class_is_target": true,
+      "compared_with_different_class_ratio": false,
+      "feature_selection_before_split": false,
+      "repeated_entities_split_randomly": false,
+      "preprocessing_before_split": false,
+      "resampling_before_split": false
+    },
+    "expected_diagnoses": [],
+    "label_rationale": "Nested evaluation separates model selection from performance estimation. Balanced accuracy is the stipulated suitable metric for this controlled imbalanced scenario."
+  },
+  {
+    "id": "OVF-P08",
+    "designed_by": "Bernie",
+    "review_status": "pending",
+    "case_group": "healthy_control",
+    "description": "A logistic classifier with settings fixed before evaluation is assessed by ordinary cross-validation on 2,000 independent records. Training accuracy is 0.84 and mean evaluation accuracy is 0.82; preprocessing is fitted within each fold.",
+    "facts": {
+      "train_score": 0.84,
+      "test_score": 0.82,
+      "reported_score_origin": "plain_cv",
+      "test_set_reused": false,
+      "n_samples": 2000,
+      "majority_class_ratio": 0.51,
+      "main_metric": "accuracy",
+      "minority_class_is_target": true,
+      "compared_with_different_class_ratio": false,
+      "feature_selection_before_split": false,
+      "repeated_entities_split_randomly": false,
+      "preprocessing_before_split": false,
+      "resampling_before_split": false
+    },
+    "expected_diagnoses": [],
+    "label_rationale": "Plain cross-validation is not itself a selection error when settings are fixed and folds do not leak information."
+  },
+  {
+    "id": "OVF-P09",
+    "designed_by": "Bernie",
+    "review_status": "pending",
+    "case_group": "gap_boundary",
+    "description": "Boundary scenario A: a flexible classifier on 5,000 independent records reports train accuracy 0.90 and untouched-test accuracy 0.80, under the same sampling process and otherwise correct evaluation.",
+    "facts": {
+      "train_score": 0.9,
+      "test_score": 0.8,
+      "reported_score_origin": "held_out_test",
+      "test_set_reused": false,
+      "n_samples": 5000,
+      "majority_class_ratio": 0.53,
+      "main_metric": "accuracy",
+      "minority_class_is_target": true,
+      "compared_with_different_class_ratio": false,
+      "feature_selection_before_split": false,
+      "repeated_entities_split_randomly": false,
+      "preprocessing_before_split": false,
+      "resampling_before_split": false
+    },
+    "expected_diagnoses": [
+      "overfitting"
+    ],
+    "label_rationale": "The 0.10 gap is exactly the project's inclusive warning boundary. This operational label tests that convention, not a universal biological or statistical boundary."
+  },
+  {
+    "id": "OVF-P10",
+    "designed_by": "Bernie",
+    "review_status": "pending",
+    "case_group": "gap_boundary",
+    "description": "Boundary scenario B: the same stipulated evaluation setup as OVF-P09 reports train accuracy 0.90 and test accuracy 0.81. All other supplied facts are unchanged.",
+    "facts": {
+      "train_score": 0.9,
+      "test_score": 0.81,
+      "reported_score_origin": "held_out_test",
+      "test_set_reused": false,
+      "n_samples": 5000,
+      "majority_class_ratio": 0.53,
+      "main_metric": "accuracy",
+      "minority_class_is_target": true,
+      "compared_with_different_class_ratio": false,
+      "feature_selection_before_split": false,
+      "repeated_entities_split_randomly": false,
+      "preprocessing_before_split": false,
+      "resampling_before_split": false
+    },
+    "expected_diagnoses": [],
+    "label_rationale": "The 0.09 gap is below the project's warning boundary; no other scoped fault is stipulated. This is a negative boundary control, not proof of perfect generalization."
+  },
+  {
+    "id": "OVF-P11",
+    "designed_by": "Bernie",
+    "review_status": "pending",
+    "case_group": "sample_size_boundary",
+    "description": "Small-sample boundary scenario A: a correctly separated pilot dataset has 299 independent records, training accuracy 0.97 and reported test accuracy 0.95. The majority-class proportion is reported rounded to 0.60.",
+    "facts": {
+      "train_score": 0.97,
+      "test_score": 0.95,
+      "reported_score_origin": "held_out_test",
+      "test_set_reused": false,
+      "n_samples": 299,
+      "majority_class_ratio": 0.6,
+      "main_metric": "accuracy",
+      "minority_class_is_target": true,
+      "compared_with_different_class_ratio": false,
+      "feature_selection_before_split": false,
+      "repeated_entities_split_randomly": false,
+      "preprocessing_before_split": false,
+      "resampling_before_split": false
+    },
+    "expected_diagnoses": [
+      "optimistic_small_sample_result"
+    ],
+    "label_rationale": "Under the project's operational warning policy, fewer than 300 samples with a score at 0.95 warrants the small-sample warning. Leakage is not stipulated."
+  },
+  {
+    "id": "OVF-P12",
+    "designed_by": "Bernie",
+    "review_status": "pending",
+    "case_group": "sample_size_boundary",
+    "description": "Small-sample boundary scenario B: the otherwise identical design of OVF-P11 uses 300 independent records, with the same reported scores and rounded class proportion.",
+    "facts": {
+      "train_score": 0.97,
+      "test_score": 0.95,
+      "reported_score_origin": "held_out_test",
+      "test_set_reused": false,
+      "n_samples": 300,
+      "majority_class_ratio": 0.6,
+      "main_metric": "accuracy",
+      "minority_class_is_target": true,
+      "compared_with_different_class_ratio": false,
+      "feature_selection_before_split": false,
+      "repeated_entities_split_randomly": false,
+      "preprocessing_before_split": false,
+      "resampling_before_split": false
+    },
+    "expected_diagnoses": [],
+    "label_rationale": "Exactly 300 is outside the chosen small-sample category. This negative boundary control does not claim that one extra record suddenly makes an estimate reliable."
+  },
+  {
+    "id": "OVF-P13",
+    "designed_by": "Bernie",
+    "review_status": "pending",
+    "case_group": "score_boundary",
+    "description": "High-score boundary control: the design of OVF-P11 still has 299 independent records and training accuracy 0.97, but the reported test score is 0.949 rather than 0.95.",
+    "facts": {
+      "train_score": 0.97,
+      "test_score": 0.949,
+      "reported_score_origin": "held_out_test",
+      "test_set_reused": false,
+      "n_samples": 299,
+      "majority_class_ratio": 0.6,
+      "main_metric": "accuracy",
+      "minority_class_is_target": true,
+      "compared_with_different_class_ratio": false,
+      "feature_selection_before_split": false,
+      "repeated_entities_split_randomly": false,
+      "preprocessing_before_split": false,
+      "resampling_before_split": false
+    },
+    "expected_diagnoses": [],
+    "label_rationale": "The score is just below the project's high-score boundary; no other scoped fault is stipulated. This checks an operational threshold, not a scientifically sharp change in risk."
+  },
+  {
+    "id": "OVF-P14",
+    "designed_by": "Bernie",
+    "review_status": "pending",
+    "case_group": "multiple_problems",
+    "description": "On 7,000 independent records, a team chooses a high-capacity classifier through a hyperparameter search, also inspects a nominal test set repeatedly when choosing settings, and finally reports the best inner-CV accuracy (0.82). Its training accuracy is 0.99.",
+    "facts": {
+      "train_score": 0.99,
+      "test_score": 0.82,
+      "reported_score_origin": "best_cv_score_of_search",
+      "test_set_reused": true,
+      "n_samples": 7000,
+      "majority_class_ratio": 0.57,
+      "main_metric": "accuracy",
+      "minority_class_is_target": true,
+      "compared_with_different_class_ratio": false,
+      "feature_selection_before_split": false,
+      "repeated_entities_split_randomly": false,
+      "preprocessing_before_split": false,
+      "resampling_before_split": false
+    },
+    "expected_diagnoses": [
+      "overfitting",
+      "optimistic_model_selection",
+      "test_set_overfitting"
+    ],
+    "label_rationale": "The scenario stipulates three separate concerns: a large train-to-reported-score gap, reporting a selected CV score, and reusing a test set for choices. Detecting only one must not count as complete coverage."
+  },
+  {
+    "id": "OVF-P15",
+    "designed_by": "Bernie",
+    "review_status": "pending",
+    "case_group": "healthy_high_score",
+    "description": "An easy binary quality-control task has strongly informative measurements genuinely available at prediction time. With 20,000 independent products, a model chosen without inspecting the final test achieves training accuracy 0.98 and untouched-test accuracy 0.96. All preprocessing and splitting are correct.",
+    "facts": {
+      "train_score": 0.98,
+      "test_score": 0.96,
+      "reported_score_origin": "held_out_test",
+      "test_set_reused": false,
+      "n_samples": 20000,
+      "majority_class_ratio": 0.51,
+      "main_metric": "accuracy",
+      "minority_class_is_target": true,
+      "compared_with_different_class_ratio": false,
+      "feature_selection_before_split": false,
+      "repeated_entities_split_randomly": false,
+      "preprocessing_before_split": false,
+      "resampling_before_split": false
+    },
+    "expected_diagnoses": [],
+    "label_rationale": "High accuracy alone is not stipulated evidence of leakage or a small-sample issue. Any counted diagnosis is a false alarm against this deliberately well-designed scenario, including when ablation changes how warnings count."
+  }
+]

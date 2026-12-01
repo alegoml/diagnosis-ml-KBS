@@ -1,12 +1,12 @@
 ---
 date: 2026-12-01
 author: Bernie
-area: computed facts, evaluation protocol, evaluation runner, testing, learning
+area: computed facts, evaluation protocol, evaluation runner, overfitting patients, testing, learning
 task: Implement Bernie's sprint tasks incrementally with explanations
 ai_tool: Codex
-ai_outcome: accepted for steps 1 to 3
-human_review: reported complete by Bernie for steps 1 to 3
-decisions: ../decisions/2026-12-01-evaluation-protocol.md, ../decisions/2026-12-01-evaluation-runner.md
+ai_outcome: accepted for steps 1 to 3; step 4 pending
+human_review: reported complete by Bernie for steps 1 to 3; step 4 pending
+decisions: ../decisions/2026-12-01-evaluation-protocol.md, ../decisions/2026-12-01-evaluation-runner.md, ../decisions/2026-12-01-overfitting-patients.md
 ---
 
 # Bernie's final sprint
@@ -157,6 +157,29 @@ justification and alternatives for the report and flexibility to change the valu
   reported **174 passed, 1 skipped in 2.64s**; the optional Streamlit module was skipped.
 - Updated the guide and decision review status and prepared the publication of step 3.
   This authorization covers step 3, not the subsequent patient work.
+- Push completed through commit `486c177`, including runner commit `70bae47`.
+
+### Step 4: overfitting patients (2026-12-01)
+
+- Created `evaluation/patients/overfitting.json`: 15 hand-written synthetic scenarios,
+  eight with expected diagnoses and seven with an empty expected list. Ten expected
+  diagnosis instances cover all five diagnoses in the overfitting family.
+- Included ordinary problems, healthy controls, a multi-problem case and three paired
+  contrasts: gap 0.10/0.09, sample size 299/300 and reported score 0.95/0.949.
+  All cases supply the 13 input facts; computed facts remain the runner's job.
+- Expected labels were written before running inference, from scenario descriptions
+  and documented operational definitions, not copied from rule examples or engine
+  outputs. Scores are stipulated, not measurements from trained models.
+- Each case includes its rationale, group and pending review status. Bernie is the
+  responsible owner; Codex drafted the cases under the instruction to continue.
+- Added `tests/test_patients.py` for format, coverage, complete healthy inputs and
+  controlled boundary contrasts. These tests do not invoke the engine.
+- Recorded alternatives and limitations in the
+  [patient decision](../decisions/2026-12-01-overfitting-patients.md) and expanded the
+  existing Catalan guide. Boundary checks verify chosen definitions, not their
+  scientific validity. Labels remain fixed across the four evaluation modes.
+- Step 4 review and acceptance are pending. Save this block locally under Bernie's
+  standing commit authorization; its push needs a new explicit instruction.
 
 ## Why
 
@@ -174,6 +197,16 @@ the existing contracts and sprint instructions; no separate decision record is n
 for implementing them.
 
 ## How it was verified
+
+### Step 4
+
+- Focused patient checks: **6 passed in 0.12s**.
+- Full suite: `uv run --locked pytest -q`: **180 passed, 1 skipped in 2.25s** on
+  Windows. The optional Streamlit module remains skipped.
+- No real inference, benchmark run, Q1-Q3 result or trained-model experiment was
+  produced. The remaining patient families and actual engine are still needed.
+- Human review of scenario realism and expected labels is pending; passing these
+  checks cannot establish that the labels are correct.
 
 ### Step 3
 
@@ -273,6 +306,11 @@ The same known training score is compatible with either case.
 
 ## AI usage
 
+For step 4, Codex drafted the 15 synthetic cases, label rationales, six checks,
+decision record and guide/journal additions, and ran the automated checks. Bernie
+authorized continuing after reporting review of step 3. That confirmation does not
+cover the new cases: their acceptance, corrections and independent review are pending.
+
 For step 2, Codex selected the thresholds under Bernie's explicit delegation, implemented
 the policy helpers, tests and pytest import setting, researched the official scikit-learn
 threshold guide, and wrote the decision/report material. The source supports the general
@@ -299,7 +337,8 @@ the code or journal has been independently reviewed; `human_review` remains pend
   Bernie's explicit delegation and reported review. Alex's review remains unreported;
   the final report wording still needs review. Do not claim empirical calibration.
 - Step 3 is implemented and tested with a fake engine; Bernie reported reviewing it.
-  Next: design the overfitting patients before seeing any real evaluation results.
-  Integration still needs the actual engine with both switches and patient sets.
+  Its authorized push is complete. Step 4 now has 15 draft overfitting patients;
+  next, Bernie reviews their descriptions and expected diagnoses before benchmarking.
+  Integration still needs the actual engine with both switches and the other families.
 - The scope and method of any broader documentation review or independent verification
   remain unspecified. Preserve honest review notes for future report preparation.

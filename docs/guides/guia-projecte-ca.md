@@ -69,7 +69,7 @@ Estat comprovat al repositori local després d'integrar els canvis d'en Joel:
 | Web, `web.py` | Incorporada des del treball d'en Joel | Interfície Streamlit opcional; els seus tests no s'han executat en la nostra última comprovació local. |
 | Protocol d'avaluació | Implementat i documentat | Configuració i funcions per comptar deteccions i comprovar objectius. |
 | Programa d'avaluació, `run_evaluation.py` | Implementat i provat amb motor simulat | Prepara quatre passades i genera informes; falta integrar-lo amb el motor real. |
-| Pacients del benchmark | Pendents en aquesta còpia | Encara no hi ha la carpeta de pacients; els exemples dels tests no la substitueixen. |
+| Pacients del benchmark | 15 casos d'overfitting redactats; revisió pendent | Hi ha 8 casos amb problemes esperats i 7 sense diagnòstics esperats. Falten els casos de les altres famílies. |
 | Resultats experimentals | Pendents | No hem executat el benchmark ni mesurat Q1, Q2 o Q3. |
 
 **Per tant, encara no tenim una consulta completa amb diagnòstics reals.** Les
@@ -516,6 +516,7 @@ Comprovacions registrades durant el treball, totes l'1 de desembre de 2026:
 | Després del protocol | 69 tests correctes | 39 casos nous de configuració i criteris. |
 | Després del merge de la interfície | 140 tests correctes i 1 mòdul omès | Tests de terminal; el mòdul web es va ometre perquè falta Streamlit. |
 | Després del runner | 174 tests correctes i 1 mòdul omès | 34 casos nous per comprovar recomptes, quatre modes, fitxers, errors i protecció de resultats. |
+| Després dels pacients d'overfitting | 180 tests correctes i 1 mòdul omès | 6 comprovacions noves de format, cobertura i parelles al voltant dels llindars. Encara no són resultats del benchmark. |
 
 Aquests són resultats de comprovacions ja fetes, no una nova execució per escriure
 aquesta guia. El creixement del recompte indica més comprovacions, no necessàriament
@@ -583,12 +584,18 @@ Historial local dels blocs que hem guardat fins a aquesta guia:
 | `e270996` | Merge amb la terminal i web rebudes del remot. |
 | `d9e9773` | Guia viva del projecte en català. |
 | `145f0bf` | Confirmació de la revisió dels passos 1 i 2; publicat al remot amb la feina anterior. |
+| `70bae47` | Programa d'avaluació, quatre modes, informes reproduïbles i tests simulats. |
+| `486c177` | Confirmació de la revisió del pas 3; publicat al remot juntament amb el runner. |
 
 Bernie ha autoritzat fer commits en acabar blocs coherents. L'1 de desembre ha
 confirmat que ha revisat els passos 1 i 2 i ha autoritzat explícitament el push de
 la feina acumulada. Aquesta autorització correspon a aquesta publicació; no implica
 una autorització general per pujar futurs canvis. Guardar un commit, per si sol,
 no significa que la revisió humana s'hagi completat.
+
+Després, Bernie també ha confirmat la revisió del pas 3 i n'ha autoritzat el push,
+que ja s'ha completat. Els nous pacients del pas 4 es guarden localment; encara
+estan pendents de revisió i d'una nova autorització per publicar-los.
 
 ## 12. Què queda i amb quin objectiu
 
@@ -600,10 +607,10 @@ Seguim la secció de Bernie de [sprint-tasks.md](../sprint-tasks.md):
 | 1. Fets calculats | Implementat i amb tests; Bernie confirma la revisió | Mantenir les comprovacions i ampliar l'explicació si apareixen dubtes nous. |
 | 2. Protocol | Implementat i documentat; Bernie confirma la revisió | Aplicar-lo a l'avaluador; no atribuir a l'Alex una aprovació no registrada. |
 | 3. Programa d'avaluació | Implementat amb tests simulats; Bernie confirma la revisió | Integrar el motor real i els pacients abans d'executar el benchmark. |
-| 4. Pacients d'overfitting | Pendents | Posar a prova les regles d'una altra persona amb situacions definides abans de veure resultats. |
+| 4. Pacients d'overfitting | 15 casos redactats i comprovats; revisió de Bernie pendent | Revisar escenaris i diagnòstics esperats abans d'executar el benchmark. |
 | 5. Journal | En curs | Conservar el registre de decisions, comprovacions i ús d'IA. |
 
-Un **pacient** serà un cas amb dades d'entrada i diagnòstics esperats. Un pacient sa
+Un **pacient** és un cas amb dades d'entrada i diagnòstics esperats. Un pacient sa
 té una llista de diagnòstics esperats buida. Inicialment seran casos escrits a mà;
 no afirmarem que són resultats mesurats en models entrenats si no ho són.
 
@@ -617,10 +624,64 @@ el real. L'avaluació completa requerirà integrar el motor i els pacients de le
 tres famílies. També caldrà informar de diagnòstics inesperats en casos amb problemes,
 perquè detectar-ne un correctament no amagui altres avisos incorrectes.
 
-Després vindran els resultats, la discussió de les limitacions, l'informe IEEE i la
-demostració. Bernie ja ha confirmat la revisió dels passos 1, 2 i 3. El següent bloc
-pendent de construcció són els pacients d'overfitting del pas 4. El programa del pas 3
-ja està escrit i comprovat amb simulacions, però encara no s'ha avaluat el sistema real.
+### Pas 4: els pacients que hem preparat
+
+El fitxer [overfitting.json](../../evaluation/patients/overfitting.json) conté
+**15 situacions inventades però plausibles**, redactades amb Codex sota la teva
+responsabilitat. No hem entrenat aquests models: les puntuacions formen part de
+l'enunciat de cada cas. Hi ha **8 casos amb problemes esperats i 7 controls sense
+diagnòstics esperats**. Entre els 8 primers hi ha 10 diagnòstics esperats en total,
+perquè un cas en té tres. Aquest total és el denominador de Q1 per a aquest fitxer.
+
+Pensa en cada pacient com un exercici amb un solucionari escrit abans de corregir-lo:
+
+| Camp | Què has d'entendre |
+|---|---|
+| `description` | Explica la situació del model i com s'ha avaluat. |
+| `facts` | Les 13 respostes que rebrà Doctor ML. Els càlculs i els CF els afegirà el runner. |
+| `expected_diagnoses` | El solucionari: els problemes que esperem detectar. `[]` vol dir cap. |
+| `label_rationale` | Justifica per què hem escollit aquestes respostes esperades. |
+| `review_status` | Ara és `pending`: encara has de revisar aquest cas. És una anotació, no un bloqueig automàtic del programa. |
+
+Els cinc primers casos exemplifiquen cinc problemes: rendir molt millor entrenant
+que amb dades noves; presentar la nota d'entrenament com a avaluació; publicar la
+millor nota d'una cerca de configuracions; consultar repetidament el test per decidir;
+i confiar massa en una nota molt alta amb poques mostres. El cas P14 en combina tres.
+
+Els controls serveixen per comprovar que el sistema també sap quedar-se callat.
+Inclouen una avaluació correcta amb dades reservades, validació creuada ben preparada
+i un model amb una nota alta legítima (P15). **Una bona nota, tota sola, no demostra
+que hi hagi filtració de dades.** Per això P15 conserva `[]` en tots quatre modes,
+encara que algun mode acabi produint un fals avís.
+
+També hem preparat parelles on només canvia una dada:
+
+| Parella | Canvi | Per què la comprovem |
+|---|---|---|
+| P09 / P10 | Gap de 0,10 / 0,09 | Veure què passa just al límit del senyal de sobreajustament. |
+| P11 / P12 | 299 / 300 mostres | Comprovar el tall escollit per al conjunt petit. |
+| P11 / P13 | Puntuació de 0,95 / 0,949 | Comprovar el tall de puntuació molt alta. |
+
+**Una mostra addicional no transforma científicament un model en fiable.** Aquestes
+parelles comproven les definicions operatives del projecte, no demostren que els
+llindars siguin òptims. Un gap de 0,09 tampoc prova que no existeixi sobreajustament.
+La [decisió dels pacients](../decisions/2026-12-01-overfitting-patients.md) explica
+aquestes limitacions i les alternatives per a l'informe.
+
+`tests/test_patients.py` comprova format, cobertura dels cinc diagnòstics, controls
+amb informació completa i que cada parella canviï només la dada prevista. **No crida
+el motor ni comprova si encerta:** aquesta serà la feina del benchmark.
+
+Per revisar aquest pas, llegeix `description`, compara-la amb `facts` i intenta
+justificar `expected_diagnoses` abans de mirar `label_rationale`. Comença per P01,
+P06, P09/P10 i P14, i després revisa la resta. Podem corregir els casos amb motius
+documentats abans d'avaluar-los; després de veure els resultats no canviarem el
+solucionari per fer que el sistema sembli millor.
+
+Bernie ja ha confirmat la revisió dels passos 1, 2 i 3. Ara falta revisar el pas 4,
+integrar el motor real de l'Alex i incorporar els pacients de les altres famílies.
+Després executarem l'avaluació, discutirem les limitacions i prepararem l'informe IEEE
+i la demostració. Encara no hem avaluat el sistema real.
 
 ## 13. On trobar les explicacions i el registre original
 
@@ -633,6 +694,7 @@ ja està escrit i comprovat amb simulacions, però encara no s'ha avaluat el sis
 | [Journal del pull](../journal/2026-12-01-bernie-repository-pull.md) | Per veure quan van arribar les regles i el carregador. |
 | [Decisió del protocol](../decisions/2026-12-01-evaluation-protocol.md) | Per justificar llindars i alternatives a l'informe. |
 | [Decisió del runner](../decisions/2026-12-01-evaluation-runner.md) | Per entendre els tests simulats, les instantànies i la conservació dels resultats. |
+| [Decisió dels pacients](../decisions/2026-12-01-overfitting-patients.md) | Per justificar els 15 escenaris, les etiquetes esperades i les limitacions de les proves. |
 | [Contractes](../contracts.md) | Per consultar els formats acordats i el funcionament previst del motor. |
 | [Disseny de la base de coneixement](../knowledge-base-design.md) | Per entendre les regles, les fonts i els llindars de cada símptoma. |
 | [Pla de l'informe](../report-plan.md) | Per saber com aquest treball alimentarà l'informe final. |
