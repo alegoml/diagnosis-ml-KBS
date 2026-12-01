@@ -71,11 +71,12 @@ Design rules:
 
 ## 3. How rules are obtained (knowledge acquisition)
 
-1. **Source → rule.** The owner of each family **chooses the sources and pitfalls
-   themselves** (the AI tool does not choose them), starting from
-   `docs/research/2026-10-24-sources-per-family.md` or any other verifiable source,
-   opens the original source, checks
-   the quote, and writes the rule directly in their family's rules file. The rule's
+1. **Source → rule.** Each rule takes its source from the verified research files,
+   choosing per rule the best source by fixed criteria (academic first, strongest
+   evidence for that claim, closest to the symptom); chosen by the AI tool at Alex's
+   request and reviewed by the family owner (`docs/knowledge-base-design.md`,
+   `decisions/2026-12-01-rule-source-selection.md`). The quote is checked in the original
+   source before the rule is written in its family's rules file. The rule's
    `source`, `justification` and `design_choices` fields record what the source says and
    what we chose. (Separate knowledge cards were dropped on 1 Dec to save time:
    `decisions/2026-12-01-final-sprint-cuts.md`.)

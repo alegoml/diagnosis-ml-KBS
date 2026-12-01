@@ -59,6 +59,14 @@ end of each section.
   knowledge base (ch. 31, p. 590), a precedent for our cross matrix; MYCIN used backward
   chaining; Dataiku ML Diagnostics covers the same three families automatically.
 
+- **1 Dec - rule sources and knowledge-base design.** Alex asked the AI tool to choose
+  the source of each rule with explicit criteria and to extract the rules. Result in
+  `docs/knowledge-base-design.md`: 19 rules (7 overfitting, 6 misleading metrics,
+  6 data leakage), 15 diagnoses, 4 intermediate facts, 2 computed facts, 13 questions,
+  12 sources; chains inside each family and one across families (small sample +
+  suspiciously high score). Decision: `../decisions/2026-12-01-rule-source-selection.md`.
+  Status: draft, to be reviewed by each family owner before the JSON is written.
+
 ## Why
 - Eight days left and no code: every step that did not produce part of the delivery was
   removed. Details and alternatives: `../decisions/2026-12-01-final-sprint-cuts.md`.
@@ -99,6 +107,11 @@ end of each section.
   checked by script by the agents; the main agent re-checked three more against freshly
   downloaded originals (Varma & Simon 2006, Yang 2022, B&S 1984 ch. 31): all exact. The
   team has not reviewed the files yet.
+
+- 1 Dec: the AI tool chose the source of every rule and drafted all 19 rules, at Alex's
+  explicit request. It re-checked the reference details of the 12 sources against the
+  verified research files and Crossref, and the location of five quotes in the original
+  texts. Pending: review by each family owner.
 
 ## Next steps and open questions
 - Agree the fact vocabulary with Bernie and Joel; engine and loader; overfitting rules;
