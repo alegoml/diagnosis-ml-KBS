@@ -1,10 +1,13 @@
 ---
 date: 2026-12-01
-status: implemented; human review pending
+status: implemented; review reported by Bernie
 deciders: Bernie (implementation delegated to Codex)
 ---
 
 # Evaluation runner, independent tests and preserved results
+
+Review update (2026-12-01): Bernie reported reviewing step 3 and authorized its push.
+The exact review method was not reported; this is not evidence of real-engine validation.
 
 ## Context
 

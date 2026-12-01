@@ -4,15 +4,15 @@ author: Bernie
 area: computed facts, evaluation protocol, evaluation runner, testing, learning
 task: Implement Bernie's sprint tasks incrementally with explanations
 ai_tool: Codex
-ai_outcome: accepted for steps 1 and 2; pending for step 3
-human_review: reported complete by Bernie for steps 1 and 2; pending for step 3
+ai_outcome: accepted for steps 1 to 3
+human_review: reported complete by Bernie for steps 1 to 3
 decisions: ../decisions/2026-12-01-evaluation-protocol.md, ../decisions/2026-12-01-evaluation-runner.md
 ---
 
 # Bernie's final sprint
 
-Latest review update (2026-12-01): Bernie explicitly reported reviewing steps 1 and 2
-and authorized pushing the current work. Earlier pending-review notes below describe
+Latest review update (2026-12-01): Bernie explicitly reported reviewing step 3, following
+the previous review of steps 1 and 2, and authorized its push. Earlier pending-review notes below describe
 the status at the time of those entries. The exact review procedure and independent
 test execution were not reported; no claim of either is made. Alex's review and review
 of other work are not inferred from Bernie's confirmation.
@@ -148,6 +148,15 @@ justification and alternatives for the report and flexibility to change the valu
   alternatives and limits of snapshots, partial datasets and fake-engine verification.
 - Updated the same Catalan learning guide with the new implementation, examples,
   commands, output explanations and current status. No new learning guide was created.
+
+### Step 3 review and publication (2026-12-01)
+
+- Bernie reported reviewing the evaluation runner, explicitly authorized its push
+  and requested the next step. Review method and independent tests were not reported.
+- `git fetch origin` found no new remote commits. Before publication the full suite
+  reported **174 passed, 1 skipped in 2.64s**; the optional Streamlit module was skipped.
+- Updated the guide and decision review status and prepared the publication of step 3.
+  This authorization covers step 3, not the subsequent patient work.
 
 ## Why
 
@@ -289,7 +298,7 @@ the code or journal has been independently reviewed; `human_review` remains pend
 - Step 2 now has an implemented primary configuration and a decision record under
   Bernie's explicit delegation and reported review. Alex's review remains unreported;
   the final report wording still needs review. Do not claim empirical calibration.
-- Step 3 is implemented and tested with a fake engine; Bernie's review is pending.
+- Step 3 is implemented and tested with a fake engine; Bernie reported reviewing it.
   Next: design the overfitting patients before seeing any real evaluation results.
   Integration still needs the actual engine with both switches and patient sets.
 - The scope and method of any broader documentation review or independent verification

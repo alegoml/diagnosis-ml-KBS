@@ -599,7 +599,7 @@ Seguim la secció de Bernie de [sprint-tasks.md](../sprint-tasks.md):
 | 0. Entorn Windows | Fet | Mantenir les comprovacions quan integrem canvis. |
 | 1. Fets calculats | Implementat i amb tests; Bernie confirma la revisió | Mantenir les comprovacions i ampliar l'explicació si apareixen dubtes nous. |
 | 2. Protocol | Implementat i documentat; Bernie confirma la revisió | Aplicar-lo a l'avaluador; no atribuir a l'Alex una aprovació no registrada. |
-| 3. Programa d'avaluació | Implementat amb tests simulats; revisió humana pendent | Integrar el motor real i els pacients abans d'executar el benchmark. |
+| 3. Programa d'avaluació | Implementat amb tests simulats; Bernie confirma la revisió | Integrar el motor real i els pacients abans d'executar el benchmark. |
 | 4. Pacients d'overfitting | Pendents | Posar a prova les regles d'una altra persona amb situacions definides abans de veure resultats. |
 | 5. Journal | En curs | Conservar el registre de decisions, comprovacions i ús d'IA. |
 
@@ -618,7 +618,7 @@ tres famílies. També caldrà informar de diagnòstics inesperats en casos amb 
 perquè detectar-ne un correctament no amagui altres avisos incorrectes.
 
 Després vindran els resultats, la discussió de les limitacions, l'informe IEEE i la
-demostració. Bernie ja ha confirmat la revisió dels passos 1 i 2. El següent bloc
+demostració. Bernie ja ha confirmat la revisió dels passos 1, 2 i 3. El següent bloc
 pendent de construcció són els pacients d'overfitting del pas 4. El programa del pas 3
 ja està escrit i comprovat amb simulacions, però encara no s'ha avaluat el sistema real.
 
