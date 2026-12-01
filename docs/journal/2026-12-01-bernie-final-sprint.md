@@ -1,12 +1,12 @@
 ---
 date: 2026-12-01
 author: Bernie
-area: computed facts, evaluation protocol, testing, learning
+area: computed facts, evaluation protocol, evaluation runner, testing, learning
 task: Implement Bernie's sprint tasks incrementally with explanations
 ai_tool: Codex
-ai_outcome: accepted for steps 1 and 2
-human_review: reported complete by Bernie for steps 1 and 2
-decisions: ../decisions/2026-12-01-evaluation-protocol.md
+ai_outcome: accepted for steps 1 and 2; pending for step 3
+human_review: reported complete by Bernie for steps 1 and 2; pending for step 3
+decisions: ../decisions/2026-12-01-evaluation-protocol.md, ../decisions/2026-12-01-evaluation-runner.md
 ---
 
 # Bernie's final sprint
@@ -120,6 +120,35 @@ justification and alternatives for the report and flexibility to change the valu
 - Prepared a documentation commit under Bernie's standing authorization, followed
   by a normal push of local main to origin/main. No force-push or history rewrite.
 
+### Step 3: evaluation runner (2026-12-01)
+
+- Bernie requested the next step after reviewing and publishing steps 1 and 2.
+  Implemented `evaluation/run_evaluation.py` under that authorization. This does not
+  imply human acceptance or review of the new code, nor authorization for another push.
+- Added patient loading and validation across JSON files, including duplicate IDs,
+  declared input facts, types/ranges and unique expected diagnoses. No benchmark
+  patients were written; step 4 remains separate.
+- Implemented `evaluate(patients, rules, infer_fn, ...)` for one mode and `run_modes`
+  for full, without-CF, without-chaining and checklist comparisons. Each invocation
+  builds input facts with CF 1.0, calls the real computed-facts function, then calls the
+  supplied engine with the required switches. Copies isolate calls from mutation.
+- Counts expected diagnoses for Q1, healthy patients with any alarm for Q2, and
+  unexpected diagnoses on sick patients separately. Retains matched/missed/unexpected
+  lists and all conclusions, including warnings below threshold.
+- Added Markdown tables and a companion JSON snapshot with inputs, protocol, results,
+  UTC timestamp, Git provenance and SHA-256 fingerprints. Existing outputs are refused
+  before running cases. No final files are written if inference fails in any mode.
+- CLI: `uv run python -m evaluation.run_evaluation`, with `--patients`, `--protocol`
+  and `--output`. No CLI fake-engine option is provided. Missing patients and an engine
+  lacking the contract's ablation switches are reported clearly.
+- Expanded `tests/test_evaluation.py` with 34 synthetic runner cases; updated the
+  protocol module's introductory docstring to reflect its new caller. No inference
+  code, rules, dependencies or policy values changed.
+- Added the [runner decision](../decisions/2026-12-01-evaluation-runner.md), including
+  alternatives and limits of snapshots, partial datasets and fake-engine verification.
+- Updated the same Catalan learning guide with the new implementation, examples,
+  commands, output explanations and current status. No new learning guide was created.
+
 ## Why
 
 Step 2 separates the evaluation policy from inference and records the rationale before
@@ -136,6 +165,23 @@ the existing contracts and sprint instructions; no separate decision record is n
 for implementing them.
 
 ## How it was verified
+
+### Step 3
+
+- Focused run: `uv run --locked pytest tests/test_evaluation.py`: **73 passed in 1.91s**.
+- Full suite: `uv run --locked pytest`: **174 passed, 1 skipped in 2.20s** on Windows,
+  Python 3.12.10. The optional Streamlit module remains skipped, as before.
+- Synthetic cases check multi-diagnosis counting, two alarms on one healthy patient,
+  low-CF expected misses, unexpected diagnoses, missing inputs, computed-fact rounding,
+  all four switches, engine mutation isolation, alternate protocols and input snapshots.
+- CLI tests inject a fake engine and write only to pytest temporary directories. They
+  check custom paths, missing cases, unfinished inference, output preservation and
+  successful Markdown/JSON generation. Real-engine performance is not measured.
+- `uv run --locked python -m evaluation.run_evaluation --help`: exit code 0; displayed
+  the three path options. No `evaluation/results.md` or `.json` result was generated
+  in the repository. No actual benchmark was run.
+- `git diff --check` passed. Implementation is ready for human review and a local
+  milestone commit under Bernie's standing authorization; no push is authorized.
 
 ### Step 2
 
@@ -243,7 +289,8 @@ the code or journal has been independently reviewed; `human_review` remains pend
 - Step 2 now has an implemented primary configuration and a decision record under
   Bernie's explicit delegation and reported review. Alex's review remains unreported;
   the final report wording still needs review. Do not claim empirical calibration.
-- Next: implement the evaluation runner with a fake inference function for tests,
-  and design the overfitting patients before seeing evaluation results.
+- Step 3 is implemented and tested with a fake engine; Bernie's review is pending.
+  Next: design the overfitting patients before seeing any real evaluation results.
+  Integration still needs the actual engine with both switches and patient sets.
 - The scope and method of any broader documentation review or independent verification
   remain unspecified. Preserve honest review notes for future report preparation.

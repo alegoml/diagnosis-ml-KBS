@@ -68,7 +68,8 @@ Estat comprovat al repositori local després d'integrar els canvis d'en Joel:
 | Terminal, `cli.py` | Implementada per en Joel | Pregunta, valida dades i prepara la presentació dels resultats. Avisa si el motor no està disponible. |
 | Web, `web.py` | Incorporada des del treball d'en Joel | Interfície Streamlit opcional; els seus tests no s'han executat en la nostra última comprovació local. |
 | Protocol d'avaluació | Implementat i documentat | Configuració i funcions per comptar deteccions i comprovar objectius. |
-| Programa complet d'avaluació i pacients | Pendents en aquesta còpia | Encara no hi ha `run_evaluation.py` ni la carpeta de pacients. |
+| Programa d'avaluació, `run_evaluation.py` | Implementat i provat amb motor simulat | Prepara quatre passades i genera informes; falta integrar-lo amb el motor real. |
+| Pacients del benchmark | Pendents en aquesta còpia | Encara no hi ha la carpeta de pacients; els exemples dels tests no la substitueixen. |
 | Resultats experimentals | Pendents | No hem executat el benchmark ni mesurat Q1, Q2 o Q3. |
 
 **Per tant, encara no tenim una consulta completa amb diagnòstics reals.** Les
@@ -109,6 +110,7 @@ inventés noms diferents, no encaixarien.
 | [`engine.py`](../../src/doctor_ml/engine.py) | Haurà d'aplicar regles i registrar el raonament. | El mateix motor servirà per a terminal, web i avaluació. |
 | [`cli.py`](../../src/doctor_ml/cli.py) i [`web.py`](../../src/doctor_ml/web.py) | Interacció amb l'usuari. | Canviar la presentació no hauria de canviar el coneixement. |
 | [`evaluation/protocol.py`](../../evaluation/protocol.py) | Aplica els criteris per comptar i valorar resultats. | La manera d'avaluar el sistema queda separada de com diagnostica. |
+| [`evaluation/run_evaluation.py`](../../evaluation/run_evaluation.py) | Recorre els casos, crida el motor en quatre modes i prepara els informes. | Automatitza el mateix procediment per a totes les configuracions. |
 
 ## 4. Fets, regles, diagnòstics i traça
 
@@ -303,8 +305,8 @@ documentació: també podria ser un missatge que el programa mostra a l'usuari.
 ## 8. Pas 2: com decidirem si el sistema funciona bé
 
 El **protocol d'avaluació** defineix les regles de l'examen abans d'examinar el sistema.
-Hem implementat els criteris i les funcions que els apliquen, però encara falta el
-programa que recorrerà tots els casos i calcularà els recomptes reals.
+Hem implementat els criteris, les funcions que els apliquen i el programa que recorre
+els casos. Encara falten el motor real i els pacients per obtenir recomptes del benchmark.
 
 La configuració és a [`evaluation/protocol.json`](../../evaluation/protocol.json):
 
@@ -404,8 +406,8 @@ no percentatges extrets d'un article ni garanties de fiabilitat fora dels casos 
 | Baixar Q2 màxim a `0.05` | Exigir menys casos sans amb alarmes per aprovar, sense alterar els diagnòstics. |
 
 Podem copiar el JSON amb un altre nom, donar-li un ID nou i passar-ne la ruta a
-`load_protocol`. Això ja està comprovat amb tests. Encara no existeix una opció de
-terminal per executar el benchmark amb un fitxer alternatiu: formarà part del runner.
+`load_protocol`. Això ja està comprovat amb tests. El runner ara també admet l'opció
+`--protocol` per seleccionar aquest fitxer des de la terminal, sense canviar el codi.
 
 Cal conservar el resultat del protocol original. Si canviem els valors després de
 veure resultats, presentarem la variant com una exploració o **anàlisi de sensibilitat**:
@@ -421,6 +423,78 @@ els motius, les alternatives i un paràgraf preparat per a l'informe IEEE. Berni
 delegar l'elecció i la implementació a Codex; no s'ha registrat l'aprovació de l'Alex.
 
 ## 9. Tests i avaluació: dues comprovacions diferents
+
+### Pas 3: el programa que organitza l'examen
+
+Hem creat [`evaluation/run_evaluation.py`](../../evaluation/run_evaluation.py).
+En diem **runner** perquè és el programa que executa la seqüència d'avaluació. No és
+qui diagnostica: fa arribar les dades al motor i després compara la resposta amb
+allò que esperàvem.
+
+El procés és:
+
+1. Llegir la configuració, les regles, els tipus de fets i tots els fitxers de pacients.
+2. Comprovar que no hi ha noms desconeguts, valors invàlids o identificadors repetits.
+3. Convertir cada valor del pacient en un fet amb `value` i `cf = 1.0` i afegir els
+   càlculs de `computed.py`. Els valors absents continuen desconeguts.
+4. Cridar el motor amb les opcions del mode que estem provant.
+5. Comparar els diagnòstics que superen el CF mínim amb els esperats.
+6. Repetir-ho en els quatre modes i preparar les taules i els detalls.
+
+La funció `evaluate(patients, rules, infer_fn)` avalua un mode. `infer_fn` vol dir
+«la funció de diagnòstic que li passem»: a l'avaluació real serà el motor de l'Alex;
+als tests és una funció simulada. `run_modes` coordina les quatre passades.
+
+**Exemple inventat per entendre els recomptes:** esperem overfitting i avaluació amb
+dades d'entrenament en un cas. El motor només detecta overfitting i també retorna un
+avís de mètrica enganyosa que no esperàvem. El resultat és un diagnòstic esperat detectat,
+un de perdut i un d'inesperat. Q1 rep **1 de 2**, no «un pacient encertat». L'avís
+inesperat es registra a part. En un pacient sa, diversos avisos compten com **un cas
+amb falsa alarma** per a Q2. L'avaluador no canvia les etiquetes esperades.
+
+Quan el motor i els pacients estiguin disponibles, des de l'arrel del repositori:
+
+```powershell
+uv run python -m evaluation.run_evaluation
+```
+
+El programa llegirà `evaluation/patients/*.json` i crearà dos fitxers:
+
+| Sortida | Per a què serveix |
+|---|---|
+| `evaluation/results.md` | Taula llegible amb Q1, Q2, els avisos inesperats, els objectius i els detalls de cada cas. |
+| `evaluation/results.json` | Còpia exacta de dades, regles, protocol i resultats, inclosos avisos que no superen el llindar. |
+
+**Aquests fitxers encara no s'han generat al repositori.** Els informes de les proves
+es creen en carpetes temporals amb casos artificials, no com a resultats del projecte.
+
+Per a una variant, l'ordre admet `--patients`, `--protocol` i `--output`. Per exemple,
+després de crear expressament un fitxer de protocol alternatiu:
+
+```powershell
+uv run python -m evaluation.run_evaluation --protocol evaluation/protocol-strict.json --output evaluation/results-strict.md
+```
+
+`protocol-strict.json` és un nom d'exemple; no hem creat aquesta variant. Si ja existeix
+el Markdown de sortida o el JSON associat, el runner s'atura abans d'avaluar. Cal
+escollir un altre nom: així no esborrem un resultat anterior sense voler.
+
+El JSON guarda una **instantània** (*snapshot*): una còpia de les entrades utilitzades.
+També guarda la data en UTC, el commit del codi si Git està disponible i una empremta
+SHA-256 de les dades. L'empremta és un identificador per detectar canvis, no una nota
+de qualitat. Si hi ha codi sense commit, això també queda indicat; abans de l'experiment
+principal convé tenir una versió del codi guardada que es pugui recuperar.
+
+El runner comprova que el motor accepti `chaining` i `use_cf`. El motor local encara
+no ho fa; caldrà integrar la implementació de l'Alex. No reemplaçarem aquest problema
+per resultats inventats. Si falten pacients, hi ha dades invàlides o el motor no està
+preparat, el programa retorna un error clar i no crea un informe d'èxit.
+
+La validació dels pacients comprova el format, però no pot decidir si l'escenari és
+realista o si l'etiqueta esperada està ben pensada. Acceptar un conjunt petit per fer
+proves tampoc significa que compleixi els requisits del benchmark final.
+
+### Com hem comprovat aquest programa
 
 Un **test unitari** comprova un comportament concret del codi amb una resposta
 esperada. Per exemple: si falta la puntuació de test, no s'ha de calcular el gap.
@@ -441,6 +515,7 @@ Comprovacions registrades durant el treball, totes l'1 de desembre de 2026:
 | Després dels fets calculats | 30 tests correctes | 18 casos nous de càlcul. |
 | Després del protocol | 69 tests correctes | 39 casos nous de configuració i criteris. |
 | Després del merge de la interfície | 140 tests correctes i 1 mòdul omès | Tests de terminal; el mòdul web es va ometre perquè falta Streamlit. |
+| Després del runner | 174 tests correctes i 1 mòdul omès | 34 casos nous per comprovar recomptes, quatre modes, fitxers, errors i protecció de resultats. |
 
 Aquests són resultats de comprovacions ja fetes, no una nova execució per escriure
 aquesta guia. El creixement del recompte indica més comprovacions, no necessàriament
@@ -506,6 +581,8 @@ Historial local dels blocs que hem guardat fins a aquesta guia:
 | `c78794e` | Fets calculats, tests i journal. |
 | `f48bf17` | Protocol configurable i justificació. |
 | `e270996` | Merge amb la terminal i web rebudes del remot. |
+| `d9e9773` | Guia viva del projecte en català. |
+| `145f0bf` | Confirmació de la revisió dels passos 1 i 2; publicat al remot amb la feina anterior. |
 
 Bernie ha autoritzat fer commits en acabar blocs coherents. L'1 de desembre ha
 confirmat que ha revisat els passos 1 i 2 i ha autoritzat explícitament el push de
@@ -522,7 +599,7 @@ Seguim la secció de Bernie de [sprint-tasks.md](../sprint-tasks.md):
 | 0. Entorn Windows | Fet | Mantenir les comprovacions quan integrem canvis. |
 | 1. Fets calculats | Implementat i amb tests; Bernie confirma la revisió | Mantenir les comprovacions i ampliar l'explicació si apareixen dubtes nous. |
 | 2. Protocol | Implementat i documentat; Bernie confirma la revisió | Aplicar-lo a l'avaluador; no atribuir a l'Alex una aprovació no registrada. |
-| 3. Programa d'avaluació | Pendent | Llegir pacients, calcular fets, cridar el motor, comptar deteccions i generar taules amb el protocol utilitzat. |
+| 3. Programa d'avaluació | Implementat amb tests simulats; revisió humana pendent | Integrar el motor real i els pacients abans d'executar el benchmark. |
 | 4. Pacients d'overfitting | Pendents | Posar a prova les regles d'una altra persona amb situacions definides abans de veure resultats. |
 | 5. Journal | En curs | Conservar el registre de decisions, comprovacions i ús d'IA. |
 
@@ -542,7 +619,8 @@ perquè detectar-ne un correctament no amagui altres avisos incorrectes.
 
 Després vindran els resultats, la discussió de les limitacions, l'informe IEEE i la
 demostració. Bernie ja ha confirmat la revisió dels passos 1 i 2. El següent bloc
-pendent és el programa d'avaluació; autoritzar el push no vol dir que ja s'hagi fet.
+pendent de construcció són els pacients d'overfitting del pas 4. El programa del pas 3
+ja està escrit i comprovat amb simulacions, però encara no s'ha avaluat el sistema real.
 
 ## 13. On trobar les explicacions i el registre original
 
@@ -554,6 +632,7 @@ pendent és el programa d'avaluació; autoritzar el push no vol dir que ja s'hag
 | [Journal de l'entorn](../journal/2026-12-01-bernie-environment-setup.md) | Per veure com es va preparar Windows. |
 | [Journal del pull](../journal/2026-12-01-bernie-repository-pull.md) | Per veure quan van arribar les regles i el carregador. |
 | [Decisió del protocol](../decisions/2026-12-01-evaluation-protocol.md) | Per justificar llindars i alternatives a l'informe. |
+| [Decisió del runner](../decisions/2026-12-01-evaluation-runner.md) | Per entendre els tests simulats, les instantànies i la conservació dels resultats. |
 | [Contractes](../contracts.md) | Per consultar els formats acordats i el funcionament previst del motor. |
 | [Disseny de la base de coneixement](../knowledge-base-design.md) | Per entendre les regles, les fonts i els llindars de cada símptoma. |
 | [Pla de l'informe](../report-plan.md) | Per saber com aquest treball alimentarà l'informe final. |

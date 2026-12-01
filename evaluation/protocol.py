@@ -1,7 +1,7 @@
 """Load and apply the evaluation thresholds documented in the decision record.
 
 Owner: Bernie. These thresholds do not change rule CFs or inference.
-The evaluation runner will use these helpers when it is implemented.
+The evaluation runner uses these helpers for every engine mode.
 """
 
 import json
