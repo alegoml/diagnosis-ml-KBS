@@ -55,7 +55,19 @@ are written out in `rubric-checklist.md`; check them before delivery.
      Shortliffe 1984 and the checks in `research/2026-10-24-qa-fact-check.md`;
    - related tools for Related Work: `research/2026-10-24-related-work.md` (verify each
      one before citing);
-   - the source of the certainty-factor criterion, once it is chosen.
+   - the source of the certainty-factor criterion, once it is chosen;
+   - **1 Dec deep research** (verified, quotes checked by script, three spot-checked
+     again by hand):
+     - `research/2026-12-01-sources-pitfalls.md`: 10 new pitfall sources (Varma & Simon
+       2006, Vabalas 2019, Varoquaux 2018, Chicco et al. 2021, Jeni et al. 2013,
+       Rosenblatt 2024, Yang 2022, Whalen 2022, Roberts 2021, Kaufman 2011) with
+       numbers useful for rules and Results;
+     - `research/2026-12-01-sources-foundations.md`: 17 references for Methodology
+       (MYCIN's probabilistic definition of MB/MD, how MYCIN's experts set CFs, the CF
+       sensitivity experiment, GRADE, explanation, knowledge acquisition, V&V, MYCIN's
+       evaluation with cases chosen by an outsider);
+     - `research/2026-12-01-sources-related-systems.md`: 10 related systems with a
+       comparison table and a draft positioning paragraph.
 
 4. **Format and authorship of the text.** LaTeX with the official IEEE template
    (`IEEEtran`, journal mode), edited in Overleaf; Alex asked the AI tool (Claude Code)
@@ -64,6 +76,16 @@ are written out in `rubric-checklist.md`; check them before delivery.
 5. **Certainty factors:** explain the evidence × specificity table, and present
    empirical calibration (MYCIN's probability definition of belief) as the way to
    ground them in data (`decisions/2026-12-01-certainty-factor-criterion.md`).
+
+6. **Points found in the research that the text must get right:**
+   - MYCIN used **backward** chaining; Doctor ML uses **forward** chaining with
+     MYCIN's certainty-factor calculus. Never write that Doctor ML works "like MYCIN"
+     without that distinction.
+   - Dataiku's ML Diagnostics already flags the same three families automatically; the
+     contribution of Doctor ML is the knowledge-based design (separate knowledge base,
+     chained rules, CFs, trace, cited source per rule), not the list of pitfalls.
+   - GRADE (Guyatt 2008) was read only as abstract; cite the GRADE Handbook for the
+     definitions of the levels. GRADE gives no numbers: our CF table is our design.
 
 ## 3. Things the report must say honestly
 

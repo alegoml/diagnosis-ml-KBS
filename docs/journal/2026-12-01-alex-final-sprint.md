@@ -49,6 +49,15 @@ end of each section.
   Knowledge-base size agreed: 5-6 rules per family, 2-3 sources per family, chains
   inside and across families. The report will be written in LaTeX (IEEEtran, Overleaf)
   by the AI tool, at Alex's request.
+- **1 Dec - deep research for sources.** Three research files in `docs/research/`
+  (`2026-12-01-sources-pitfalls.md`, `-foundations.md`, `-related-systems.md`): 10 new
+  pitfall sources, 17 references on expert-system foundations and evaluation, 10 related
+  systems with a comparison table. Main findings: MYCIN's probabilistic definition of
+  MB/MD (B&S 1984 ch. 11, p. 248) for the calibration option; MYCIN's CFs were mostly
+  expert judgement and the system was not sensitive to coarse CF scales (ch. 10,
+  pp. 217-219); MYCIN's evaluation cases were chosen by a physician who did not know the
+  knowledge base (ch. 31, p. 590), a precedent for our cross matrix; MYCIN used backward
+  chaining; Dataiku ML Diagnostics covers the same three families automatically.
 
 ## Why
 - Eight days left and no code: every step that did not produce part of the delivery was
@@ -81,6 +90,15 @@ end of each section.
   logic (only stubs). The main agent reviewed every file. The subagent wrote
   `pyproject.toml` by hand instead of keeping `uv init`'s output, which pinned Python
   3.14 and added personal data. Human review: pending.
+
+- 1 Dec: deep research. Alex asked for it to run with Claude Opus 5.5 through the
+  Antigravity provider. The first single task stalled after 15 minutes with no output;
+  it was split into three parallel tasks that saved as they went, which ran out of
+  Antigravity quota after partial results. Alex then asked to finish with native Claude
+  Code subagents, which completed the three files from the partial ones. Quotes were
+  checked by script by the agents; the main agent re-checked three more against freshly
+  downloaded originals (Varma & Simon 2006, Yang 2022, B&S 1984 ch. 31): all exact. The
+  team has not reviewed the files yet.
 
 ## Next steps and open questions
 - Agree the fact vocabulary with Bernie and Joel; engine and loader; overfitting rules;
