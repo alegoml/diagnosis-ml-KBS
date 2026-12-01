@@ -1,0 +1,6 @@
+{
+  "protocol_id": "2026-12-01-primary-v1",
+  "detection_cf_min": 0.5,
+  "q1_min_detection_rate": 0.8,
+  "q2_max_false_alarm_rate": 0.1
+}

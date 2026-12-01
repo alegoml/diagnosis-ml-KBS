@@ -1,12 +1,12 @@
 ---
 date: 2026-12-01
 author: Bernie
-area: computed facts, testing, learning
+area: computed facts, evaluation protocol, testing, learning
 task: Implement Bernie's sprint tasks incrementally with explanations
 ai_tool: Codex
 ai_outcome: pending
 human_review: pending
-decisions: none
+decisions: ../decisions/2026-12-01-evaluation-protocol.md
 ---
 
 # Bernie's final sprint
@@ -36,7 +36,37 @@ decisions: none
   onboarding/setup/pull records, then the computed-facts implementation, tests and this
   sprint journal. Used Bernie's configured Git identity without AI attribution lines.
 
+### Step 2: configurable evaluation protocol (2026-12-01)
+
+Bernie explicitly delegated threshold selection and implementation to Codex, requesting
+justification and alternatives for the report and flexibility to change the values.
+
+- Added `evaluation/protocol.json`: detection CF >= 0.5, Q1 >= 0.8, Q2 <= 0.1, with
+  protocol ID `2026-12-01-primary-v1`. These match the sprint's proposals, chosen before
+  any benchmark outcome. They are engineering goals, not empirically optimal values.
+- Added `evaluation/protocol.py` and `evaluation/__init__.py`. Helpers load and validate
+  complete configurations, select detected diagnoses and assess Q1/Q2 from raw counts.
+  Alternate configuration paths work without code edits. Scoring preserves the active
+  protocol, counts and unrounded rates. Missing denominators produce `None`, not a pass.
+- Added `tests/test_evaluation.py` for configuration changes, boundaries, invalid input,
+  intermediate-fact exclusion, warnings below the cutoff and missing denominators.
+- The first test run failed during collection because the separate `evaluation`
+  package was not on pytest's import path. Added `pythonpath = ["."]` under pytest's
+  settings in `pyproject.toml`; no new dependency or lockfile change was required.
+- Created the [decision record](../decisions/2026-12-01-evaluation-protocol.md), including
+  tradeoffs, alternative values, definitions, small-sample limitations, a reproducible
+  change procedure, reference limits and a paragraph prepared for the IEEE report.
+- No benchmark or patient evaluation was run. The full runner remains the next task.
+  Alex's review has not been reported; Bernie's delegation is recorded without inventing
+  team approval. Implementation and documentation are saved under the standing commit
+  authorization; no push is authorized or performed.
+
 ## Why
+
+Step 2 separates the evaluation policy from inference and records the rationale before
+benchmarking. Its alternatives and report justification are in the linked decision.
+
+### Rationale for step 1
 
 Rules compare a fact against a fixed value; they do not subtract facts. This module
 prepares the arithmetic before inference, as already specified in the sprint tasks.
@@ -47,6 +77,22 @@ the existing contracts and sprint instructions; no separate decision record is n
 for implementing them.
 
 ## How it was verified
+
+### Step 2
+
+- After the import-path correction, `uv run --locked pytest`: **69 passed in 0.74s**
+  on Windows with Python 3.12.10, including 39 protocol tests and 30 previous cases.
+- An alternate JSON fixture with CF 0.8, Q1 0.9 and Q2 0.05 changes detection and
+  success verdicts without changing the primary file. These are artificial unit-test
+  values and counts, not measured system performance.
+- A diagnosis exactly at CF 0.5 counts; one at 0.499999 does not. Intermediate facts
+  do not count, and warnings remain in the original conclusions.
+- Tests reject invalid types, values outside the allowed ranges, non-finite numbers,
+  missing/unknown keys and unreadable/malformed files instead of silently falling back.
+- Tests cover inclusive Q1/Q2 boundaries, rates just outside targets, zero denominators,
+  impossible counts and one false alarm in three healthy cases.
+
+### Step 1
 
 - `uv run --locked pytest`: **30 passed in 0.39s** on Windows, Python 3.12.10.
   This includes 18 computed-fact cases and the existing 12 JSON/loader cases.
@@ -113,6 +159,12 @@ The same known training score is compatible with either case.
 
 ## AI usage
 
+For step 2, Codex selected the thresholds under Bernie's explicit delegation, implemented
+the policy helpers, tests and pytest import setting, researched the official scikit-learn
+threshold guide, and wrote the decision/report material. The source supports the general
+methodological discussion, not these numeric choices. Human review of the particular
+values, code and report wording remains pending; authorization is not recorded as review.
+
 Codex wrote the computed-facts implementation and tests at Bernie's explicit request,
 ran the test suite, explained the concepts, and drafted this record. Bernie asked for
 the consequences of alternative missing-data treatments. No answer or understanding
@@ -129,10 +181,10 @@ the code or journal has been independently reviewed; `human_review` remains pend
 
 - Review this first code block and its terms with Bernie before moving to the next
   learning block. Tests passing do not replace the human review required for the Q&A.
-- Next sprint step: prepare the evaluation protocol and agree it with Alex **before
-  running the benchmark**. The sprint's proposed detection CF 0.5, Q1 >= 80% and
-  Q2 <= 10% are proposals, not recorded approvals.
-- Later: implement the evaluation runner with a fake inference function for tests,
+- Step 2 now has an implemented primary configuration and a decision record under
+  Bernie's explicit delegation. Alex's review remains unreported. The code review and
+  report wording review remain pending; do not claim empirical calibration.
+- Next: implement the evaluation runner with a fake inference function for tests,
   and design the overfitting patients before seeing evaluation results.
 - Human review of this journal and code remains pending. Bernie was reminded of that
   status before the authorized commits; review is still needed before treating the
