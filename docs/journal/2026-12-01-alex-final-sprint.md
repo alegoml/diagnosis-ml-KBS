@@ -34,6 +34,21 @@ end of each section.
   `loader.py`, `computed.py` and `engine.py` (signatures from the contracts, no logic),
   a placeholder `cli.py`, one test that every knowledge-base file is a JSON list, and a
   root `README.md` with how to run it and who owns each file.
+- **1 Dec - report requirements.** Alex set three requirements for the IEEE report: frame
+  it as the research question with Q1-Q3, include a section on how the project can grow,
+  and have a good bibliography. Written in `docs/report-plan.md`.
+- **1 Dec - grading rubric.** The professor sent the project rubric and a guide on how to
+  write the paper. Both saved in `docs/course/` and turned into
+  `docs/rubric-checklist.md`. New requirement found there: robustness and error handling
+  (invalid, incomplete or conflicting inputs) is graded inside the implementation.
+- **1 Dec - certainty-factor criterion.** Alex chose a rubric (evidence level of the
+  source × specificity of the symptom → CF from a fixed table) over empirical
+  calibration, which will be explained in the report and maybe tried at the end. New
+  contract fields `cf_basis`, `source.quote` and `source.research_row`, so that the origin
+  of every rule can be traced; the loader must check that `cf` matches the table.
+  Knowledge-base size agreed: 5-6 rules per family, 2-3 sources per family, chains
+  inside and across families. The report will be written in LaTeX (IEEEtran, Overleaf)
+  by the AI tool, at Alex's request.
 
 ## Why
 - Eight days left and no code: every step that did not produce part of the delivery was

@@ -80,22 +80,23 @@ Design rules:
    what we chose. (Separate knowledge cards were dropped on 1 Dec to save time:
    `decisions/2026-12-01-final-sprint-cuts.md`.)
 2. **Thresholds and certainty factors are our design choices**, not taken from the
-   sources; each rule says so in `design_choices`. Certainty factors follow a common
-   scale (`decisions/2026-12-01-final-sprint-cuts.md`):
-
-   | CF | When |
-   |---|---|
-   | 1.0 | True by definition (e.g. 95% of one class → imbalanced classes) |
-   | 0.8 | The source states it clearly |
-   | 0.6 | Reasonable sign, but other explanations are possible |
-   | 0.4 | Weak hint; only useful together with other evidence |
-
+   sources; each rule says so in `design_choices`. The certainty factor comes from a
+   fixed table: level of evidence in the source (A data, B consensus or documentation,
+   C one author) × specificity of the symptom; 1.0 when true by definition
+   (`docs/contracts.md`, "Certainty-factor criterion";
+   `decisions/2026-12-01-certainty-factor-criterion.md`). Calibrating them with data is
+   described in the report and may be tried at the end.
+   Every rule records the exact quote and location that support it, so its origin can
+   always be traced.
 3. **Rule → tests.** Each rule has at least one `fires` and one `does_not_fire`
    example, run by one generic test.
 4. **Cross-review.** Another team member reads the rule (in person or after the push).
 
-Rules should conclude intermediate facts when it makes sense (e.g. "suspiciously high
-score" → used by a leakage rule), so the system chains reasoning instead of being a
+**Size of the knowledge base:** 5-6 rules per family (at least 4), 15-18 in total, from
+2-3 sources per family (at least one peer-reviewed paper). Each family has at least one
+chain (a rule that concludes an intermediate fact, used by another rule), and the whole
+system has at least one chain across families (e.g. "suspiciously high score" concluded
+by one family and used by a leakage rule), so the system reasons instead of being a
 checklist.
 
 ## 4. Roles (cross matrix)

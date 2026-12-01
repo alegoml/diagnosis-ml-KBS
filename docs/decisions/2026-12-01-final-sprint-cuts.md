@@ -1,6 +1,6 @@
 ---
 date: 2026-12-01
-status: accepted
+status: accepted (point 5 superseded by 2026-12-01-certainty-factor-criterion.md)
 deciders: Alex
 ---
 

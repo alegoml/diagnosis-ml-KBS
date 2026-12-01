@@ -5,7 +5,9 @@
 | `project-brief.md` | Original idea and working principles (written before any code) | Team |
 | `plan.md` | Current plan: scope, architecture, roles, calendar, risks. Kept up to date. | Alex (the others propose changes in the group chat) |
 | `contracts.md` | Formats every part of the system relies on: facts, rules, engine input/output | Alex proposes; whole team approves |
-| `course/` | Official course material. The statement always wins. | Professor |
+| `rubric-checklist.md` | The professor's grading rubric and paper-guide penalties as a checklist: what each top grade asks and what we do about it | Alex |
+| `report-plan.md` | Requirements and plan for the final IEEE report: framing, future work, bibliography, where the material is | Alex |
+| `course/` | Official course material: statement, grading rubric, paper guide. The statement always wins. | Professor |
 | `journal/` | One entry per task: what was done, by whom, why, how it was verified, what we learned, AI usage, next steps | The member responsible for the task (with AI help) |
 | `decisions/` | Decision records: context, options considered, the choice and its consequences | Whoever takes the decision |
 | `guides/` | How-to guides for the team (e.g. `setup.md`: environment set-up on macOS and Windows) | Team |

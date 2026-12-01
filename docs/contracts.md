@@ -150,10 +150,11 @@ conclusion (MYCIN did the same).
 | `description` | The rule in one plain-English sentence |
 | `if` | List of conditions `{"fact", "op", "value"}`; all must hold |
 | `then` | Name of an `intermediate` or `diagnosis` fact |
-| `cf` | Certainty factor of the rule, a number in (0, 1] |
+| `cf` | Certainty factor of the rule, a number in (0, 1], taken from the table in *Certainty-factor criterion* below |
+| `cf_basis` | Why the rule has that `cf`: `evidence` (`A`, `B`, `C` or `definition`) and `specificity` (`specific`, `other_causes` or `weak_hint`; left out when `evidence` is `definition`) |
 | `justification` | Why the conditions suggest the conclusion, in our words |
-| `source` | `citation`, `link` (DOI, arXiv ID or official URL) and `location` (section or page) of the concept |
-| `design_choices` | What **we** chose and the source does not say: thresholds and the CF value |
+| `source` | Where the rule comes from: `citation`, `link` (DOI, arXiv ID or official URL), `location` (section or page), `quote` (the exact words of the source that support the rule, checked in the original) and `research_row` (the row of `docs/research/2026-10-24-sources-per-family.md` it was taken from, e.g. `O1`; optional) |
+| `design_choices` | What **we** chose and the source does not say: thresholds, and the reasoning behind `cf_basis` |
 | `examples` | `fires` and `does_not_fire`: lists of input-fact sets (at least one each) |
 
 Allowed operators: `==`, `!=`, `<`, `<=`, `>`, `>=`. The `value` must match the fact's
@@ -179,13 +180,16 @@ actual rules.
     ],
     "then": "imbalanced_classes",
     "cf": 1.0,
+    "cf_basis": {"evidence": "definition"},
     "justification": "With so few minority samples, a model can score well by ignoring the minority class.",
     "source": {
       "citation": "scikit-learn User Guide, Model evaluation, 'Balanced accuracy score'",
       "link": "https://scikit-learn.org/stable/modules/model_evaluation.html",
-      "location": "Section 3.4.4.4 (accessed 2026-10-15)"
+      "location": "Section 3.4.4.4 (accessed 2026-10-15)",
+      "quote": "avoids inflated performance estimates on imbalanced datasets",
+      "research_row": "M2"
     },
-    "design_choices": "The 0.9 threshold and the CF of 1.0 are our choice; the source does not give a threshold.",
+    "design_choices": "The 0.9 threshold is our choice; the source does not give one. CF 1.0 because, with our threshold, 'imbalanced' is true by definition.",
     "examples": {
       "fires": [{"majority_class_ratio": 0.95}],
       "does_not_fire": [{"majority_class_ratio": 0.6}]
@@ -202,13 +206,16 @@ actual rules.
     ],
     "then": "misleading_accuracy",
     "cf": 0.8,
+    "cf_basis": {"evidence": "B", "specificity": "specific"},
     "justification": "Accuracy rewards predicting the majority class; balanced accuracy corrects for this.",
     "source": {
       "citation": "scikit-learn User Guide, Model evaluation, 'Balanced accuracy score'",
       "link": "https://scikit-learn.org/stable/modules/model_evaluation.html",
-      "location": "Section 3.4.4.4: 'avoids inflated performance estimates on imbalanced datasets' (accessed 2026-10-15)"
+      "location": "Section 3.4.4.4 (accessed 2026-10-15)",
+      "quote": "avoids inflated performance estimates on imbalanced datasets",
+      "research_row": "M2"
     },
-    "design_choices": "The CF of 0.8 is our choice.",
+    "design_choices": "Evidence B: official documentation, no data. Specific: accuracy on imbalanced classes is the textbook case of this problem. Table gives 0.8.",
     "examples": {
       "fires": [{"majority_class_ratio": 0.95, "main_metric": "accuracy"}],
       "does_not_fire": [
@@ -219,6 +226,31 @@ actual rules.
   }
 ]
 ```
+
+### Certainty-factor criterion
+
+The `cf` of a rule is not chosen freely: it comes from two questions about the rule,
+recorded in `cf_basis` (`decisions/2026-12-01-certainty-factor-criterion.md`).
+
+1. **Evidence:** what does the source give for this specific claim?
+   - `A`: it shows it with data (an experiment, a measured example, a survey of
+     published studies);
+   - `B`: expert consensus or official documentation, without data;
+   - `C`: the recommendation or reasoning of a single author, without data.
+2. **Specificity:** how strongly does the observed symptom point to this conclusion?
+   - `specific`: it points almost only to this conclusion;
+   - `other_causes`: usually this conclusion, but other explanations are possible;
+   - `weak_hint`: only useful together with other evidence.
+
+| Evidence \ specificity | `specific` | `other_causes` | `weak_hint` |
+|---|---|---|---|
+| `A` | 0.9 | 0.7 | 0.4 |
+| `B` | 0.8 | 0.6 | 0.3 |
+| `C` | 0.7 | 0.5 | 0.3 |
+
+A rule whose conclusion is true **by definition** of its conditions (for example
+"95% of the samples are one class" → "imbalanced classes") uses
+`{"evidence": "definition"}` and `cf` 1.0.
 
 ### Rule tests
 
@@ -237,8 +269,9 @@ When the knowledge base is loaded, the program stops with a clear error if:
 - `then` is not an `intermediate` or `diagnosis` fact;
 - `cf` is not in (0, 1], an operator is not allowed, or a `value` does not match the
   fact's type;
-- a rule has no `fires` or no `does_not_fire` example, or is missing `source` or
-  `design_choices`.
+- a rule has no `fires` or no `does_not_fire` example, or is missing `source` (with
+  `citation`, `link`, `location` and `quote`), `cf_basis` or `design_choices`;
+- `cf` is not the value that the certainty-factor table gives for its `cf_basis`.
 
 ---
 
