@@ -20,6 +20,8 @@ that knowledge comes from.
 - Milestones: **27 Oct 2026** proposal presentation with a working prototype;
   **9 Dec 2026** final code, presentation and IEEE report.
 - **Current plan, scope and roles: `docs/plan.md`.** Read it before starting a task.
+- **Final sprint (1-9 Dec 2026): read `docs/sprint-tasks.md` first.** It says who does
+  what, which files each member owns and how to work. Temporary; removed after delivery.
 
 ## How to work with the team
 

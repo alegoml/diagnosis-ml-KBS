@@ -280,7 +280,7 @@ When the knowledge base is loaded, the program stops with a clear error if:
 ### Input
 
 ```python
-result = infer(rules, facts)
+result = infer(rules, facts, chaining=True, use_cf=True)
 ```
 
 - `rules`: the loaded rules of all families, joined into one list in the loader's
@@ -289,6 +289,14 @@ result = infer(rules, facts)
   computed** facts. The UI fills it from the questionnaire. An answer the user is sure
   about has `cf` 1.0 (MYCIN's default); the UI may offer less certain answers (for
   example "I think so" = 0.6). Unknown facts are simply left out.
+- `chaining` and `use_cf` (added on 2026-12-01 for the ablation, research question Q3;
+  both `True` by default):
+  - `chaining=False`: conclusions are not reused. A rule fires only if all its
+    conditions are about input or computed facts; rules that need an intermediate fact
+    never fire. This turns the knowledge base into a plain checklist.
+  - `use_cf=False`: every certainty is treated as 1.0 (facts and rules), so every fired
+    conclusion has `cf` 1.0.
+  The output has the same format in all cases.
 
 ### Output
 
