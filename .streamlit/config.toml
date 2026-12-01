@@ -1,0 +1,25 @@
+# Settings of the web interface (src/doctor_ml/web.py).
+# Streamlit reads this file when it is started from the project folder.
+
+[theme]
+base = "light"
+primaryColor = "#0F766E"
+backgroundColor = "#F7FBFB"
+secondaryBackgroundColor = "#E6F2F1"
+textColor = "#12303A"
+borderColor = "#C5DEDB"
+baseRadius = "large"
+showWidgetBorder = true
+
+[server]
+# Only this computer can open the page.
+address = "localhost"
+# Do not ask for an email the first time.
+showEmailPrompt = false
+
+[browser]
+# Do not send usage statistics to Streamlit.
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"

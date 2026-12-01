@@ -61,6 +61,25 @@ justification and alternatives for the report and flexibility to change the valu
   team approval. Implementation and documentation are saved under the standing commit
   authorization; no push is authorized or performed.
 
+### Repository maintenance: finish the user's pull (2026-12-01)
+
+- Bernie reported a pull problem and asked Codex to repair it, suspecting missing
+  commits. Inspection showed all three local commits already existed (`e9bc412`,
+  `c78794e`, `f48bf17`). The pull had started a merge with two remote commits:
+  `73a1ead` (terminal interface) and `c9da8ce` (Streamlit interface).
+- Git reported an active merge with no unresolved index entries. Incoming files
+  matched `MERGE_HEAD`; the computed-facts implementation, evaluation policy, their
+  tests and local package settings were unchanged from the local HEAD.
+- At Bernie's request, completed the pending merge with a human-authored commit,
+  preserving both histories and documenting the repair here. No reset, rebase,
+  branch deletion or push was performed. No missing implementation commit was needed.
+- Verification before completing the merge: `uv run --locked pytest` reported
+  **140 passed, 1 skipped in 1.43s**. The Streamlit test module was skipped because
+  the optional dependency is absent; the web interface was not verified in this run.
+  `git diff --cached --check` passed and `git ls-files -u` returned no entries.
+- Codex explained that a merge commit joins the local and remote lines of history;
+  the earlier commits remain intact. Human review of this repair record is pending.
+
 ## Why
 
 Step 2 separates the evaluation policy from inference and records the rationale before
