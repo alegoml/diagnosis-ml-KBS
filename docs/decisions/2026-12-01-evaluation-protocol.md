@@ -111,9 +111,10 @@ cases; it is future work, not a property of the chosen defaults.
 - JSON and validation use only the standard library. `pyproject.toml` adds the project
   root to pytest's Python path so tests can import the separate `evaluation` package;
   this does not add a runtime dependency or change the lockfile.
-- Human review is pending. The sprint originally requests agreement with Alex; Bernie
-  explicitly authorized selection and implementation here, but Alex's agreement is
-  not inferred. No benchmark has been run.
+- Review update (2026-12-01): Bernie reported reviewing steps 1 and 2 and authorized
+  pushing the current work. The exact review procedure was not reported. The sprint
+  originally requests agreement with Alex; Alex's agreement is not inferred from
+  Bernie's review. No benchmark has been run.
 
 ### Text prepared for the IEEE report (Methodology and Discussion)
 

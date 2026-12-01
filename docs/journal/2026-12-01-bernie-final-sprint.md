@@ -4,12 +4,18 @@ author: Bernie
 area: computed facts, evaluation protocol, testing, learning
 task: Implement Bernie's sprint tasks incrementally with explanations
 ai_tool: Codex
-ai_outcome: pending
-human_review: pending
+ai_outcome: accepted for steps 1 and 2
+human_review: reported complete by Bernie for steps 1 and 2
 decisions: ../decisions/2026-12-01-evaluation-protocol.md
 ---
 
 # Bernie's final sprint
+
+Latest review update (2026-12-01): Bernie explicitly reported reviewing steps 1 and 2
+and authorized pushing the current work. Earlier pending-review notes below describe
+the status at the time of those entries. The exact review procedure and independent
+test execution were not reported; no claim of either is made. Alex's review and review
+of other work are not inferred from Bernie's confirmation.
 
 ## What was done
 
@@ -101,6 +107,18 @@ justification and alternatives for the report and flexibility to change the valu
   links across the three changed documents. Confirmed 34 facts and 19 rules from the
   JSON files; `git diff --check` passed. Human review remains pending before committing
   under Bernie's standing authorization; no push is performed.
+
+### Review confirmation and authorized publication (2026-12-01)
+
+- Bernie confirmed reviewing steps 1 and 2 and explicitly authorized pushing the
+  current work, lifting the previous instruction to wait for this publication.
+- Updated this journal, the living Catalan guide and the protocol decision's review
+  note to reflect the reported review without inventing how it was performed.
+- `git fetch origin` found no new remote commits. Before publication,
+  `uv run --locked pytest` reported **140 passed, 1 skipped in 0.98s**; the optional
+  Streamlit test module remains skipped. The implementation was unchanged.
+- Prepared a documentation commit under Bernie's standing authorization, followed
+  by a normal push of local main to origin/main. No force-push or history rewrite.
 
 ## Why
 
@@ -220,13 +238,12 @@ the code or journal has been independently reviewed; `human_review` remains pend
 
 ## Next steps and open questions
 
-- Review this first code block and its terms with Bernie before moving to the next
-  learning block. Tests passing do not replace the human review required for the Q&A.
+- Bernie has reported reviewing steps 1 and 2. Continue explanations and review as
+  new work is implemented; this confirmation does not cover future changes.
 - Step 2 now has an implemented primary configuration and a decision record under
-  Bernie's explicit delegation. Alex's review remains unreported. The code review and
-  report wording review remain pending; do not claim empirical calibration.
+  Bernie's explicit delegation and reported review. Alex's review remains unreported;
+  the final report wording still needs review. Do not claim empirical calibration.
 - Next: implement the evaluation runner with a fake inference function for tests,
   and design the overfitting patients before seeing evaluation results.
-- Human review of this journal and code remains pending. Bernie was reminded of that
-  status before the authorized commits; review is still needed before treating the
-  implementation as understood for the course interview.
+- The scope and method of any broader documentation review or independent verification
+  remain unspecified. Preserve honest review notes for future report preparation.

@@ -507,9 +507,11 @@ Historial local dels blocs que hem guardat fins a aquesta guia:
 | `f48bf17` | Protocol configurable i justificació. |
 | `e270996` | Merge amb la terminal i web rebudes del remot. |
 
-Bernie ha autoritzat fer commits en acabar blocs coherents. **El push està aturat
-fins que ho autoritzi explícitament.** Escriure aquesta guia no canvia aquesta instrucció.
-Guardar un commit no significa que la revisió humana s'hagi completat.
+Bernie ha autoritzat fer commits en acabar blocs coherents. L'1 de desembre ha
+confirmat que ha revisat els passos 1 i 2 i ha autoritzat explícitament el push de
+la feina acumulada. Aquesta autorització correspon a aquesta publicació; no implica
+una autorització general per pujar futurs canvis. Guardar un commit, per si sol,
+no significa que la revisió humana s'hagi completat.
 
 ## 12. Què queda i amb quin objectiu
 
@@ -518,8 +520,8 @@ Seguim la secció de Bernie de [sprint-tasks.md](../sprint-tasks.md):
 | Pas | Estat actual | Objectiu del treball que falta |
 |---|---|---|
 | 0. Entorn Windows | Fet | Mantenir les comprovacions quan integrem canvis. |
-| 1. Fets calculats | Implementat i amb tests; en revisió de Bernie | Entendre i poder explicar les restes, els desconeguts, el CF i l'arrodoniment. |
-| 2. Protocol | Implementat i documentat; revisió humana pendent | Entendre els criteris i les limitacions; no atribuir a l'Alex una aprovació no registrada. |
+| 1. Fets calculats | Implementat i amb tests; Bernie confirma la revisió | Mantenir les comprovacions i ampliar l'explicació si apareixen dubtes nous. |
+| 2. Protocol | Implementat i documentat; Bernie confirma la revisió | Aplicar-lo a l'avaluador; no atribuir a l'Alex una aprovació no registrada. |
 | 3. Programa d'avaluació | Pendent | Llegir pacients, calcular fets, cridar el motor, comptar deteccions i generar taules amb el protocol utilitzat. |
 | 4. Pacients d'overfitting | Pendents | Posar a prova les regles d'una altra persona amb situacions definides abans de veure resultats. |
 | 5. Journal | En curs | Conservar el registre de decisions, comprovacions i ús d'IA. |
@@ -539,8 +541,8 @@ tres famílies. També caldrà informar de diagnòstics inesperats en casos amb 
 perquè detectar-ne un correctament no amagui altres avisos incorrectes.
 
 Després vindran els resultats, la discussió de les limitacions, l'informe IEEE i la
-demostració. No començarem cap d'aquests blocs només pel fet d'actualitzar la guia:
-ara Bernie està revisant els passos 1 i 2 per entendre'ls.
+demostració. Bernie ja ha confirmat la revisió dels passos 1 i 2. El següent bloc
+pendent és el programa d'avaluació; autoritzar el push no vol dir que ja s'hagi fet.
 
 ## 13. On trobar les explicacions i el registre original
 
