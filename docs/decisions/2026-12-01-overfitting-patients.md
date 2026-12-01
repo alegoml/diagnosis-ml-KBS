@@ -1,6 +1,6 @@
 ---
 date: 2026-12-01
-status: drafted before benchmark; human review pending
+status: reviewed by Bernie before benchmark
 deciders: Bernie (case drafting delegated to Codex)
 ---
 
@@ -15,8 +15,12 @@ coverage of every diagnosis in the family and boundary cases designed before out
 
 Codex drafted these cases at Bernie's request. `designed_by: Bernie` records the human
 responsible, not a claim that Bernie manually authored them. Every case is marked
-`review_status: pending` and includes `label_rationale`. No real model was trained and
+`review_status: reviewed` following Bernie's confirmation and includes `label_rationale`. No real model was trained and
 no score is a measured experimental result.
+
+Review update (2026-12-01): Bernie confirmed that he reviewed step 4 before pushing
+commit `908b554`. The remote commit was verified against the local commit. The exact
+review method and independent test execution were not reported; neither is inferred.
 
 ## Options considered
 
@@ -89,7 +93,7 @@ It does not invoke `infer`, `evaluate` or `run_modes`, nor derive labels from ou
 Arithmetic and dataset summaries are allowed preparation checks, not benchmark runs.
 
 The cases are saved in Git before any benchmark. Record corrections and their reasons
-before evaluation, and ask Bernie to review the scenarios/labels. After examining
+before evaluation; Bernie has now reported reviewing the scenarios/labels. After examining
 outcomes, preserve the original set and results; disclose any revised set as a new
 experiment. The runner snapshots the exact parsed cases for traceability.
 
@@ -107,4 +111,5 @@ experiment. The runner snapshots the exact parsed cases for traceability.
 - No changes to rules, source evidence, thresholds or other members' patient files.
   Missing families and the unfinished engine still prevent claiming a complete final
   evaluation. The unit tests of the current code must not be reported as Q1-Q3 results.
-- Human acceptance and independent verification of these scenarios are pending.
+- Bernie has reported review and acceptance. Independent test execution and the
+  review method remain unspecified; no benchmark validation is claimed.

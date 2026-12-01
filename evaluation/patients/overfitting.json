@@ -2,7 +2,7 @@
   {
     "id": "OVF-P01",
     "designed_by": "Bernie",
-    "review_status": "pending",
+    "review_status": "reviewed",
     "case_group": "ordinary_problem",
     "description": "A high-capacity tree classifies warranty claims using 4,000 independent products. Accuracy is 0.98 on training and 0.75 on a previously untouched test set from the same collection process. Preprocessing stays inside the training pipeline.",
     "facts": {
@@ -28,7 +28,7 @@
   {
     "id": "OVF-P02",
     "designed_by": "Bernie",
-    "review_status": "pending",
+    "review_status": "reviewed",
     "case_group": "ordinary_problem",
     "description": "A document classifier is fitted to 6,000 labelled messages. Its advertised 0.91 accuracy is measured on those same training messages; no independent performance estimate is reported.",
     "facts": {
@@ -54,7 +54,7 @@
   {
     "id": "OVF-P03",
     "designed_by": "Bernie",
-    "review_status": "pending",
+    "review_status": "reviewed",
     "case_group": "ordinary_problem",
     "description": "A student selects a text classifier from a large hyperparameter search on 2,500 messages and reports the winning inner cross-validation accuracy of 0.86 as final performance. No independent outer evaluation is used.",
     "facts": {
@@ -80,7 +80,7 @@
   {
     "id": "OVF-P04",
     "designed_by": "Bernie",
-    "review_status": "pending",
+    "review_status": "reviewed",
     "case_group": "ordinary_problem",
     "description": "For an image-inspection classifier with 3,000 independent parts, a team compares successive settings against the same held-out test set and chooses the best. Training accuracy is 0.90 and the repeatedly inspected test accuracy is 0.86.",
     "facts": {
@@ -106,7 +106,7 @@
   {
     "id": "OVF-P05",
     "designed_by": "Bernie",
-    "review_status": "pending",
+    "review_status": "reviewed",
     "case_group": "ordinary_problem",
     "description": "A pilot sensor classifier reports 0.96 held-out accuracy from a dataset of 120 independent devices, with training accuracy 0.99. Splitting and preprocessing are correct, but the team presents the small pilot score as a stable performance claim.",
     "facts": {
@@ -132,7 +132,7 @@
   {
     "id": "OVF-P06",
     "designed_by": "Bernie",
-    "review_status": "pending",
+    "review_status": "reviewed",
     "case_group": "healthy_control",
     "description": "A regularized spam classifier is fixed using validation data and evaluated once on untouched messages from the same population. There are 8,000 independent messages, train accuracy 0.88 and test accuracy 0.84; all preparation is fitted on training data.",
     "facts": {
@@ -156,7 +156,7 @@
   {
     "id": "OVF-P07",
     "designed_by": "Bernie",
-    "review_status": "pending",
+    "review_status": "reviewed",
     "case_group": "healthy_control",
     "description": "An equipment-fault study uses 15,000 independent units, a 0.90 majority-class proportion and balanced accuracy. Model selection is inside nested cross-validation; reported outer balanced accuracy is 0.86 and training balanced accuracy is 0.89. No comparison across different class ratios is made.",
     "facts": {
@@ -180,7 +180,7 @@
   {
     "id": "OVF-P08",
     "designed_by": "Bernie",
-    "review_status": "pending",
+    "review_status": "reviewed",
     "case_group": "healthy_control",
     "description": "A logistic classifier with settings fixed before evaluation is assessed by ordinary cross-validation on 2,000 independent records. Training accuracy is 0.84 and mean evaluation accuracy is 0.82; preprocessing is fitted within each fold.",
     "facts": {
@@ -204,7 +204,7 @@
   {
     "id": "OVF-P09",
     "designed_by": "Bernie",
-    "review_status": "pending",
+    "review_status": "reviewed",
     "case_group": "gap_boundary",
     "description": "Boundary scenario A: a flexible classifier on 5,000 independent records reports train accuracy 0.90 and untouched-test accuracy 0.80, under the same sampling process and otherwise correct evaluation.",
     "facts": {
@@ -230,7 +230,7 @@
   {
     "id": "OVF-P10",
     "designed_by": "Bernie",
-    "review_status": "pending",
+    "review_status": "reviewed",
     "case_group": "gap_boundary",
     "description": "Boundary scenario B: the same stipulated evaluation setup as OVF-P09 reports train accuracy 0.90 and test accuracy 0.81. All other supplied facts are unchanged.",
     "facts": {
@@ -254,7 +254,7 @@
   {
     "id": "OVF-P11",
     "designed_by": "Bernie",
-    "review_status": "pending",
+    "review_status": "reviewed",
     "case_group": "sample_size_boundary",
     "description": "Small-sample boundary scenario A: a correctly separated pilot dataset has 299 independent records, training accuracy 0.97 and reported test accuracy 0.95. The majority-class proportion is reported rounded to 0.60.",
     "facts": {
@@ -280,7 +280,7 @@
   {
     "id": "OVF-P12",
     "designed_by": "Bernie",
-    "review_status": "pending",
+    "review_status": "reviewed",
     "case_group": "sample_size_boundary",
     "description": "Small-sample boundary scenario B: the otherwise identical design of OVF-P11 uses 300 independent records, with the same reported scores and rounded class proportion.",
     "facts": {
@@ -304,7 +304,7 @@
   {
     "id": "OVF-P13",
     "designed_by": "Bernie",
-    "review_status": "pending",
+    "review_status": "reviewed",
     "case_group": "score_boundary",
     "description": "High-score boundary control: the design of OVF-P11 still has 299 independent records and training accuracy 0.97, but the reported test score is 0.949 rather than 0.95.",
     "facts": {
@@ -328,7 +328,7 @@
   {
     "id": "OVF-P14",
     "designed_by": "Bernie",
-    "review_status": "pending",
+    "review_status": "reviewed",
     "case_group": "multiple_problems",
     "description": "On 7,000 independent records, a team chooses a high-capacity classifier through a hyperparameter search, also inspects a nominal test set repeatedly when choosing settings, and finally reports the best inner-CV accuracy (0.82). Its training accuracy is 0.99.",
     "facts": {
@@ -356,7 +356,7 @@
   {
     "id": "OVF-P15",
     "designed_by": "Bernie",
-    "review_status": "pending",
+    "review_status": "reviewed",
     "case_group": "healthy_high_score",
     "description": "An easy binary quality-control task has strongly informative measurements genuinely available at prediction time. With 20,000 independent products, a model chosen without inspecting the final test achieves training accuracy 0.98 and untouched-test accuracy 0.96. All preprocessing and splitting are correct.",
     "facts": {

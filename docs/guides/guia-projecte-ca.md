@@ -69,7 +69,7 @@ Estat comprovat al repositori local després d'integrar els canvis d'en Joel:
 | Web, `web.py` | Incorporada des del treball d'en Joel | Interfície Streamlit opcional; els seus tests no s'han executat en la nostra última comprovació local. |
 | Protocol d'avaluació | Implementat i documentat | Configuració i funcions per comptar deteccions i comprovar objectius. |
 | Programa d'avaluació, `run_evaluation.py` | Implementat i provat amb motor simulat | Prepara quatre passades i genera informes; falta integrar-lo amb el motor real. |
-| Pacients del benchmark | 15 casos d'overfitting redactats; revisió pendent | Hi ha 8 casos amb problemes esperats i 7 sense diagnòstics esperats. Falten els casos de les altres famílies. |
+| Pacients del benchmark | 15 casos d'overfitting revisats per Bernie i publicats | Hi ha 8 casos amb problemes esperats i 7 sense diagnòstics esperats. Falten els casos de les altres famílies. |
 | Resultats experimentals | Pendents | No hem executat el benchmark ni mesurat Q1, Q2 o Q3. |
 
 **Per tant, encara no tenim una consulta completa amb diagnòstics reals.** Les
@@ -586,6 +586,7 @@ Historial local dels blocs que hem guardat fins a aquesta guia:
 | `145f0bf` | Confirmació de la revisió dels passos 1 i 2; publicat al remot amb la feina anterior. |
 | `70bae47` | Programa d'avaluació, quatre modes, informes reproduïbles i tests simulats. |
 | `486c177` | Confirmació de la revisió del pas 3; publicat al remot juntament amb el runner. |
+| `908b554` | Pacients d'overfitting, comprovacions i documentació del pas 4; Bernie confirma que els ha revisat i n'ha fet el push. |
 
 Bernie ha autoritzat fer commits en acabar blocs coherents. L'1 de desembre ha
 confirmat que ha revisat els passos 1 i 2 i ha autoritzat explícitament el push de
@@ -594,8 +595,9 @@ una autorització general per pujar futurs canvis. Guardar un commit, per si sol
 no significa que la revisió humana s'hagi completat.
 
 Després, Bernie també ha confirmat la revisió del pas 3 i n'ha autoritzat el push,
-que ja s'ha completat. Els nous pacients del pas 4 es guarden localment; encara
-estan pendents de revisió i d'una nova autorització per publicar-los.
+que ja s'ha completat. Bernie també ha confirmat que ha revisat el pas 4 i n'ha fet
+el push. Hem comprovat directament que el remot conté `908b554`. L'actualització
+posterior que registra aquesta revisió es guarda localment, sense un nou push.
 
 ## 12. Què queda i amb quin objectiu
 
@@ -607,7 +609,7 @@ Seguim la secció de Bernie de [sprint-tasks.md](../sprint-tasks.md):
 | 1. Fets calculats | Implementat i amb tests; Bernie confirma la revisió | Mantenir les comprovacions i ampliar l'explicació si apareixen dubtes nous. |
 | 2. Protocol | Implementat i documentat; Bernie confirma la revisió | Aplicar-lo a l'avaluador; no atribuir a l'Alex una aprovació no registrada. |
 | 3. Programa d'avaluació | Implementat amb tests simulats; Bernie confirma la revisió | Integrar el motor real i els pacients abans d'executar el benchmark. |
-| 4. Pacients d'overfitting | 15 casos redactats i comprovats; revisió de Bernie pendent | Revisar escenaris i diagnòstics esperats abans d'executar el benchmark. |
+| 4. Pacients d'overfitting | 15 casos comprovats, revisats per Bernie i publicats | Conservar-los per a l'avaluació i analitzar els resultats quan el motor estigui disponible. |
 | 5. Journal | En curs | Conservar el registre de decisions, comprovacions i ús d'IA. |
 
 Un **pacient** és un cas amb dades d'entrada i diagnòstics esperats. Un pacient sa
@@ -641,7 +643,7 @@ Pensa en cada pacient com un exercici amb un solucionari escrit abans de corregi
 | `facts` | Les 13 respostes que rebrà Doctor ML. Els càlculs i els CF els afegirà el runner. |
 | `expected_diagnoses` | El solucionari: els problemes que esperem detectar. `[]` vol dir cap. |
 | `label_rationale` | Justifica per què hem escollit aquestes respostes esperades. |
-| `review_status` | Ara és `pending`: encara has de revisar aquest cas. És una anotació, no un bloqueig automàtic del programa. |
+| `review_status` | Ara és `reviewed`: registra la teva confirmació de revisió. No significa que el motor s'hagi provat ni que encerti. |
 
 Els cinc primers casos exemplifiquen cinc problemes: rendir molt millor entrenant
 que amb dades noves; presentar la nota d'entrenament com a avaluació; publicar la
@@ -672,14 +674,14 @@ aquestes limitacions i les alternatives per a l'informe.
 amb informació completa i que cada parella canviï només la dada prevista. **No crida
 el motor ni comprova si encerta:** aquesta serà la feina del benchmark.
 
-Per revisar aquest pas, llegeix `description`, compara-la amb `facts` i intenta
+Has confirmat que ja has revisat aquest pas. Per repassar-lo, llegeix `description`, compara-la amb `facts` i intenta
 justificar `expected_diagnoses` abans de mirar `label_rationale`. Comença per P01,
 P06, P09/P10 i P14, i després revisa la resta. Podem corregir els casos amb motius
 documentats abans d'avaluar-los; després de veure els resultats no canviarem el
 solucionari per fer que el sistema sembli millor.
 
-Bernie ja ha confirmat la revisió dels passos 1, 2 i 3. Ara falta revisar el pas 4,
-integrar el motor real de l'Alex i incorporar els pacients de les altres famílies.
+Bernie ja ha confirmat la revisió dels passos 1, 2, 3 i 4 i tots quatre estan publicats.
+Ara falta integrar el motor real de l'Alex i incorporar els pacients de les altres famílies.
 Després executarem l'avaluació, discutirem les limitacions i prepararem l'informe IEEE
 i la demostració. Encara no hem avaluat el sistema real.
 

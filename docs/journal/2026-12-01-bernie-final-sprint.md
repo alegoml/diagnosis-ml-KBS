@@ -4,15 +4,15 @@ author: Bernie
 area: computed facts, evaluation protocol, evaluation runner, overfitting patients, testing, learning
 task: Implement Bernie's sprint tasks incrementally with explanations
 ai_tool: Codex
-ai_outcome: accepted for steps 1 to 3; step 4 pending
-human_review: reported complete by Bernie for steps 1 to 3; step 4 pending
+ai_outcome: accepted for steps 1 to 4
+human_review: reported complete by Bernie for steps 1 to 4
 decisions: ../decisions/2026-12-01-evaluation-protocol.md, ../decisions/2026-12-01-evaluation-runner.md, ../decisions/2026-12-01-overfitting-patients.md
 ---
 
 # Bernie's final sprint
 
-Latest review update (2026-12-01): Bernie explicitly reported reviewing step 3, following
-the previous review of steps 1 and 2, and authorized its push. Earlier pending-review notes below describe
+Latest review update (2026-12-01): Bernie explicitly confirmed reviewing step 4 before
+pushing it, following his previous review of steps 1 to 3. Earlier pending-review notes below describe
 the status at the time of those entries. The exact review procedure and independent
 test execution were not reported; no claim of either is made. Alex's review and review
 of other work are not inferred from Bernie's confirmation.
@@ -181,6 +181,23 @@ justification and alternatives for the report and flexibility to change the valu
 - Step 4 review and acceptance are pending. Save this block locally under Bernie's
   standing commit authorization; its push needs a new explicit instruction.
 
+### Step 4 review and publication (2026-12-01)
+
+- Bernie confirmed that he had reviewed step 4 before pushing it. The previous
+  direct remote check found `908b5548c41e6f73d5eab909f8f3561f37320dcb` on both local
+  HEAD and GitHub main, confirming publication of the patient set and its documents.
+- At his request, Codex updated the existing guide, this journal, the patient decision
+  and all 15 `review_status` fields to reflect his reported review. Facts, expected
+  diagnoses and their rationales are unchanged.
+- No review method, corrections or independent test execution were reported. No
+  empirical diagnostic result is inferred from acceptance or publication.
+- This follow-up records the review locally under the standing commit authorization;
+  it does not perform another push.
+- Verification: parsed the JSON and confirmed all 15 statuses are `reviewed`; compared
+  against the committed version after removing that field and confirmed all other
+  patient data are identical. `git diff --check` passed. No benchmark or test suite
+  rerun was needed for this documentation and review-metadata update.
+
 ## Why
 
 Step 2 separates the evaluation policy from inference and records the rationale before
@@ -331,14 +348,15 @@ the code or journal has been independently reviewed; `human_review` remains pend
 
 ## Next steps and open questions
 
-- Bernie has reported reviewing steps 1 and 2. Continue explanations and review as
+- Bernie has reported reviewing steps 1 to 4. Continue explanations and review as
   new work is implemented; this confirmation does not cover future changes.
 - Step 2 now has an implemented primary configuration and a decision record under
   Bernie's explicit delegation and reported review. Alex's review remains unreported;
   the final report wording still needs review. Do not claim empirical calibration.
 - Step 3 is implemented and tested with a fake engine; Bernie reported reviewing it.
-  Its authorized push is complete. Step 4 now has 15 draft overfitting patients;
-  next, Bernie reviews their descriptions and expected diagnoses before benchmarking.
-  Integration still needs the actual engine with both switches and the other families.
+  Its authorized push is complete. Step 4 has 15 reviewed and published overfitting
+  patients. Integration still needs the actual engine with both switches and the
+  other families. Then run the four evaluation modes, analyse Q1-Q3 and unexpected
+  diagnoses, and prepare the report and presentation with the results and limitations.
 - The scope and method of any broader documentation review or independent verification
   remain unspecified. Preserve honest review notes for future report preparation.
