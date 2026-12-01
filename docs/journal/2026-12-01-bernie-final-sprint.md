@@ -80,6 +80,28 @@ justification and alternatives for the report and flexibility to change the valu
 - Codex explained that a merge commit joins the local and remote lines of history;
   the earlier commits remain intact. Human review of this repair record is pending.
 
+### Living learning guide (2026-12-01)
+
+- Bernie requested one continuously maintained Catalan explanation of the project,
+  implemented work, reasons and goals, rather than a new document for each update.
+- Created `docs/guides/guia-projecte-ca.md` and linked it in `docs/README.md`. The
+  explicit request authorizes Catalan for this guide; other repository documentation
+  remains in English. Future explanations and progress should update the same guide.
+- Covered the project architecture, facts/rules/CFs, score terminology, computed-fact
+  code walkthrough, missing data, rounding, docstrings/comments, evaluation policy,
+  configuration alternatives, tests versus benchmarks, environment, Git and next tasks.
+- Cross-checked the current implementation and existing records. Clearly distinguished
+  the received terminal/web code from the unfinished engine and evaluation runner,
+  and historical test results from a new test execution. No new test run was needed
+  for this documentation-only task. Guide review and confirmation of understanding
+  remain pending. The user explicitly requires waiting for authorization before push.
+- This guide is educational documentation, not a new experiment or a change to the
+  agreed architecture or evaluation choices. No additional decision record was needed.
+- Documentation checks passed: UTF-8 text, balanced fenced code blocks and 27 local
+  links across the three changed documents. Confirmed 34 facts and 19 rules from the
+  JSON files; `git diff --check` passed. Human review remains pending before committing
+  under Bernie's standing authorization; no push is performed.
+
 ## Why
 
 Step 2 separates the evaluation policy from inference and records the rationale before

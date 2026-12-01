@@ -12,6 +12,7 @@
 | `journal/` | One entry per task: what was done, by whom, why, how it was verified, what we learned, AI usage, next steps | The member responsible for the task (with AI help) |
 | `decisions/` | Decision records: context, options considered, the choice and its consequences | Whoever takes the decision |
 | `guides/` | How-to guides for the team (e.g. `setup.md`: environment set-up on macOS and Windows) | Team |
+| [guides/guia-projecte-ca.md](guides/guia-projecte-ca.md) | Living Catalan learning guide requested by Bernie: project concepts, implemented steps, rationale and remaining work. Update this same file as work progresses. | Bernie (with AI help) |
 | `research/` | Background research (verified sources, related work, fact checks), dated. Raw material for knowledge cards and the report; check a quote in its source before citing it | Whoever asked for it (often with AI help, stated at the top of each file) |
 
 ## Why this structure

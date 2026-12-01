@@ -1,0 +1,575 @@
+# Doctor ML: guia viva per entendre el projecte
+
+> Responsable: Bernie. Redactada amb ajuda de Codex a petició seva.
+> Última actualització: 1 de desembre de 2026.
+> Aquesta guia està en català per petició expressa de Bernie. La seva revisió continua oberta.
+
+## Com utilitzarem aquest document
+
+Aquest és el document que anirem ampliant i corregint quan avancem o quan apareguin
+dubtes. **Mantindrem aquest mateix fitxer**, sense crear una guia nova per cada tasca.
+L'objectiu és que puguis explicar què fa el projecte, què hem programat i per què.
+
+Quan completem un bloc, actualitzarem el seu estat, explicarem els conceptes nous i
+afegirem un exemple si ajuda. Si una explicació queda antiga, la corregirem aquí.
+Les comprovacions i els resultats portaran context perquè no es confonguin amb promeses.
+
+Aquesta guia i el [journal del sprint](../journal/2026-12-01-bernie-final-sprint.md)
+tenen funcions diferents:
+
+- **Guia:** entendre el projecte i l'estat actual, amb explicacions en català.
+- **Journal:** deixar constància del que es va fer, les comprovacions, els problemes
+  i l'ús d'IA, en anglès, per preparar l'informe i documentar les contribucions.
+- **Decisions:** explicar les alternatives i el motiu d'una elecció concreta.
+
+La guia no substitueix els [contractes](../contracts.md), les decisions de l'equip ni
+l'enunciat oficial. Si hi ha discrepàncies, les assenyalarem; no canviarem els acords
+només reescrivint aquesta explicació.
+
+## 1. Què volem construir i per què
+
+Doctor ML és un **sistema expert basat en regles** que revisa possibles problemes en
+models de machine learning. Pots imaginar-lo com una revisió tècnica: li expliques
+com has entrenat i avaluat el model, i busca indicis que els resultats poden enganyar.
+El qüestionari actual està orientat a classificació amb dues classes.
+
+Un diagnòstic hauria d'explicar quin problema sospitem, amb quina certesa, com es pot
+corregir, quines dades han portat a la conclusió i quina font dona suport a la regla.
+No n'hi ha prou a mostrar una etiqueta: volem que l'usuari pugui seguir el raonament.
+
+**Doctor ML no és un model que aprèn dels exemples.** El seu coneixement s'escriu en
+regles. Els models de machine learning són allò que revisem, no el mecanisme amb què
+Doctor ML pren decisions. En l'abast actual introduïm informació manualment: encara
+no carreguem un model entrenat perquè el programa n'extregui automàticament les dades.
+
+Treballem amb tres famílies de problemes:
+
+| Família | Explicació | Exemple intuïtiu |
+|---|---|---|
+| Overfitting o sobreajustament | El model s'adapta massa als exemples d'entrenament i generalitza pitjor. | Sap resoldre els exercicis que ha practicat, però falla amb els nous. |
+| Mètriques enganyoses | La puntuació escollida pot donar una impressió massa bona o incompleta. | Un 95% d'encerts pot ser trivial si el 95% dels casos són d'una mateixa classe. |
+| Data leakage o filtració d'informació | En la preparació o entrenament entra informació que hauria de quedar reservada per a l'avaluació. | Preparar un examen havent vist informació de les respostes. |
+
+La pregunta de recerca és si un sistema expert pot ser útil per detectar aquestes
+situacions i explicar-les. No hem de demostrar a qualsevol preu que funciona:
+trobar limitacions o resultats insuficients també és una conclusió vàlida.
+
+## 2. On som ara
+
+Estat comprovat al repositori local després d'integrar els canvis d'en Joel:
+
+| Peça | Estat | Què significa |
+|---|---|---|
+| Entorn de desenvolupament | Preparat | Python, projecte i eines de test disponibles a `.venv`. |
+| Base de coneixement | 34 fets i 19 regles declarats | El coneixement ja està escrit en JSON; això sol no l'executa. |
+| Carregador, `loader.py` | Implementat i amb tests | Llegeix els JSON i comprova les condicions del contracte que implementa. |
+| Fets calculats, `computed.py` | Implementats i amb tests | Prepara les dues restes que necessiten les regles. |
+| Motor, `engine.py` | Pendent | `infer()` encara llança `NotImplementedError`. |
+| Terminal, `cli.py` | Implementada per en Joel | Pregunta, valida dades i prepara la presentació dels resultats. Avisa si el motor no està disponible. |
+| Web, `web.py` | Incorporada des del treball d'en Joel | Interfície Streamlit opcional; els seus tests no s'han executat en la nostra última comprovació local. |
+| Protocol d'avaluació | Implementat i documentat | Configuració i funcions per comptar deteccions i comprovar objectius. |
+| Programa complet d'avaluació i pacients | Pendents en aquesta còpia | Encara no hi ha `run_evaluation.py` ni la carpeta de pacients. |
+| Resultats experimentals | Pendents | No hem executat el benchmark ni mesurat Q1, Q2 o Q3. |
+
+**Per tant, encara no tenim una consulta completa amb diagnòstics reals.** Les
+interfícies i els tests poden funcionar amb resultats simulats mentre falta el motor.
+
+El [pla](../plan.md) encara conserva referències a «només terminal» i llindars pendents.
+La [decisió de Streamlit](../decisions/2026-12-01-streamlit-interface.md) i el
+[protocol d'avaluació](../decisions/2026-12-01-evaluation-protocol.md) documenten els
+canvis posteriors. El pla és responsabilitat de l'Alex; aquesta guia no el modifica.
+
+## 3. Com encaixen les peces
+
+El flux previst d'una consulta és:
+
+```text
+L'usuari respon el qüestionari de terminal o web
+    ↓
+La interfície valida les respostes i crea els fets d'entrada
+    ↓
+computed.py afegeix els fets que es poden calcular
+    ↓
+engine.py aplica les regles que ha carregat loader.py
+    ↓
+La interfície mostra diagnòstics, CF, solucions, fonts i traça
+```
+
+Un **contracte** és l'acord sobre la forma de les dades que s'intercanvien les peces.
+És com acordar la forma d'un endoll: cadascú pot construir la seva part sabent com
+connectarà amb les altres. Per exemple, un fet porta `value` i `cf`; si cada mòdul
+inventés noms diferents, no encaixarien.
+
+| Fitxer | Funció | Per què està separat |
+|---|---|---|
+| [`facts.json`](../../src/doctor_ml/knowledge_base/facts.json) | Declara els noms i tipus dels fets, les preguntes i informació dels diagnòstics. | Tothom comparteix el mateix vocabulari. No conté les respostes d'una consulta concreta. |
+| [`rules/`](../../src/doctor_ml/knowledge_base/rules/) | Guarda les regles de les tres famílies. | Es pot editar el coneixement sense reescriure el motor, dins del format admès. |
+| [`loader.py`](../../src/doctor_ml/loader.py) | Llegeix i comprova els fitxers. | Detecta errors del coneixement abans d'intentar utilitzar-lo. |
+| [`computed.py`](../../src/doctor_ml/computed.py) | Calcula diferències entre dades conegudes. | Les regles comparen un fet amb un valor; no fan aquestes restes. |
+| [`engine.py`](../../src/doctor_ml/engine.py) | Haurà d'aplicar regles i registrar el raonament. | El mateix motor servirà per a terminal, web i avaluació. |
+| [`cli.py`](../../src/doctor_ml/cli.py) i [`web.py`](../../src/doctor_ml/web.py) | Interacció amb l'usuari. | Canviar la presentació no hauria de canviar el coneixement. |
+| [`evaluation/protocol.py`](../../evaluation/protocol.py) | Aplica els criteris per comptar i valorar resultats. | La manera d'avaluar el sistema queda separada de com diagnostica. |
+
+## 4. Fets, regles, diagnòstics i traça
+
+Un **fet** és una dada que el sistema pot conèixer. Hi ha quatre tipus:
+
+| Tipus | D'on surt | Exemple |
+|---|---|---|
+| `input` | Resposta de l'usuari | Puntuació d'entrenament. |
+| `computed` | Càlcul amb altres dades | Diferència entre dues puntuacions. |
+| `intermediate` | Conclusió d'una regla que pot alimentar-ne una altra | «Hi ha una diferència gran». |
+| `diagnosis` | Conclusió que volem mostrar com a possible problema | «Overfitting». |
+
+Una **regla** expressa «si es compleixen aquestes condicions, aleshores conclou aquest
+fet amb aquesta certesa». En el format actual les condicions d'una regla s'han de
+complir totes. Una condició amb un fet desconegut no es pot donar per complerta.
+
+Exemple del disseny actual, explicat sense executar el motor:
+
+```text
+train_score = 0.95 i test_score = 0.80
+    → computed.py calcula train_test_gap = 0.15
+    → OVF-01: si el gap és almenys 0.10, conclou large_generalization_gap
+    → OVF-02: si hi ha aquest fet intermedi, conclou overfitting
+```
+
+Això és **encadenament cap endavant**: comencem amb les dades i produïm conclusions
+que poden activar noves regles. El motor encara pendent haurà de fer aquest procés.
+El llindar `0.10` és una elecció del projecte; no és una llei universal sobre overfitting.
+
+La **traça** és el registre dels passos: quina regla s'ha activat, quins fets ha
+utilitzat i quina certesa ha produït. Serveix per respondre «com has arribat aquí?».
+
+Les regles també guarden `source`, `justification` i `design_choices`: respectivament,
+la font, l'explicació del vincle entre símptoma i conclusió, i les decisions que hem
+pres nosaltres. Això evita atribuir a un article un número que ha escollit l'equip.
+
+## 5. Les puntuacions, amb un únic exemple
+
+Imaginem un model que classifica correus com a normals o spam. En aquest exemple
+la mètrica és **accuracy**, la proporció d'encerts. Escrivim `0.80` per representar 80%.
+
+| Nom | Què representa | Exemple |
+|---|---|---|
+| `train_score` | Puntuació amb les dades utilitzades per entrenar. | `0.95`: encerta el 95% d'aquests exemples. |
+| `test_score` | Puntuació que comunica l'usuari per avaluar el model, amb la mateixa mètrica. | `0.80`: encerta el 80% dels casos de l'avaluació indicada. |
+| `reported_score_origin` | D'on surt realment aquesta puntuació comunicada. | `held_out_test` indica un conjunt de test reservat. |
+| `main_metric` | Quina mètrica s'ha fet servir. | `accuracy` en aquest exemple; també es poden indicar altres mètriques. |
+| `majority_class_ratio` | Proporció de casos de la classe més freqüent. | `0.70`: el 70% dels correus són normals. No és la puntuació del model. |
+
+En una avaluació correcta amb test reservat, els exemples de test no s'han utilitzat
+per entrenar ni triar el model. Però el nom `test_score` no garanteix que l'usuari ho
+hagi fet bé: per això preguntem `reported_score_origin` i altres pràctiques.
+
+Si una persona memoritza exercicis, pot obtenir bona nota amb els coneguts i pitjor
+nota amb els nous. Aquesta analogia explica per què ens interessa comparar les
+puntuacions. Una diferència és un indici; també pot tenir altres causes.
+
+### Les dues dades que calculem
+
+```text
+train_test_gap = train_score − test_score
+               = 0.95 − 0.80 = 0.15
+```
+
+La puntuació baixa **15 punts percentuals**. No ho confonguis amb una baixada relativa
+del 15%: aquí estem restant dues proporcions.
+
+La **baseline** és una referència senzilla. Si el 70% dels correus són normals,
+respondre sempre «normal» ja donaria un 70% d'encerts sobre aquella distribució.
+
+```text
+accuracy_over_baseline = test_score − majority_class_ratio
+                       = 0.80 − 0.70 = 0.10
+```
+
+El model supera aquesta referència en 10 punts percentuals. Una puntuació aparentment
+bona s'entén millor si sabem quant millora respecte a una estratègia trivial.
+
+Aquesta interpretació només té sentit si la puntuació és accuracy i la proporció de
+classe és representativa dels casos que estem comparant. `computed.py` fa la resta
+quan té els dos números; la regla MET-05 comprova `main_metric == "accuracy"` abans
+d'utilitzar-la. El mòdul de càlcul no decideix per si sol si el resultat és preocupant.
+
+## 6. El CF no és la puntuació del model
+
+El **factor de certesa**, abreujat `cf`, expressa el suport assignat a un fet o una
+conclusió dins del nostre sistema. No és automàticament una probabilitat calibrada.
+
+```python
+"test_score": {"value": 0.80, "cf": 1.0}
+```
+
+Això significa «la puntuació comunicada és 0.80 i tractem aquest valor com a conegut
+amb certesa». **No significa que el model encerti el 100%.**
+
+Cal distingir tres usos:
+
+- **CF d'un fet d'entrada:** confiança amb què es proporciona la dada.
+- **CF d'una regla:** força que assignem al vincle entre condicions i conclusió.
+- **CF d'una conclusió:** suport que haurà de calcular el motor combinant els anteriors.
+
+El criteri del projecte assigna CF a les regles segons l'evidència de la font i
+l'especificitat del símptoma. És un criteri de disseny documentat, no una calibració
+obtinguda amb dades. Vegeu la [decisió del criteri de CF](../decisions/2026-12-01-certainty-factor-criterion.md).
+
+Per a les nostres restes fem servir el **mínim dels CF d'entrada**. Si els dos valors
+tenen CF `1.0` i `0.6`, el resultat conserva `0.6`: la resta no elimina la incertesa
+d'un dels seus ingredients. És la convenció acordada al sprint, no una fórmula
+estadística d'errors de mesura.
+
+El motor previst també tindrà operacions amb CF: prendrà el mínim de les premisses,
+el multiplicarà pel CF de la regla i combinarà suports a una mateixa conclusió segons
+el contracte. No cal confondre aquestes operacions amb la resta de puntuacions.
+
+## 7. Pas 1: què hem programat a `computed.py`
+
+Una **funció** és un bloc de codi al qual donem una entrada i que ens retorna un resultat.
+La nostra es diu `compute_facts`. Rep un **diccionari** (`dict`): una estructura de
+Python que associa noms amb valors, com una agenda associa noms amb telèfons.
+
+Exemple de les dades d'entrada:
+
+```python
+facts = {
+    "train_score": {"value": 0.95, "cf": 1.0},
+    "test_score": {"value": 0.80, "cf": 1.0},
+    "majority_class_ratio": {"value": 0.70, "cf": 1.0},
+}
+```
+
+La funció retorna un nou diccionari amb aquestes dades i els dos càlculs afegits:
+
+```python
+"train_test_gap": {"value": 0.15, "cf": 1.0}
+"accuracy_over_baseline": {"value": 0.10, "cf": 1.0}
+```
+
+El fragment anterior mostra les dues entrades afegides, no un programa complet.
+
+### Com es llegeixen les instruccions
+
+| Instrucció | Què fa | Objectiu |
+|---|---|---|
+| `def compute_facts(facts: dict) -> dict:` | Defineix la funció i indica els tipus esperats d'entrada i sortida. | Deixar clar com s'utilitza; les anotacions no validen les dades per si soles. |
+| `result = facts.copy()` | Crea una còpia del diccionari exterior. | Afegir càlculs sense modificar l'entrada durant aquesta funció. |
+| `if "train_score" in facts and "test_score" in facts:` | Comprova que els dos noms existeixen. | Calcular només quan hi ha prou informació. |
+| `train["value"] - test["value"]` | Resta els valors numèrics. | Obtenir la diferència. |
+| `round(..., 6)` | Arrodoneix el resultat a sis decimals. | Evitar errors petits de representació en comparacions amb llindars. |
+| `min(train["cf"], test["cf"])` | Tria el CF menor. | No augmentar la certesa només per fer una resta. |
+| `return result` | Retorna les dades ampliades. | Passar-les al següent mòdul. |
+
+La còpia és **superficial**: els registres interiors d'entrada es comparteixen. La
+funció no els modifica; només afegeix registres nous. No promet que una modificació
+posterior d'un registre compartit sigui independent de l'original.
+
+### Per què no substituïm les dades desconegudes per zero
+
+Si `train_score` és `0.90` però falta `test_score`, no podem calcular el gap:
+
+| Opció | Què estaríem assumint | Risc |
+|---|---|---|
+| Deixar-lo absent, que és el que fem | No tenim la dada necessària. | No podrem activar les regles que la necessiten, i cal comunicar aquesta limitació. |
+| Posar un gap de `0.90` | Que el test dona zero. | Crear una diferència enorme sense proves i provocar una falsa alarma. |
+| Posar un gap de `0` | Que les dues puntuacions són iguals. | Ocultar una diferència real i perdre un possible problema. |
+
+El test desconegut podria donar `0.89` o `0.50`: els gaps serien `0.01` i `0.40`.
+Per això **desconegut no és zero**. Si una dada val realment zero, sí que es pot
+utilitzar. I si falta el gap, altres regles amb dades conegudes poden continuar.
+
+### Per què arrodonim
+
+Alguns decimals no es representen exactament amb els nombres binaris de l'ordinador.
+En Python, `0.90 - 0.80` pot resultar `0.09999999999999998`. Sense arrodonir, la
+comparació `>= 0.10` seria falsa tot i que la resta decimal esperada és `0.10`.
+
+El sprint fixa sis decimals. Ho hem implementat i comprovat als límits `0.10` i
+`0.02`. Aquest arrodoniment és part del càlcul dels fets; no l'apliquem als percentatges
+d'avaluació abans de decidir si compleixen els objectius.
+
+### Textos taronges i comentaris verds
+
+En el teu editor, els textos entre `"""..."""` apareixen taronges. Quan són la primera
+instrucció d'un fitxer, funció o classe, són **docstrings**: documentació que Python
+conserva i que es pot consultar amb `help()`. Els textos amb `#`, que hi veus verds,
+són **comentaris**: Python els ignora en executar el programa.
+
+La docstring explica què fa tota la funció. Un comentari pot explicar per què
+arrodonim una resta concreta. Cap dels dos substitueix el codi que fa el càlcul.
+Els colors depenen del tema de l'editor, i un text entre cometes no és necessàriament
+documentació: també podria ser un missatge que el programa mostra a l'usuari.
+
+## 8. Pas 2: com decidirem si el sistema funciona bé
+
+El **protocol d'avaluació** defineix les regles de l'examen abans d'examinar el sistema.
+Hem implementat els criteris i les funcions que els apliquen, però encara falta el
+programa que recorrerà tots els casos i calcularà els recomptes reals.
+
+La configuració és a [`evaluation/protocol.json`](../../evaluation/protocol.json):
+
+```json
+{
+  "protocol_id": "2026-12-01-primary-v1",
+  "detection_cf_min": 0.5,
+  "q1_min_detection_rate": 0.8,
+  "q2_max_false_alarm_rate": 0.1
+}
+```
+
+**JSON** és un format de text per guardar dades estructurades. Aquí separem els valors
+configurables de les instruccions Python que els utilitzen. `protocol_id` identifica
+la versió del criteri, perquè dos resultats només es poden comparar bé si sabem amb
+quines condicions s'han obtingut.
+
+### Primer: decidir què compta com a detecció
+
+`detection_cf_min = 0.5` significa que un diagnòstic amb CF almenys `0.5` compta.
+Un CF `0.5` sí que entra; un `0.499999` no. Els fets intermedis no són diagnòstics.
+
+Un avís amb CF `0.4` continua existint a la sortida del motor, però no compta com a
+detecció per aquest protocol. Si era un diagnòstic esperat, comptarà com a **no detectat**.
+No l'eliminarem dels casos per millorar artificialment el resultat.
+
+El valor `0.5` separa els indicis febles de suport moderat en l'escala actual. No
+vol dir «50% de probabilitat», ni hem demostrat que sigui el millor llindar possible.
+
+### Q1: detectem els problemes esperats?
+
+```text
+Q1 = diagnòstics esperats detectats / total de diagnòstics esperats
+```
+
+Comptem diagnòstics esperats per cas, no simplement casos amb algun avís. Si un cas
+té dos problemes esperats i només en detectem un, aporta un encert de dos possibles.
+La proposta implementada exigeix **Q1 >= 0.80**: quatre de cada cinc deteccions esperades.
+Per exemple, 16 de 20 compleix l'objectiu. Aquest és un exemple didàctic, no un resultat.
+
+### Q2: molestem els casos sans amb falses alarmes?
+
+```text
+Q2 = casos sans amb almenys un diagnòstic comptat / total de casos sans
+```
+
+Una falsa alarma és assenyalar un problema en un cas definit com a sa. Un cas sa amb
+tres diagnòstics compta com **un cas afectat**, no com tres casos. El màxim és **Q2 <= 0.10**.
+
+Amb 10 casos sans, una falsa alarma és un 10% i compleix el límit. Amb 9, una és
+aproximadament un 11,1% i no el compleix. El nombre de casos importa. No afegirem
+casos fàcils després de veure els resultats per rebaixar el percentatge.
+
+Si no hi ha casos sans, Q2 és **no calculable** (`None` en Python), no un 0% d'errors.
+Tampoc podem afirmar una bona detecció Q1 si no hi ha diagnòstics esperats per provar.
+
+### Q3: aporta alguna cosa el raonament?
+
+Compararem els mateixos pacients amb quatre configuracions del motor:
+
+| Configuració prevista | Encadenament | Factors de certesa |
+|---|---|---|
+| Completa | Activat | Activats |
+| Sense CF | Activat | Desactivats |
+| Sense encadenament | Desactivat | Activats |
+| Llista simple | Desactivat | Desactivats |
+
+Això és una **ablació**: treure una característica per observar què canvia. No
+pressuposem que la versió completa guanyarà. Amb CF desactivats, el contracte preveu
+tractar com a `1.0` la certesa de les conclusions activades; això és una condició de
+l'experiment, no una certesa mesurada. Aquest experiment encara no s'ha executat.
+
+### Què fa cada funció del protocol
+
+| Funció | Què fa | Què no fa |
+|---|---|---|
+| `validate_protocol` | Comprova noms, tipus i rangs dels paràmetres. | No determina si un llindar és científicament òptim. |
+| `load_protocol` | Llegeix el JSON i el valida; admet una ruta alternativa. | No executa casos ni tria automàticament els millors valors. |
+| `detected_diagnoses` | Selecciona els diagnòstics que arriben al CF mínim. | No genera les conclusions: les ha de rebre del motor. |
+| `assess_targets` | Rep recomptes, calcula Q1/Q2 i comprova els objectius. Conserva també la configuració i els recomptes. | No recorre pacients, no invoca el motor ni genera l'informe complet. |
+
+El codi rebutja valors com `80` quan espera `0.80`, noms mal escrits, claus absents
+o nombres no vàlids. És preferible informar d'un error que avaluar silenciosament
+amb un criteri diferent del que pensàvem.
+
+### Per què aquests valors i com els podem canviar
+
+El `80%` és un objectiu de cobertura del prototip; el `10%` és una tolerància limitada
+a falses alarmes. Són decisions d'enginyeria documentades abans d'obtenir resultats,
+no percentatges extrets d'un article ni garanties de fiabilitat fora dels casos provats.
+
+| Canvi | Efecte, mantenint les mateixes conclusions |
+|---|---|
+| Baixar el CF mínim a `0.3` | Comptar més avisos; pot augmentar deteccions i falses alarmes. |
+| Pujar-lo a `0.8` | Comptar menys avisos; pot perdre diagnòstics moderats. |
+| Pujar Q1 mínim a `0.9` | Exigir més deteccions per aprovar, sense alterar els diagnòstics. |
+| Baixar Q2 màxim a `0.05` | Exigir menys casos sans amb alarmes per aprovar, sense alterar els diagnòstics. |
+
+Podem copiar el JSON amb un altre nom, donar-li un ID nou i passar-ne la ruta a
+`load_protocol`. Això ja està comprovat amb tests. Encara no existeix una opció de
+terminal per executar el benchmark amb un fitxer alternatiu: formarà part del runner.
+
+Cal conservar el resultat del protocol original. Si canviem els valors després de
+veure resultats, presentarem la variant com una exploració o **anàlisi de sensibilitat**:
+estudiar quant canvia el resultat quan canviem un paràmetre. No la farem passar pel
+criteri original. Hem documentat com a candidats `0.3`, `0.5` i `0.8` per al CF mínim.
+
+Canviar el CF d'una regla o el seu llindar de símptoma és una altra cosa: modifica
+el coneixement i pot modificar les conclusions. No ho fa `protocol.json` i requereix
+revisar la justificació de la regla amb el seu responsable.
+
+La [decisió del protocol](../decisions/2026-12-01-evaluation-protocol.md) recull tots
+els motius, les alternatives i un paràgraf preparat per a l'informe IEEE. Bernie va
+delegar l'elecció i la implementació a Codex; no s'ha registrat l'aprovació de l'Alex.
+
+## 9. Tests i avaluació: dues comprovacions diferents
+
+Un **test unitari** comprova un comportament concret del codi amb una resposta
+esperada. Per exemple: si falta la puntuació de test, no s'ha de calcular el gap.
+El test pot detectar que el programa fa una resta incorrecta o ignora un llindar.
+
+El **benchmark** comprovarà si el sistema diagnostica adequadament un conjunt de
+casos. Un codi que executa perfectament una regla poc útil pot passar tests unitaris
+i, tot i així, obtenir mals resultats al benchmark. Necessitem les dues comprovacions.
+
+En els tests podem utilitzar una **funció simulada** que retorna una resposta
+preparada, en lloc del motor real. Això permet provar com es presenta o es compta
+una resposta abans que el motor estigui implementat. No valida el raonament real.
+
+Comprovacions registrades durant el treball, totes l'1 de desembre de 2026:
+
+| Moment | Resultat de la suite local | Què s'havia afegit |
+|---|---|---|
+| Després dels fets calculats | 30 tests correctes | 18 casos nous de càlcul. |
+| Després del protocol | 69 tests correctes | 39 casos nous de configuració i criteris. |
+| Després del merge de la interfície | 140 tests correctes i 1 mòdul omès | Tests de terminal; el mòdul web es va ometre perquè falta Streamlit. |
+
+Aquests són resultats de comprovacions ja fetes, no una nova execució per escriure
+aquesta guia. El creixement del recompte indica més comprovacions, no necessàriament
+més precisió diagnòstica. Encara no tenim resultats reals de Q1, Q2 o Q3.
+
+## 10. L'entorn que hem preparat
+
+**Python** és el llenguatge del projecte. **uv** és l'eina que utilitzem per preparar
+l'entorn i executar el codi amb les dependències adequades.
+
+| Element | Per a què serveix |
+|---|---|
+| `.venv` | Entorn virtual: instal·lació aïllada de les dependències del projecte. Git l'ignora. |
+| `pyproject.toml` | Configuració del projecte, requisits, ordre d'entrada i opcions de pytest. |
+| `uv.lock` | Registre de les versions resoltes per poder repetir la instal·lació. |
+| `pytest` | Eina que executa els tests i informa de quins passen o fallen. |
+| `PATH` | Llista de carpetes on la terminal busca ordres com `uv`. |
+
+Vam trobar `uv` instal·lat, vam afegir-ne la carpeta al PATH d'usuari i vam crear
+`.venv`. uv va seleccionar Python natiu de Windows 3.12.10, tot i que una altra
+instal·lació de Python també era accessible a la terminal.
+
+Des de la carpeta del repositori:
+
+```powershell
+uv sync --locked
+uv run doctor-ml
+uv run pytest
+```
+
+La primera ordre sincronitza l'entorn i exigeix que el lockfile sigui vigent; la
+segona inicia la terminal de Doctor ML; la tercera executa els tests. La terminal
+ara ja pregunta dades, però al final avisa que el motor no està disponible.
+
+No cal tornar a instal·lar-ho tot cada vegada. Si una terminal antiga no troba `uv`,
+pot necessitar que la tornis a obrir perquè incorpori el PATH actualitzat.
+La web d'en Joel requereix Streamlit opcional; no s'ha instal·lat en aquest procés.
+
+## 11. Git: què hem fet amb els canvis
+
+| Terme | Significat pràctic |
+|---|---|
+| Repositori local | Els fitxers i l'historial Git del teu ordinador. |
+| Remot (`origin`) | El repositori compartit a GitHub. |
+| Branca | Una línia de treball de l'historial. Actualment treballem a `main`, segons el sprint. |
+| `git add` | Selecciona quins canvis entraran en el pròxim commit. |
+| Commit | Desa una versió dels canvis seleccionats a l'historial local. No els puja a GitHub. |
+| Pull | Obté canvis del remot i intenta integrar-los a la branca actual. |
+| Merge | Uneix dues línies d'historial, preservant els commits de totes dues. |
+| Push | Envia commits locals al remot perquè els altres els puguin obtenir. |
+
+El primer problema era que estàvem en una branca antiga. Després vam treballar amb
+la versió actual de `main`. Vam guardar commits per a la preparació, els fets
+calculats i el protocol. Més tard, el teu pull va trobar feina nova d'en Joel i va
+deixar un merge pendent d'acabar. No faltaven els nostres commits: ja existien.
+Vam comprovar la combinació i completar el commit d'unió.
+
+Historial local dels blocs que hem guardat fins a aquesta guia:
+
+| Commit | Contingut |
+|---|---|
+| `e9bc412` | Documentació de preparació i entorn. |
+| `c78794e` | Fets calculats, tests i journal. |
+| `f48bf17` | Protocol configurable i justificació. |
+| `e270996` | Merge amb la terminal i web rebudes del remot. |
+
+Bernie ha autoritzat fer commits en acabar blocs coherents. **El push està aturat
+fins que ho autoritzi explícitament.** Escriure aquesta guia no canvia aquesta instrucció.
+Guardar un commit no significa que la revisió humana s'hagi completat.
+
+## 12. Què queda i amb quin objectiu
+
+Seguim la secció de Bernie de [sprint-tasks.md](../sprint-tasks.md):
+
+| Pas | Estat actual | Objectiu del treball que falta |
+|---|---|---|
+| 0. Entorn Windows | Fet | Mantenir les comprovacions quan integrem canvis. |
+| 1. Fets calculats | Implementat i amb tests; en revisió de Bernie | Entendre i poder explicar les restes, els desconeguts, el CF i l'arrodoniment. |
+| 2. Protocol | Implementat i documentat; revisió humana pendent | Entendre els criteris i les limitacions; no atribuir a l'Alex una aprovació no registrada. |
+| 3. Programa d'avaluació | Pendent | Llegir pacients, calcular fets, cridar el motor, comptar deteccions i generar taules amb el protocol utilitzat. |
+| 4. Pacients d'overfitting | Pendents | Posar a prova les regles d'una altra persona amb situacions definides abans de veure resultats. |
+| 5. Journal | En curs | Conservar el registre de decisions, comprovacions i ús d'IA. |
+
+Un **pacient** serà un cas amb dades d'entrada i diagnòstics esperats. Un pacient sa
+té una llista de diagnòstics esperats buida. Inicialment seran casos escrits a mà;
+no afirmarem que són resultats mesurats en models entrenats si no ho són.
+
+El sprint demana almenys 10 casos per família, amb almenys 3 sans i dos casos al
+voltant d'un llindar. A Bernie li corresponen els d'overfitting; en Joel prepara
+els de mètriques enganyoses i l'Alex els de data leakage. Aquesta avaluació creuada
+redueix el risc de dissenyar només proves que afavoreixen les regles pròpies.
+
+Podem provar el programa d'avaluació amb un motor simulat abans que l'Alex acabi
+el real. L'avaluació completa requerirà integrar el motor i els pacients de les
+tres famílies. També caldrà informar de diagnòstics inesperats en casos amb problemes,
+perquè detectar-ne un correctament no amagui altres avisos incorrectes.
+
+Després vindran els resultats, la discussió de les limitacions, l'informe IEEE i la
+demostració. No començarem cap d'aquests blocs només pel fet d'actualitzar la guia:
+ara Bernie està revisant els passos 1 i 2 per entendre'ls.
+
+## 13. On trobar les explicacions i el registre original
+
+| Document | Quan obrir-lo |
+|---|---|
+| Aquesta guia | Per entendre què fem, per què i com encaixa tot. |
+| [Journal del sprint](../journal/2026-12-01-bernie-final-sprint.md) | Per veure els canvis, errors trobats, proves executades i ús d'IA. |
+| [Journal d'introducció](../journal/2026-12-01-bernie-project-onboarding.md) | Per consultar la revisió inicial, quan el projecte encara era un esquelet. |
+| [Journal de l'entorn](../journal/2026-12-01-bernie-environment-setup.md) | Per veure com es va preparar Windows. |
+| [Journal del pull](../journal/2026-12-01-bernie-repository-pull.md) | Per veure quan van arribar les regles i el carregador. |
+| [Decisió del protocol](../decisions/2026-12-01-evaluation-protocol.md) | Per justificar llindars i alternatives a l'informe. |
+| [Contractes](../contracts.md) | Per consultar els formats acordats i el funcionament previst del motor. |
+| [Disseny de la base de coneixement](../knowledge-base-design.md) | Per entendre les regles, les fonts i els llindars de cada símptoma. |
+| [Pla de l'informe](../report-plan.md) | Per saber com aquest treball alimentarà l'informe final. |
+
+Els journals antics descriuen el seu moment: per exemple, l'anotació inicial que els
+JSON estaven buits era certa aleshores, però ja no descriu l'estat actual. Mantindrem
+aquesta guia al dia i preservarem aquell historial com a evidència del procés.
+
+### Petita comprovació de comprensió, sense donar-la per superada
+
+Quan revisis el codi, et pot ajudar intentar explicar amb les teves paraules:
+
+1. Per què una accuracy del 95% no sempre és una bona notícia?
+2. Quina diferència hi ha entre un valor de `0.80` i un CF de `0.80`?
+3. Per què no podem inventar el gap si falta una puntuació?
+4. Quina diferència hi ha entre fer passar els tests i obtenir un bon Q1?
+5. Què canvia en passar el CF mínim de `0.5` a `0.8`? I en passar l'objectiu Q1 de `0.8` a `0.9`?
+6. Què guarda un commit i què fa un push?
+
+Són preguntes per orientar la lectura, no decisions que calgui prendre ni proves que
+ja hagis superat. Els dubtes que surtin serviran per millorar aquest mateix document.
