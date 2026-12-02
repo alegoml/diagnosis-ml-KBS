@@ -5,11 +5,16 @@ area: computed facts, evaluation protocol, evaluation runner, patients, benchmar
 task: Implement Bernie's sprint tasks incrementally with explanations
 ai_tool: Codex
 ai_outcome: accepted for steps 1 to 4 and delegated patient sets; benchmark analysis pending
-human_review: reported complete by Bernie for all patient sets; benchmark analysis pending; remaining reviews assigned to Alex
+human_review: patient sets reviewed by Bernie; Alex's outstanding reviews reported complete by Bernie; benchmark analysis review unspecified
 decisions: ../decisions/2026-12-01-evaluation-protocol.md, ../decisions/2026-12-01-evaluation-runner.md, ../decisions/2026-12-01-overfitting-patients.md, ../decisions/2026-12-02-complete-patient-families.md
 ---
 
 # Bernie's final sprint
+
+Latest status (2026-12-02): Bernie reports that Alex completed his outstanding
+reviews. This supersedes older pending-status notes for the engine, leakage rules
+and protocol; review details and independent verification were not supplied.
+The newer web was pulled and tested below; manual visual verification is incomplete.
 
 Latest review update (2026-12-01): Bernie explicitly confirmed reviewing step 4 before
 pushing it, following his previous review of steps 1 to 3. Earlier pending-review notes below describe
@@ -272,6 +277,40 @@ justification and alternatives for the report and flexibility to change the valu
   Human review of this analysis is pending. Save locally under standing authorization;
   no new push is authorized in this task.
 
+### Pull and local web readiness check (2026-12-02)
+
+- Bernie requested pulling the latest version, opening the completed project web
+  and checking readiness. The checkout already contained the published benchmark
+  commit `4d422a8`. `git pull --rebase` fast-forwarded to `bc3d1eb` without conflicts,
+  receiving Alex's redesigned web, graph, PDF report, fonts and updated dependencies.
+- `uv run --locked pytest -q`: **291 passed in 28.99s**, no skips. Dependencies
+  were synchronized by uv. Existing tests cover validation, examples using the real
+  engine, report data, PDF generation and knowledge-base views. They do not prove
+  browser layout quality or PDF visual layout.
+- An additional Streamlit AppTest smoke check traversed all 13 questions using
+  OVF-P01's inputs, reached an actual-engine Overfitting report with CF 0.6, and
+  returned to the landing through New consultation. No engine/computed mocks;
+  no exceptions or user-facing errors. This was an interface integration check,
+  not another benchmark or a revision of expected labels.
+- Started the local Streamlit service on `127.0.0.1:8501`, bound to loopback.
+  Its `/_stcore/health` endpoint returned `ok`; the server is left running for Bernie.
+- Browser verification was attempted with the computer-use tools. The browser access
+  host was unavailable; selecting Edge through native computer use then returned
+  `Computer Use app approval timed out`. No visually confirmed browser opening is
+  claimed. Bernie was given the local URL to open directly.
+- AppTest emitted an upstream deprecation warning about `st.components.v1.html`.
+  The pinned version still passed the checks; graph-component migration remains
+  maintenance work to coordinate with its owner, not a diagnosed runtime failure.
+- The first benchmark remains tied to `9ced94b`; its raw files were not overwritten.
+  The pull changes the displayed test-score question, not its numeric contract.
+- Readiness limits: visual/browser and actual download inspection remain incomplete,
+  and no final IEEE report or final presentation artifact was found in the repository
+  inventory. This does not claim that teammates have no external drafts. Documentation
+  status tables also contain older entries that need reconciliation for submission.
+- Alex's reported review completion is recorded from Bernie's message, without
+  editing Alex's historical journal or inventing a review method. This verification
+  entry is saved locally; no push is requested in this task.
+
 ## Why
 
 Step 2 separates the evaluation policy from inference and records the rationale before
@@ -461,15 +500,16 @@ the code or journal has been independently reviewed; `human_review` remains pend
 - Bernie has reported reviewing steps 1 to 4. Continue explanations and review as
   new work is implemented; this confirmation does not cover future changes.
 - Step 2 now has an implemented primary configuration and a decision record under
-  Bernie's explicit delegation and reported review. Alex's review remains unreported;
+  Bernie's explicit delegation and reported review. Bernie now reports Alex's review complete;
   the final report wording still needs review. Do not claim empirical calibration.
 - Step 3 is implemented and tested with a fake engine; Bernie reported reviewing it.
   Its authorized push is complete. Step 4 has 15 reviewed and published overfitting
   patients. The 2 December pull brought the engine; both other patient families are
   now drafted under Bernie's delegation and reviewed by him. Remaining reviews of
-  the engine, leakage rules and protocol are assigned to Alex, with completion pending.
+  the engine, leakage rules and protocol have been reported complete by Bernie on Alex's behalf.
   The first four-mode evaluation and draft analysis are now complete. Review that
-  interpretation, complete Alex's assigned reviews and test the end-to-end interfaces.
+  interpretation and complete browser/manual interface checks. The new web passes
+  a 13-question headless integration check, but visual inspection remains incomplete.
   Prepare the report and presentation with these preserved results and limitations;
   any later model/rule/protocol variant must be a separately recorded experiment.
 - The scope and method of any broader documentation review or independent verification

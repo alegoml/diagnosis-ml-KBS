@@ -56,6 +56,17 @@ trobar limitacions o resultats insuficients també és una conclusió vàlida.
 
 ## 2. On som ara
 
+**Actualització després de `bc3d1eb`:** ja hem rebut la web renovada, amb preguntes
+pas a pas, graf interactiu i informes PDF. Passen **291 tests** i una comprovació
+addicional de les 13 preguntes amb el motor real, sense simulacions. Bernie confirma
+que l'Alex ha completat les revisions pendents; les referències històriques a revisions
+pendents descriuen el moment anterior. No consta encara la revisió humana de l'anàlisi.
+
+La web local funciona a [Doctor ML](http://127.0.0.1:8501). L'eina no ha pogut completar
+l'obertura a l'Edge perquè ha caducat l'aprovació de control de l'ordinador; per tant,
+no donem per feta una inspecció visual. La consulta automatitzada sí que ha arribat
+al diagnòstic i ha permès iniciar una consulta nova sense errors.
+
 Estat comprovat al repositori local després del pull del motor de l'Alex del 2 de desembre:
 
 | Peça | Estat | Què significa |
@@ -64,16 +75,16 @@ Estat comprovat al repositori local després del pull del motor de l'Alex del 2 
 | Base de coneixement | 34 fets i 19 regles declarats | El coneixement ja està escrit en JSON; això sol no l'executa. |
 | Carregador, `loader.py` | Implementat i amb tests | Llegeix els JSON i comprova les condicions del contracte que implementa. |
 | Fets calculats, `computed.py` | Implementats i amb tests | Prepara les dues restes que necessiten les regles. |
-| Motor, `engine.py` | Implementat per l'Alex i rebut amb el pull | Ja inclou encadenament, CF i tests. La revisió humana consta pendent al seu journal. |
+| Motor, `engine.py` | Implementat per l'Alex i amb tests | Bernie confirma que l'Alex ha completat les revisions pendents. |
 | Terminal, `cli.py` | Implementada per en Joel | Pregunta, valida dades i prepara la presentació dels resultats. Avisa si el motor no està disponible. |
 | Web, `web.py` | Incorporada des del treball d'en Joel | Streamlit ja és una dependència del projecte des del commit `bb58cfd` de l'Alex. |
 | Protocol d'avaluació | Implementat i documentat | Configuració i funcions per comptar deteccions i comprovar objectius. |
 | Programa d'avaluació, `run_evaluation.py` | Executat amb el motor real en els quatre modes | Ja ha generat els informes dels 46 pacients. |
-| Pacients del benchmark | 46 casos en les tres famílies, revisats per Bernie | 15 d'overfitting, 15 de leakage i 16 de mètriques. Les revisions restants de l'equip les farà l'Alex. |
+| Pacients del benchmark | 46 casos en les tres famílies, revisats per Bernie | 15 d'overfitting, 15 de leakage i 16 de mètriques. Avaluació ja executada i preservada. |
 | Resultats experimentals | Primera execució i anàlisi fetes | Mode complet: Q1 84,38%, Q2 4,55%; compleix els objectius globals. La interpretació està pendent de revisió humana. |
 
 **L'avaluador ja ha executat el motor real amb els pacients.** Encara falta comprovar
-la consulta completa a les interfícies i tancar les revisions de l'Alex. Els resultats
+la inspecció visual de les interfícies; la consulta web automatitzada ja passa. Els resultats
 del benchmark són diferents dels 280 tests del codi: l'apartat 9 explica els dos tipus
 de comprovació i els errors que hem observat.
 
@@ -522,6 +533,7 @@ Comprovacions registrades durant el treball, totes l'1 de desembre de 2026:
 | Després dels pacients d'overfitting | 180 tests correctes i 1 mòdul omès | 6 comprovacions noves de format, cobertura i parelles al voltant dels llindars. Encara no són resultats del benchmark. |
 | Després del pull del motor i dels altres pacients | 271 tests correctes i 1 mòdul omès | Inclou els tests nous de l'Alex i 20 comprovacions de pacients en total. Cap resultat del benchmark. |
 | Després d'incorporar Streamlit i registrar la revisió | 280 tests correctes, cap omissió | També passen els 9 tests de la web. En aquell moment el benchmark encara estava pendent. |
+| Després del pull de la web renovada | 291 tests correctes, cap omissió | També passa una consulta addicional de 13 preguntes amb el motor real. La comprovació visual continua pendent. |
 
 Aquests són resultats de comprovacions ja fetes, no una nova execució per escriure
 aquesta guia. El creixement del recompte indica més comprovacions, no necessàriament
@@ -789,9 +801,11 @@ no demostren que aquests números siguin òptims. La
 [decisió de l'ampliació](../decisions/2026-12-02-complete-patient-families.md) recull
 els motius, les alternatives i la pèrdua d'independència respecte del repartiment inicial.
 
-**Ara queda:** revisar la interpretació de la primera avaluació, que l'Alex completi
-les revisions pendents del motor, regles i protocol, comprovar les consultes completes
-a les interfícies i preparar l'informe i la demostració. Els quatre modes ja estan
+**Ara queda:** revisar la interpretació de la primera avaluació, completar la inspecció
+visual de la web i les descàrregues, preparar l'informe IEEE i la presentació i assajar
+la demostració. Bernie confirma que l'Alex ja ha completat les revisions pendents.
+No hem trobat l'informe final ni la presentació final dins del repositori; podrien
+existir esborranys fora del repo. Els quatre modes ja estan
 executats i analitzats; una correcció posterior requerirà un experiment nou documentat.
 
 ## 13. On trobar les explicacions i el registre original

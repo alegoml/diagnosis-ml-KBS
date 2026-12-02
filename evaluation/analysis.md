@@ -5,6 +5,11 @@ Codex at his explicit request. Human review of this analysis is pending. Bernie
 reviewed the patient sets before execution; Alex's remaining engine/rule/protocol
 reviews have not been reported complete. This run must not be described as his approval.
 
+Subsequent status update (2026-12-02): Bernie reports that Alex has now completed
+those outstanding reviews. No details of his review procedure were provided. This
+updates review status only; the recorded run, its input snapshot and conclusions
+remain unchanged, and review of this analysis itself has not been explicitly reported.
+
 ## Evidence and scope
 
 - Raw outputs: [results.md](results.md) and [results.json](results.json).
