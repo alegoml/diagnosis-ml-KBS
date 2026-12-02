@@ -94,6 +94,71 @@ end of each section.
   `uv.lock` pins every version. README updated. Decision:
   `../decisions/2026-12-02-streamlit-dependency.md`.
 
+- **2 Dec - web redesign, first iteration.** Alex and the AI tool redesigned Joel's
+  Streamlit page (with Joel's file ownership noted) following the team's design system:
+  exact colour tokens and IBM Plex in `.streamlit/config.toml`; a new `web.css` (own class
+  names only) with the "diagnosis report card" (diagnosis, confidence bar + number +
+  word, fix, why = rule chain, source with link) and subtle motion (card rises, rows fade
+  in one after another, the bar grows; none with `prefers-reduced-motion`); a landing view
+  (what it does, an example report computed live by the engine, what it checks, what it
+  does not do); no emoji; confidence colours fixed to the design system (blue = low,
+  amber = medium, dark orange = high; they were inverted). Based on a design research by
+  a Claude Code subagent (anti-slop checklist from Anthropic's frontend-design skill,
+  pbakaus/impeccable and Streamlit's own guide; a throwaway prototype). 268 tests pass.
+
+- **2 Dec - web, second and third iterations.** At Alex's request: one question at a
+  time instead of three tabs (progress bar, big answer buttons, Enter to continue, Back
+  and "I don't know"); AI-looking details removed (mono capital labels, arrows, hairline
+  separators, wordy landing). Then, chosen by Alex from a list of ideas: example patients
+  on the landing for the demo; "Why am I asked this?" on every question (rules that use
+  the answer and the diagnoses they can lead to, MYCIN's WHY explanation); a Graphviz
+  reasoning graph under "How did I conclude this?"; a "How Doctor ML decides" view with
+  all 19 rules, their conditions in words, certainty and its basis, our design choices,
+  source and quote; IBM Plex fonts served from the package (`src/doctor_ml/static/fonts`,
+  OFL licence) so the demo works offline; "Your answers" with a Change button for each;
+  "Download the report" (Markdown); keyboard shortcuts (1-9, 0 = I don't know) and
+  left-aligned answers; a short help line under questions with technical words. The
+  reported-score question in `facts.json` no longer shows the internal name
+  `train_score`. 289 tests pass. Alex reviewed Bernie's 46 patients on 2 Dec and found
+  them correct.
+
+- **2 Dec - PDF report and knowledge graph.** At Alex's request: "Download PDF" with the
+  look of the web report (`src/doctor_ml/report_pdf.py`, fpdf2 2.9.0 added as a
+  dependency, IBM Plex TTF fonts in `static/fonts`), next to the Markdown download; both
+  are built from the same `report_items()`. An interactive graph of the knowledge base in
+  the style of a notes graph (Obsidian), drawn with D3 7.9.0 bundled in `static/js` so it
+  works offline (`src/doctor_ml/graph.py`): on the landing it shows all 34 facts and 19
+  rules (drag, hover shows neighbours, Ctrl/Cmd + wheel zooms); in a report the facts,
+  rules and conclusions used are highlighted, the links are animated and each diagnosis
+  takes the colour of its confidence level, and the view zooms in on the reasoning.
+  Problems found while checking in the browser and fixed: a "<key>" inside a CSS comment
+  broke the whole stylesheet (Streamlit's HTML sanitiser), a literal "\n" in graph
+  labels, the graph leaving its box, and the mouse wheel zooming the graph instead of
+  scrolling the page. 291 tests pass.
+
+- **2 Dec - landing and report around the graph.** At Alex's request the graph became the
+  centre of the landing (wide layout: short text, Start and example patients on the left,
+  a large graph on the right) and of the report (diagnosis cards on the left, the graph
+  on the right, staying in view while scrolling). The graph now reads from left to right
+  without explanation: answers in an ordered column on the left, rules and findings in the
+  middle, diagnoses on the right grouped under their family name; pulses travel from the
+  answers through the rules to the conclusions. Clicking any point opens a card (a rule
+  shows when it applies, what it concludes, its certainty and basis, source and quote,
+  with a link). A small legend explains the kinds of point (and, in a report, the
+  confidence colours). Shared wording helpers moved to `src/doctor_ml/words.py`.
+- **2 Dec - graph polish.** Alex liked dragging the points but not a graph split into
+  sections, so the column layout was replaced by an organic one: points repel each other,
+  links pull related points together and each family gathers loosely in its own area. The
+  legend only names the three kinds of point (your answers, rules, diagnoses). Following
+  Alex's feedback: colours of rules (dark ink) and diagnoses (clinic green) swapped; links
+  drawn as soft, thin curves so crossings look calmer; zoom buttons (+, -, fit) added;
+  each example patient is its own small box under the sentence "Or open the report of an
+  example:". Labels that overlapped were fixed by centring them under their point and
+  splitting long ones into lines of at most 16 characters, so the space each point keeps
+  free matches its text. Checked by measuring the page in the browser (the screenshot
+  tool timed out on this page): no visible labels overlap and none leave the box, on the
+  landing and on the reports of three example patients. 291 tests pass.
+
 ## Why
 - Eight days left and no code: every step that did not produce part of the delivery was
   removed. Details and alternatives: `../decisions/2026-12-01-final-sprint-cuts.md`.

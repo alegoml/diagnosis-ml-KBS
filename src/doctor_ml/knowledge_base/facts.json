@@ -13,7 +13,7 @@
     "kind": "input",
     "type": "number",
     "description": "Reported score of the model in the same metric as train_score, between 0 and 1.",
-    "question": "What is the reported score for the model (in the same metric as train_score)?",
+    "question": "What is the score you report for the model, in the same metric as the training score?",
     "min": 0,
     "max": 1
   },
