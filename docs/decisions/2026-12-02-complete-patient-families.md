@@ -1,6 +1,6 @@
 ---
 date: 2026-12-02
-status: implemented before benchmark; human review pending
+status: reviewed by Bernie before benchmark; Alex follow-up pending
 deciders: Bernie (explicitly delegated drafting to Codex)
 ---
 
@@ -46,9 +46,11 @@ multi-problem cases and paired numerical boundary cases. Every case supplies all
 are stipulated synthetic examples, not measured training runs.
 
 Every new case records `designed_by: Bernie`, `generation_tool: Codex`,
-`planned_owner: Alex` or `Joel`, and `review_status: pending`. These fields describe
+`planned_owner: Alex` or `Joel`, and `review_status: reviewed`. These fields describe
 responsibility and provenance, not a claim that Bernie manually wrote the scenarios.
-Review is requested from Bernie and, when available, the original family reviewers.
+Bernie has confirmed reviewing all 31 new cases and authorized publication. He has
+assigned the remaining reviews to Alex; completion of Alex's review is not claimed.
+The exact review method and independent test execution were not reported.
 
 ### Coverage
 
@@ -135,6 +137,10 @@ duplicate IDs. Engine/rule unit tests from the pull run on their own fixtures; n
 of these checks evaluates the new patient sets. No `evaluation/results.md` or
 `results.json` is generated.
 
-Save the cases before the first benchmark. Human review of these drafts is pending.
+Publication check after integrating Alex's Streamlit dependency: **280 tests passed**,
+including the nine web tests, with none skipped. Only review metadata changed in the
+31 new cases; their facts and expected labels remain identical to the drafted version.
+
+Save the cases before the first benchmark. Bernie has reported reviewing these drafts.
 Corrections before evaluation need recorded reasons; changes after outcomes require
 a disclosed new experiment. No rules, CFs, protocol thresholds or engine code change.

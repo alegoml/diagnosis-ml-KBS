@@ -66,10 +66,10 @@ Estat comprovat al repositori local després del pull del motor de l'Alex del 2 
 | Fets calculats, `computed.py` | Implementats i amb tests | Prepara les dues restes que necessiten les regles. |
 | Motor, `engine.py` | Implementat per l'Alex i rebut amb el pull | Ja inclou encadenament, CF i tests. La revisió humana consta pendent al seu journal. |
 | Terminal, `cli.py` | Implementada per en Joel | Pregunta, valida dades i prepara la presentació dels resultats. Avisa si el motor no està disponible. |
-| Web, `web.py` | Incorporada des del treball d'en Joel | Interfície Streamlit opcional; els seus tests no s'han executat en la nostra última comprovació local. |
+| Web, `web.py` | Incorporada des del treball d'en Joel | Streamlit ja és una dependència del projecte des del commit `bb58cfd` de l'Alex. |
 | Protocol d'avaluació | Implementat i documentat | Configuració i funcions per comptar deteccions i comprovar objectius. |
 | Programa d'avaluació, `run_evaluation.py` | Implementat i provat amb motor simulat | Prepara quatre passades i genera informes; falta integrar-lo amb el motor real. |
-| Pacients del benchmark | 46 casos en les tres famílies | 15 d'overfitting revisats; 15 de leakage i 16 de mètriques redactats a petició de Bernie, amb revisió pendent. |
+| Pacients del benchmark | 46 casos en les tres famílies, revisats per Bernie | 15 d'overfitting, 15 de leakage i 16 de mètriques. Les revisions restants de l'equip les farà l'Alex. |
 | Resultats experimentals | Pendents | No hem executat el benchmark ni mesurat Q1, Q2 o Q3. |
 
 **Les peces ja estan presents, però encara falta comprovar la consulta completa i
@@ -307,8 +307,8 @@ documentació: també podria ser un missatge que el programa mostra a l'usuari.
 
 El **protocol d'avaluació** defineix les regles de l'examen abans d'examinar el sistema.
 Hem implementat els criteris, les funcions que els apliquen i el programa que recorre
-els casos. El motor i les tres famílies ja hi són; falta revisar els nous pacients
-i executar l'avaluació per obtenir recomptes del benchmark.
+els casos. El motor i les tres famílies ja hi són i Bernie ha revisat els pacients;
+falta completar les revisions de l'Alex i l'avaluació per obtenir recomptes del benchmark.
 
 La configuració és a [`evaluation/protocol.json`](../../evaluation/protocol.json):
 
@@ -454,7 +454,7 @@ un de perdut i un d'inesperat. Q1 rep **1 de 2**, no «un pacient encertat». L'
 inesperat es registra a part. En un pacient sa, diversos avisos compten com **un cas
 amb falsa alarma** per a Q2. L'avaluador no canvia les etiquetes esperades.
 
-Quan hàgim revisat els nous pacients i comprovat la integració, des de l'arrel del repositori:
+Quan hàgim tancat les revisions de l'Alex i comprovat la integració, des de l'arrel del repositori:
 
 ```powershell
 uv run python -m evaluation.run_evaluation
@@ -520,6 +520,7 @@ Comprovacions registrades durant el treball, totes l'1 de desembre de 2026:
 | Després del runner | 174 tests correctes i 1 mòdul omès | 34 casos nous per comprovar recomptes, quatre modes, fitxers, errors i protecció de resultats. |
 | Després dels pacients d'overfitting | 180 tests correctes i 1 mòdul omès | 6 comprovacions noves de format, cobertura i parelles al voltant dels llindars. Encara no són resultats del benchmark. |
 | Després del pull del motor i dels altres pacients | 271 tests correctes i 1 mòdul omès | Inclou els tests nous de l'Alex i 20 comprovacions de pacients en total. Cap resultat del benchmark. |
+| Després d'incorporar Streamlit i registrar la revisió | 280 tests correctes, cap omissió | També passen els 9 tests de la web. El benchmark continua pendent. |
 
 Aquests són resultats de comprovacions ja fetes, no una nova execució per escriure
 aquesta guia. El creixement del recompte indica més comprovacions, no necessàriament
@@ -556,7 +557,8 @@ està implementat; queda comprovar una consulta completa amb les peces integrade
 
 No cal tornar a instal·lar-ho tot cada vegada. Si una terminal antiga no troba `uv`,
 pot necessitar que la tornis a obrir perquè incorpori el PATH actualitzat.
-La web d'en Joel requereix Streamlit opcional; no s'ha instal·lat en aquest procés.
+La web d'en Joel requereix Streamlit, ara inclòs com a dependència fixa del projecte;
+`uv sync --locked` també el prepara.
 
 ## 11. Git: què hem fet amb els canvis
 
@@ -602,8 +604,9 @@ que ja s'ha completat. Bernie també ha confirmat que ha revisat el pas 4 i n'ha
 el push. Hem comprovat directament que el remot conté `908b554`. L'actualització
 posterior que registra aquesta revisió es va guardar al commit `a248ee7`, també
 present al remot abans del pull del 2 de desembre. Aquest pull ha incorporat el motor
-de l'Alex fins a `a9e407d`. Els nous pacients de leakage i mètriques encara es guarden
-localment; no s'ha fet un nou push en preparar-los.
+de l'Alex fins a `a9e407d`. Després hem integrat `bb58cfd`, que incorpora Streamlit.
+Bernie ha revisat els nous pacients de leakage i mètriques i ha autoritzat el commit
+i push d'aquest bloc. Les revisions restants les farà l'Alex.
 
 ## 12. Què queda i amb quin objectiu
 
@@ -616,7 +619,7 @@ Seguim la secció de Bernie de [sprint-tasks.md](../sprint-tasks.md):
 | 2. Protocol | Implementat i documentat; Bernie confirma la revisió | Aplicar-lo a l'avaluador; no atribuir a l'Alex una aprovació no registrada. |
 | 3. Programa d'avaluació | Implementat amb tests simulats; Bernie confirma la revisió | Integrar el motor real i els pacients abans d'executar el benchmark. |
 | 4. Pacients d'overfitting | 15 casos comprovats, revisats per Bernie i publicats | Conservar-los per a l'avaluació i analitzar els resultats. |
-| Suport a l'Alex i en Joel | 31 pacients nous redactats per encàrrec de Bernie | Revisar els casos de leakage i mètriques abans del benchmark. |
+| Suport a l'Alex i en Joel | 31 pacients nous redactats per encàrrec de Bernie i revisats per ell | Completar les revisions pendents amb l'Alex i passar a l'avaluació. |
 | 5. Journal | En curs | Conservar el registre de decisions, comprovacions i ús d'IA. |
 
 Un **pacient** és un cas amb dades d'entrada i diagnòstics esperats. Un pacient sa
@@ -630,7 +633,7 @@ demanat completar també els altres dos fitxers amb Codex. Això resol la feina 
 però redueix la independència del disseny dels casos i ho hem de declarar a l'informe.
 
 Hem provat el programa d'avaluació amb un motor simulat i ara el motor real ja hi és.
-L'avaluació completa requerirà revisar els nous casos i comprovar la integració.
+L'avaluació completa requerirà tancar les revisions de l'Alex i comprovar la integració.
 També caldrà informar de diagnòstics inesperats en casos amb problemes,
 perquè detectar-ne un correctament no amagui altres avisos incorrectes.
 
@@ -709,7 +712,8 @@ Tots inclouen les 13 dades d'entrada, una explicació i el motiu del diagnòstic
 Són casos sintètics. Els nous camps indiquen `designed_by: Bernie` com a responsable
 de l'encàrrec, `generation_tool: Codex` i `planned_owner: Alex` o `Joel` per conservar
 el repartiment inicial. No atribuïm la redacció ni l'aprovació als companys.
-Els 31 casos nous tenen `review_status: pending`; els teus 15 anteriors no canvien.
+Els 31 casos nous tenen `review_status: reviewed`, després de la teva confirmació;
+els teus 15 anteriors no canvien. Això no atribueix a l'Alex una revisió ja acabada.
 
 Hi ha tres idees que convé revisar especialment:
 
@@ -729,10 +733,10 @@ no demostren que aquests números siguin òptims. La
 [decisió de l'ampliació](../decisions/2026-12-02-complete-patient-families.md) recull
 els motius, les alternatives i la pèrdua d'independència respecte del repartiment inicial.
 
-**Ara queda:** revisar els nous casos i els acords pendents del protocol amb l'Alex,
+**Ara queda:** que l'Alex completi les revisions pendents del motor, regles i protocol,
 comprovar la integració, executar els quatre modes, analitzar els resultats i preparar
-l'informe i la demostració. La revisió anterior dels passos 1–4 continua vàlida;
-no cobreix aquesta ampliació. Encara no hem executat el benchmark real.
+l'informe i la demostració. Has confirmat també la revisió d'aquesta ampliació.
+Encara no hem executat el benchmark real.
 
 ## 13. On trobar les explicacions i el registre original
 

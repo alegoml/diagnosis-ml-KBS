@@ -4,8 +4,8 @@ author: Bernie
 area: computed facts, evaluation protocol, evaluation runner, overfitting patients, testing, learning
 task: Implement Bernie's sprint tasks incrementally with explanations
 ai_tool: Codex
-ai_outcome: accepted for steps 1 to 4; delegated patient sets pending
-human_review: reported complete by Bernie for steps 1 to 4; new leakage and metric cases pending
+ai_outcome: accepted for steps 1 to 4 and delegated patient sets
+human_review: reported complete by Bernie for all patient sets; remaining reviews assigned to Alex
 decisions: ../decisions/2026-12-01-evaluation-protocol.md, ../decisions/2026-12-01-evaluation-runner.md, ../decisions/2026-12-01-overfitting-patients.md, ../decisions/2026-12-02-complete-patient-families.md
 ---
 
@@ -17,8 +17,9 @@ the status at the time of those entries. The exact review procedure and independ
 test execution were not reported; no claim of either is made. Alex's review and review
 of other work are not inferred from Bernie's confirmation.
 
-Latest work update (2026-12-02): the new leakage and metric patient sets were drafted
-under Bernie's explicit delegation. They are additional work with human review pending.
+Latest review update (2026-12-02): Bernie confirmed reviewing the new leakage and
+metric cases and authorized commit and push. He assigned remaining reviews to Alex;
+their completion and the method of Bernie's review have not been reported.
 
 ## What was done
 
@@ -228,6 +229,23 @@ justification and alternatives for the report and flexibility to change the valu
 - Human review is pending; prepare a local milestone commit under the standing
   authorization. No new push or benchmark execution is part of this task.
 
+### Review and publication of delegated patients (2026-12-02)
+
+- Bernie confirmed that the 31 new patients had been reviewed and explicitly requested
+  commit and push. Updated their review metadata, the decision and the living guide.
+  The scenarios, facts, expected labels and rationales remain unchanged.
+- Bernie assigned the remaining reviews to Alex. Record this as pending work, not as
+  Alex's approval of the engine, leakage rules or evaluation protocol.
+- A fetch found `bb58cfd` from Alex, adding Streamlit as a locked project dependency.
+  Rebased the unpublished patient commit onto it without conflicts: `ab65fda` became
+  `fb9596a`. No published history was rewritten. Verify the combined suite, including
+  web tests, before the authorized push.
+- Pre-publication verification: `uv run --locked pytest -q` installed the newly locked
+  dependencies and reported **280 passed in 16.18s**, including the nine web tests;
+  nothing skipped. Compared the 31 patients against HEAD and confirmed that only
+  `review_status` changed. `git diff --check` passed.
+- No benchmark or patient inference run is performed by this publication task.
+
 ## Why
 
 Step 2 separates the evaluation policy from inference and records the rationale before
@@ -406,7 +424,8 @@ the code or journal has been independently reviewed; `human_review` remains pend
 - Step 3 is implemented and tested with a fake engine; Bernie reported reviewing it.
   Its authorized push is complete. Step 4 has 15 reviewed and published overfitting
   patients. The 2 December pull brought the engine; both other patient families are
-  now drafted under Bernie's delegation and need human review before benchmarking.
+  now drafted under Bernie's delegation and reviewed by him. Remaining reviews of
+  the engine, leakage rules and protocol are assigned to Alex, with completion pending.
   Verify integration, run the four evaluation modes, analyse Q1-Q3 and unexpected
   diagnoses, and prepare the report and presentation with the results and limitations.
 - The scope and method of any broader documentation review or independent verification

@@ -4,7 +4,7 @@
     "designed_by": "Bernie",
     "planned_owner": "Joel",
     "generation_tool": "Codex",
-    "review_status": "pending",
+    "review_status": "reviewed",
     "case_group": "ordinary_problem",
     "description": "A subscription classifier has 10,000 independent accounts with a 91% majority class. Its sole headline is 93% test accuracy, with 94% on training; minority cases are the business target and no class-specific results are supplied. Evaluation and preparation otherwise use a clean split.",
     "facts": {
@@ -32,7 +32,7 @@
     "designed_by": "Bernie",
     "planned_owner": "Joel",
     "generation_tool": "Codex",
-    "review_status": "pending",
+    "review_status": "reviewed",
     "case_group": "ordinary_problem",
     "description": "A message-routing classifier uses 9,000 independent messages with an 88% majority class. It reports only majority-class F1 of 0.92 on test and 0.94 on training while the minority class is the operational priority. No minority-specific results are shown.",
     "facts": {
@@ -60,7 +60,7 @@
     "designed_by": "Bernie",
     "planned_owner": "Joel",
     "generation_tool": "Codex",
-    "review_status": "pending",
+    "review_status": "reviewed",
     "case_group": "ordinary_problem",
     "description": "A rare-fault screening study uses 25,000 independent products, 96% non-faulty. It reports only ROC-AUC 0.92 on test and 0.94 on training, claiming that alerts will be reliable without reporting precision or false-alarm counts. Faults are the target class.",
     "facts": {
@@ -88,7 +88,7 @@
     "designed_by": "Bernie",
     "planned_owner": "Joel",
     "generation_tool": "Codex",
-    "review_status": "pending",
+    "review_status": "reviewed",
     "case_group": "ordinary_problem",
     "description": "A parcel classifier with 8,000 independent records and a 62% majority class reports accuracy 0.63 on test and 0.66 on training as evidence of a useful model, without a baseline comparison.",
     "facts": {
@@ -116,7 +116,7 @@
     "designed_by": "Bernie",
     "planned_owner": "Joel",
     "generation_tool": "Codex",
-    "review_status": "pending",
+    "review_status": "reviewed",
     "case_group": "ordinary_problem",
     "description": "A classifier is assessed on two independent customer datasets with different class proportions. The current 8,000-record dataset has majority ratio 0.60 and F1 0.78 on test, 0.81 on training. The team attributes the difference in F1 entirely to model quality without accounting for the changed class mixture.",
     "facts": {
@@ -144,7 +144,7 @@
     "designed_by": "Bernie",
     "planned_owner": "Joel",
     "generation_tool": "Codex",
-    "review_status": "pending",
+    "review_status": "reviewed",
     "case_group": "healthy_control",
     "description": "A product classifier on 8,000 independent records reports train accuracy 0.88 and untouched-test accuracy 0.84 with majority ratio 0.55. It uses no test-based selection and makes no cross-dataset claim.",
     "facts": {
@@ -170,7 +170,7 @@
     "designed_by": "Bernie",
     "planned_owner": "Joel",
     "generation_tool": "Codex",
-    "review_status": "pending",
+    "review_status": "reviewed",
     "case_group": "healthy_control",
     "description": "An equipment classifier uses 14,000 independent records with 92% majority examples. It reports balanced accuracy 0.84 on test and 0.87 on training, with per-class checks consistent with the task and a clean independent evaluation.",
     "facts": {
@@ -196,7 +196,7 @@
     "designed_by": "Bernie",
     "planned_owner": "Joel",
     "generation_tool": "Codex",
-    "review_status": "pending",
+    "review_status": "reviewed",
     "case_group": "healthy_control",
     "description": "A rare-event classifier uses 30,000 independent events with 96% majority examples. It reports PR-AUC 0.78 on test and 0.81 on training for the minority positive class, alongside an appropriate precision-recall analysis, with clean evaluation and no cross-dataset claim.",
     "facts": {
@@ -222,7 +222,7 @@
     "designed_by": "Bernie",
     "planned_owner": "Joel",
     "generation_tool": "Codex",
-    "review_status": "pending",
+    "review_status": "reviewed",
     "case_group": "imbalance_boundary",
     "description": "Operational boundary scenario: an 8,000-record classifier reports only accuracy, 0.89 on training and 0.86 on an untouched test, with majority ratio exactly 0.80. All other evaluation practices are correct.",
     "facts": {
@@ -250,7 +250,7 @@
     "designed_by": "Bernie",
     "planned_owner": "Joel",
     "generation_tool": "Codex",
-    "review_status": "pending",
+    "review_status": "reviewed",
     "case_group": "imbalance_boundary",
     "description": "The scenario of MET-P09 instead has majority ratio 0.79, with the same train and test scores and evaluation practices.",
     "facts": {
@@ -276,7 +276,7 @@
     "designed_by": "Bernie",
     "planned_owner": "Joel",
     "generation_tool": "Codex",
-    "review_status": "pending",
+    "review_status": "reviewed",
     "case_group": "baseline_boundary",
     "description": "An 8,000-record classifier has majority ratio 0.63 and reports train accuracy 0.68 and untouched-test accuracy 0.65. This is the boundary case for the project's practical improvement margin.",
     "facts": {
@@ -302,7 +302,7 @@
     "designed_by": "Bernie",
     "planned_owner": "Joel",
     "generation_tool": "Codex",
-    "review_status": "pending",
+    "review_status": "reviewed",
     "case_group": "baseline_boundary",
     "description": "The scenario of MET-P11 instead reports test accuracy 0.649; majority ratio 0.63, train accuracy 0.68 and all other inputs are unchanged.",
     "facts": {
@@ -330,7 +330,7 @@
     "designed_by": "Bernie",
     "planned_owner": "Joel",
     "generation_tool": "Codex",
-    "review_status": "pending",
+    "review_status": "reviewed",
     "case_group": "multiple_problems",
     "description": "A retention classifier uses 10,000 independent accounts with 90% majority examples. It advertises accuracy 0.91 on test and 0.94 on training and claims superiority over a result on a differently balanced dataset, without adjusting for the class mixture or comparing against a majority predictor.",
     "facts": {
@@ -360,7 +360,7 @@
     "designed_by": "Bernie",
     "planned_owner": "Joel",
     "generation_tool": "Codex",
-    "review_status": "pending",
+    "review_status": "reviewed",
     "case_group": "healthy_control",
     "description": "A ranking classifier is compared across datasets constructed by changing only class proportions while preserving the class-conditional score distributions. The current 8,000-record dataset has majority ratio 0.65 and ROC-AUC 0.86 on test, 0.88 on training. Claims are limited to ranking, not alert precision.",
     "facts": {
@@ -386,7 +386,7 @@
     "designed_by": "Bernie",
     "planned_owner": "Joel",
     "generation_tool": "Codex",
-    "review_status": "pending",
+    "review_status": "reviewed",
     "case_group": "healthy_metric_context",
     "description": "A rare-defect classifier uses 16,000 independent products with 92% majority examples. F1 is explicitly for the minority positive class, 0.83 on test and 0.86 on training; the report also supplies precision, recall and the confusion matrix and makes a limited task-appropriate claim. Evaluation is clean.",
     "facts": {
@@ -412,7 +412,7 @@
     "designed_by": "Bernie",
     "planned_owner": "Joel",
     "generation_tool": "Codex",
-    "review_status": "pending",
+    "review_status": "reviewed",
     "case_group": "healthy_control",
     "description": "An independent 18,000-product evaluation with majority ratio 0.93 reports MCC 0.72 on test and 0.76 on training, interpreted alongside the confusion matrix. There is no cross-dataset comparison and no leakage or repeated test inspection.",
     "facts": {

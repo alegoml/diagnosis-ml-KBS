@@ -4,7 +4,7 @@
     "designed_by": "Bernie",
     "planned_owner": "Alex",
     "generation_tool": "Codex",
-    "review_status": "pending",
+    "review_status": "reviewed",
     "case_group": "ordinary_problem",
     "description": "A parts-inspection classifier uses 6,000 independent products. The student ranks sensor features against defect labels on the entire dataset before reserving a test set. Accuracy is 0.88 on training and 0.84 on test; all other preparation uses training data only.",
     "facts": {
@@ -32,7 +32,7 @@
     "designed_by": "Bernie",
     "planned_owner": "Alex",
     "generation_tool": "Codex",
-    "review_status": "pending",
+    "review_status": "reviewed",
     "case_group": "ordinary_problem",
     "description": "A wearable activity classifier uses 10,000 recordings with repeated recordings per person. A random recording-level split puts some people in both training and test, although deployment targets unseen people. Accuracy is 0.88 on training and 0.84 on test.",
     "facts": {
@@ -60,7 +60,7 @@
     "designed_by": "Bernie",
     "planned_owner": "Alex",
     "generation_tool": "Codex",
-    "review_status": "pending",
+    "review_status": "reviewed",
     "case_group": "weak_warning",
     "description": "A delivery-delay classifier has 8,000 independent orders. Median imputation and a scaler are fitted on all orders before the split. Accuracy is 0.88 on training and 0.84 on test; feature selection and model fitting otherwise use training data only.",
     "facts": {
@@ -88,7 +88,7 @@
     "designed_by": "Bernie",
     "planned_owner": "Alex",
     "generation_tool": "Codex",
-    "review_status": "pending",
+    "review_status": "reviewed",
     "case_group": "ordinary_problem",
     "description": "A warranty-fault study starts with 12,000 independent products and an 85% majority class. Synthetic minority examples are generated across the full dataset before random splitting. It reports balanced accuracy 0.87 on training and 0.83 on test. The class ratio describes the original population.",
     "facts": {
@@ -116,7 +116,7 @@
     "designed_by": "Bernie",
     "planned_owner": "Alex",
     "generation_tool": "Codex",
-    "review_status": "pending",
+    "review_status": "reviewed",
     "case_group": "unrepresented_cause",
     "description": "An order-return classifier uses 18,000 independent orders and reports accuracy 0.97 on test and 0.98 on training. An offline audit reveals a retained return-processing flag that is populated only after the outcome. It was not selected using test labels; splitting, resampling and preprocessing follow the questionnaire's good practices.",
     "facts": {
@@ -144,7 +144,7 @@
     "designed_by": "Bernie",
     "planned_owner": "Alex",
     "generation_tool": "Codex",
-    "review_status": "pending",
+    "review_status": "reviewed",
     "case_group": "healthy_control",
     "description": "A catalogue classifier uses 8,000 independent products. Feature choices are fixed before evaluation, learned preparation is fitted on training data and a final test is used once. Accuracy is 0.88 on training and 0.84 on test.",
     "facts": {
@@ -170,7 +170,7 @@
     "designed_by": "Bernie",
     "planned_owner": "Alex",
     "generation_tool": "Codex",
-    "review_status": "pending",
+    "review_status": "reviewed",
     "case_group": "healthy_control",
     "description": "The wearable study of LEAK-P02 instead splits 10,000 recordings by person, so training and test contain disjoint people matching the deployment goal. Accuracy remains 0.88 on training and 0.84 on test; all other practices are unchanged.",
     "facts": {
@@ -196,7 +196,7 @@
     "designed_by": "Bernie",
     "planned_owner": "Alex",
     "generation_tool": "Codex",
-    "review_status": "pending",
+    "review_status": "reviewed",
     "case_group": "healthy_control",
     "description": "The delivery-delay study of LEAK-P03 instead fits imputation and scaling only on training orders and applies the fitted transforms to test orders. The 8,000-order dataset and scores are otherwise identical.",
     "facts": {
@@ -222,7 +222,7 @@
     "designed_by": "Bernie",
     "planned_owner": "Alex",
     "generation_tool": "Codex",
-    "review_status": "pending",
+    "review_status": "reviewed",
     "case_group": "score_boundary",
     "description": "A large 8,000-record classification study reports train accuracy 0.97 and test accuracy exactly 0.95. All explicit leakage answers are false. This operational boundary case uses the project's fixed high-score screening convention; no leakage has been established by an audit.",
     "facts": {
@@ -250,7 +250,7 @@
     "designed_by": "Bernie",
     "planned_owner": "Alex",
     "generation_tool": "Codex",
-    "review_status": "pending",
+    "review_status": "reviewed",
     "case_group": "score_boundary",
     "description": "The screening scenario of LEAK-P09 instead reports test accuracy 0.949, with train accuracy 0.97 and all other input facts unchanged. No leakage has been established by an audit.",
     "facts": {
@@ -276,7 +276,7 @@
     "designed_by": "Bernie",
     "planned_owner": "Alex",
     "generation_tool": "Codex",
-    "review_status": "pending",
+    "review_status": "reviewed",
     "case_group": "multiple_problems",
     "description": "A machine-fault study has 16,000 recordings and repeated recordings per machine. Before a recording-level split, the student selects features using all fault labels, fits PCA on all records and oversamples the minority class. Deployment targets unseen machines. Balanced accuracy is 0.89 on training and 0.85 on test; the original majority ratio is 0.84.",
     "facts": {
@@ -307,7 +307,7 @@
     "designed_by": "Bernie",
     "planned_owner": "Alex",
     "generation_tool": "Codex",
-    "review_status": "pending",
+    "review_status": "reviewed",
     "case_group": "healthy_control",
     "description": "The 6,000-product inspection study of LEAK-P01 selects sensor features using training labels only, after splitting independent products. Test data are transformed with that fixed selection and evaluated once. Scores and all other facts are unchanged.",
     "facts": {
@@ -333,7 +333,7 @@
     "designed_by": "Bernie",
     "planned_owner": "Alex",
     "generation_tool": "Codex",
-    "review_status": "pending",
+    "review_status": "reviewed",
     "case_group": "healthy_control",
     "description": "The 12,000-product warranty study of LEAK-P04 instead splits original products first and generates synthetic minority examples only within the training partition. Original population majority ratio is 0.85; train and test balanced accuracy remain 0.87 and 0.83.",
     "facts": {
@@ -359,7 +359,7 @@
     "designed_by": "Bernie",
     "planned_owner": "Alex",
     "generation_tool": "Codex",
-    "review_status": "pending",
+    "review_status": "reviewed",
     "case_group": "multiple_problems",
     "description": "An 8,000-product sorting study selects features with all labels and fits an imputer on all records before splitting. Products are independent, with no resampling; train accuracy is 0.88 and test accuracy 0.84.",
     "facts": {
@@ -388,7 +388,7 @@
     "designed_by": "Bernie",
     "planned_owner": "Alex",
     "generation_tool": "Codex",
-    "review_status": "pending",
+    "review_status": "reviewed",
     "case_group": "healthy_high_score",
     "description": "An easy barcode-category task uses 20,000 independent products and legitimate pre-outcome inputs. An audit stipulates no target proxies or overlap; all preparation is training-only and the final test is untouched. Train accuracy is 0.98 and test accuracy 0.96.",
     "facts": {
