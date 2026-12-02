@@ -89,6 +89,11 @@ end of each section.
   through the real engine). 257 tests pass. Full consultations in the terminal work end to
   end, including the cross-family chain (OVF-07) and the "how?" explanation.
 
+- **2 Dec - Streamlit dependency.** `streamlit==1.67.0` added to the project dependencies
+  (`uv add`), so `uv sync` installs it, the web tests run with the others (266 pass) and
+  `uv.lock` pins every version. README updated. Decision:
+  `../decisions/2026-12-02-streamlit-dependency.md`.
+
 ## Why
 - Eight days left and no code: every step that did not produce part of the delivery was
   removed. Details and alternatives: `../decisions/2026-12-01-final-sprint-cuts.md`.

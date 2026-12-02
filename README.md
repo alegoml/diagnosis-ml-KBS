@@ -14,10 +14,14 @@ Install [uv](https://docs.astral.sh/uv/) first (`docs/guides/setup.md`). Then, f
 repository folder:
 
 ```
-uv sync            # create .venv and install the project and pytest
-uv run doctor-ml   # start the terminal program
-uv run pytest      # run the tests
+uv sync                                     # create .venv and install everything
+uv run doctor-ml                            # start the terminal program
+uv run streamlit run src/doctor_ml/web.py   # start the web page (http://localhost:8501)
+uv run pytest                               # run the tests
 ```
+
+`uv sync` downloads Streamlit and its dependencies the first time, so run it once with
+an internet connection before a demo.
 
 ## Where things go
 
