@@ -68,13 +68,14 @@ Estat comprovat al repositori local després del pull del motor de l'Alex del 2 
 | Terminal, `cli.py` | Implementada per en Joel | Pregunta, valida dades i prepara la presentació dels resultats. Avisa si el motor no està disponible. |
 | Web, `web.py` | Incorporada des del treball d'en Joel | Streamlit ja és una dependència del projecte des del commit `bb58cfd` de l'Alex. |
 | Protocol d'avaluació | Implementat i documentat | Configuració i funcions per comptar deteccions i comprovar objectius. |
-| Programa d'avaluació, `run_evaluation.py` | Implementat i provat amb motor simulat | Prepara quatre passades i genera informes; falta integrar-lo amb el motor real. |
+| Programa d'avaluació, `run_evaluation.py` | Executat amb el motor real en els quatre modes | Ja ha generat els informes dels 46 pacients. |
 | Pacients del benchmark | 46 casos en les tres famílies, revisats per Bernie | 15 d'overfitting, 15 de leakage i 16 de mètriques. Les revisions restants de l'equip les farà l'Alex. |
-| Resultats experimentals | Pendents | No hem executat el benchmark ni mesurat Q1, Q2 o Q3. |
+| Resultats experimentals | Primera execució i anàlisi fetes | Mode complet: Q1 84,38%, Q2 4,55%; compleix els objectius globals. La interpretació està pendent de revisió humana. |
 
-**Les peces ja estan presents, però encara falta comprovar la consulta completa i
-executar el benchmark revisat.** Els tests del motor passen; això no equival a haver
-mesurat Q1, Q2 o Q3 amb els pacients.
+**L'avaluador ja ha executat el motor real amb els pacients.** Encara falta comprovar
+la consulta completa a les interfícies i tancar les revisions de l'Alex. Els resultats
+del benchmark són diferents dels 280 tests del codi: l'apartat 9 explica els dos tipus
+de comprovació i els errors que hem observat.
 
 El [pla](../plan.md) encara conserva referències a «només terminal» i llindars pendents.
 La [decisió de Streamlit](../decisions/2026-12-01-streamlit-interface.md) i el
@@ -307,8 +308,8 @@ documentació: també podria ser un missatge que el programa mostra a l'usuari.
 
 El **protocol d'avaluació** defineix les regles de l'examen abans d'examinar el sistema.
 Hem implementat els criteris, les funcions que els apliquen i el programa que recorre
-els casos. El motor i les tres famílies ja hi són i Bernie ha revisat els pacients;
-falta completar les revisions de l'Alex i l'avaluació per obtenir recomptes del benchmark.
+els casos. Bernie ha revisat els pacients i ha demanat executar l'avaluació amb el
+protocol fixat. Ja tenim els recomptes; les revisions de l'Alex continuen pendents.
 
 La configuració és a [`evaluation/protocol.json`](../../evaluation/protocol.json):
 
@@ -454,13 +455,13 @@ un de perdut i un d'inesperat. Q1 rep **1 de 2**, no «un pacient encertat». L'
 inesperat es registra a part. En un pacient sa, diversos avisos compten com **un cas
 amb falsa alarma** per a Q2. L'avaluador no canvia les etiquetes esperades.
 
-Quan hàgim tancat les revisions de l'Alex i comprovat la integració, des de l'arrel del repositori:
+El 2 de desembre hem executat aquesta ordre des de l'arrel del repositori:
 
 ```powershell
 uv run python -m evaluation.run_evaluation
 ```
 
-El programa llegirà `evaluation/patients/*.json` i crearà dos fitxers:
+El programa ha llegit `evaluation/patients/*.json` i ha creat dos fitxers:
 
 | Sortida | Per a què serveix |
 |---|---|
@@ -488,8 +489,8 @@ de qualitat. Si hi ha codi sense commit, això també queda indicat; abans de l'
 principal convé tenir una versió del codi guardada que es pugui recuperar.
 
 El runner comprova que el motor accepti `chaining` i `use_cf`. La implementació de
-l'Alex rebuda el 2 de desembre ja inclou aquestes opcions; falta executar l'avaluació
-completa amb els casos revisats. Si falten pacients, hi ha dades invàlides o el motor no està
+l'Alex rebuda el 2 de desembre ja inclou aquestes opcions i l'execució dels quatre
+modes s'ha completat. Si falten pacients, hi ha dades invàlides o el motor no està
 preparat, el programa retorna un error clar i no crea un informe d'èxit.
 
 La validació dels pacients comprova el format, però no pot decidir si l'escenari és
@@ -502,7 +503,7 @@ Un **test unitari** comprova un comportament concret del codi amb una resposta
 esperada. Per exemple: si falta la puntuació de test, no s'ha de calcular el gap.
 El test pot detectar que el programa fa una resta incorrecta o ignora un llindar.
 
-El **benchmark** comprovarà si el sistema diagnostica adequadament un conjunt de
+El **benchmark** comprova si el sistema diagnostica adequadament un conjunt de
 casos. Un codi que executa perfectament una regla poc útil pot passar tests unitaris
 i, tot i així, obtenir mals resultats al benchmark. Necessitem les dues comprovacions.
 
@@ -520,11 +521,66 @@ Comprovacions registrades durant el treball, totes l'1 de desembre de 2026:
 | Després del runner | 174 tests correctes i 1 mòdul omès | 34 casos nous per comprovar recomptes, quatre modes, fitxers, errors i protecció de resultats. |
 | Després dels pacients d'overfitting | 180 tests correctes i 1 mòdul omès | 6 comprovacions noves de format, cobertura i parelles al voltant dels llindars. Encara no són resultats del benchmark. |
 | Després del pull del motor i dels altres pacients | 271 tests correctes i 1 mòdul omès | Inclou els tests nous de l'Alex i 20 comprovacions de pacients en total. Cap resultat del benchmark. |
-| Després d'incorporar Streamlit i registrar la revisió | 280 tests correctes, cap omissió | També passen els 9 tests de la web. El benchmark continua pendent. |
+| Després d'incorporar Streamlit i registrar la revisió | 280 tests correctes, cap omissió | També passen els 9 tests de la web. En aquell moment el benchmark encara estava pendent. |
 
 Aquests són resultats de comprovacions ja fetes, no una nova execució per escriure
 aquesta guia. El creixement del recompte indica més comprovacions, no necessàriament
-més precisió diagnòstica. Encara no tenim resultats reals de Q1, Q2 o Q3.
+més precisió diagnòstica. A continuació es mostren els resultats de la primera
+execució del benchmark, que és una comprovació separada.
+
+### Primera avaluació: què ha sortit i què significa
+
+Hem executat **els mateixos 46 pacients** amb les quatre configuracions, mantenint
+el protocol fixat abans de veure resultats: CF mínim 0,5, Q1 mínim 80% i Q2 màxim 10%.
+Hi ha 24 casos amb problemes esperats i 22 sans; els primers contenen **32 diagnòstics
+esperats**, perquè un pacient pot tenir diversos problemes.
+
+| Mode | Q1: diagnòstics esperats detectats | Q2: casos sans amb algun avís que compta | Compleix els dos objectius? |
+|---|---:|---:|---|
+| Complet | 27/32 = **84,38%** | 1/22 = **4,55%** | Sí |
+| Sense CF | 32/32 = 100% | 4/22 = 18,18% | No: massa falses alarmes |
+| Sense encadenament | 17/32 = 53,12% | 0/22 = 0% | No: perd massa diagnòstics |
+| Checklist, sense les dues coses | 20/32 = 62,50% | 0/22 = 0% | No: perd massa diagnòstics |
+
+**El mode complet compleix els objectius en aquests casos.** El 84,38% no és una
+accuracy global ni el percentatge de pacients encertats: és la part dels 32 problemes
+esperats que detecta. Tampoc demostra que funcionarà igual amb models del món real.
+
+**Què falla al mode complet?**
+
+- Tres problemes de preprocessament (LEAK-P03, P11 i P14) produeixen un avís amb
+  CF 0,4. Existeix l'avís, però queda per sota de 0,5 i no compta com a detecció.
+- Dos avisos de possible filtració oculta (LEAK-P05 i P09) tenen CF 0,3 i passa el
+  mateix. P05 descriu una variable posterior al resultat; P09 és una prova del llindar.
+- MET-P15 és un cas sa amb F1 de la classe minoritària ben contextualitzat, però
+  rep `misleading_f1` amb CF 0,7. La regla és massa general per distingir aquest
+  context, que el qüestionari no recull. És l'única falsa alarma que compta.
+
+Per famílies de pacients, el mode complet detecta 10/10 diagnòstics d'overfitting,
+10/10 de mètriques i 7/12 de leakage. Això mostra que la bona xifra global amaga una
+debilitat concreta en leakage. Detectar tots els problemes esperats de mètriques
+tampoc evita que hi hagi el fals avís de MET-P15.
+
+**Què respon Q3?** L'encadenament permet unir passos: augmenta les deteccions de
+17 a 27 quan mantenim els CF. Però també activa la regla massa general del cas F1.
+Els CF redueixen els avisos que compten sobre casos sans de 4 a 1, a canvi que cinc
+problemes esperats es quedin en avisos febles. Sense CF també apareixen dos diagnòstics
+inesperats de filtració en casos que ja tenien un altre problema, OVF-P05 i OVF-P11;
+es registren a part perquè no són casos sans. El checklist s'equivoca menys amb els
+sans d'aquest conjunt, però detecta força menys problemes: no podem jutjar-lo només
+pel seu 0% de falses alarmes.
+
+Hem comprovat els recomptes a partir del JSON desat i hem verificat les empremtes
+de les entrades. L'execució correspon al commit `9ced94b`, amb l'arbre de treball
+net. **No hem canviat les etiquetes, les regles ni els llindars després de veure
+resultats.** Els fitxers de resultats ja existeixen: una altra execució haurà d'usar
+un nom nou amb `--output` i explicar què canvia; no sobreescriurem aquesta primera prova.
+
+Pots llegir la [taula i els casos](../../evaluation/results.md) i
+l'[anàlisi per a l'informe](../../evaluation/analysis.md). Queda revisar la interpretació
+i completar les revisions de l'Alex. Els casos són sintètics, escollits coneixent el
+disseny i no independents del tot: són evidència del comportament d'aquest prototip,
+no una validació general. No s'ha comprovat aquí la consulta web/terminal completa.
 
 ## 10. L'entorn que hem preparat
 
@@ -617,9 +673,9 @@ Seguim la secció de Bernie de [sprint-tasks.md](../sprint-tasks.md):
 | 0. Entorn Windows | Fet | Mantenir les comprovacions quan integrem canvis. |
 | 1. Fets calculats | Implementat i amb tests; Bernie confirma la revisió | Mantenir les comprovacions i ampliar l'explicació si apareixen dubtes nous. |
 | 2. Protocol | Implementat i documentat; Bernie confirma la revisió | Aplicar-lo a l'avaluador; no atribuir a l'Alex una aprovació no registrada. |
-| 3. Programa d'avaluació | Implementat amb tests simulats; Bernie confirma la revisió | Integrar el motor real i els pacients abans d'executar el benchmark. |
+| 3. Programa d'avaluació | Implementat, revisat i executat amb el motor real | Revisar la interpretació dels resultats i incorporar-la a l'informe. |
 | 4. Pacients d'overfitting | 15 casos comprovats, revisats per Bernie i publicats | Conservar-los per a l'avaluació i analitzar els resultats. |
-| Suport a l'Alex i en Joel | 31 pacients nous redactats per encàrrec de Bernie i revisats per ell | Completar les revisions pendents amb l'Alex i passar a l'avaluació. |
+| Suport a l'Alex i en Joel | 31 pacients nous revisats per Bernie i inclosos en l'avaluació | Completar les revisions pendents amb l'Alex. |
 | 5. Journal | En curs | Conservar el registre de decisions, comprovacions i ús d'IA. |
 
 Un **pacient** és un cas amb dades d'entrada i diagnòstics esperats. Un pacient sa
@@ -633,8 +689,8 @@ demanat completar també els altres dos fitxers amb Codex. Això resol la feina 
 però redueix la independència del disseny dels casos i ho hem de declarar a l'informe.
 
 Hem provat el programa d'avaluació amb un motor simulat i ara el motor real ja hi és.
-L'avaluació completa requerirà tancar les revisions de l'Alex i comprovar la integració.
-També caldrà informar de diagnòstics inesperats en casos amb problemes,
+L'avaluació dels quatre modes ja s'ha fet a petició de Bernie, sense donar per
+acabades les revisions de l'Alex. També hem informat de diagnòstics inesperats en casos amb problemes,
 perquè detectar-ne un correctament no amagui altres avisos incorrectes.
 
 ### Pas 4: els pacients que hem preparat
@@ -683,7 +739,7 @@ aquestes limitacions i les alternatives per a l'informe.
 
 `tests/test_patients.py` comprova format, cobertura dels cinc diagnòstics, controls
 amb informació completa i que cada parella canviï només la dada prevista. **No crida
-el motor ni comprova si encerta:** aquesta serà la feina del benchmark.
+el motor ni comprova si encerta:** aquesta és la feina del benchmark, que ja hem executat.
 
 Has confirmat que ja has revisat aquest pas. Per repassar-lo, llegeix `description`, compara-la amb `facts` i intenta
 justificar `expected_diagnoses` abans de mirar `label_rationale`. Comença per P01,
@@ -733,10 +789,10 @@ no demostren que aquests números siguin òptims. La
 [decisió de l'ampliació](../decisions/2026-12-02-complete-patient-families.md) recull
 els motius, les alternatives i la pèrdua d'independència respecte del repartiment inicial.
 
-**Ara queda:** que l'Alex completi les revisions pendents del motor, regles i protocol,
-comprovar la integració, executar els quatre modes, analitzar els resultats i preparar
-l'informe i la demostració. Has confirmat també la revisió d'aquesta ampliació.
-Encara no hem executat el benchmark real.
+**Ara queda:** revisar la interpretació de la primera avaluació, que l'Alex completi
+les revisions pendents del motor, regles i protocol, comprovar les consultes completes
+a les interfícies i preparar l'informe i la demostració. Els quatre modes ja estan
+executats i analitzats; una correcció posterior requerirà un experiment nou documentat.
 
 ## 13. On trobar les explicacions i el registre original
 

@@ -1,11 +1,11 @@
 ---
 date: 2026-12-01
 author: Bernie
-area: computed facts, evaluation protocol, evaluation runner, overfitting patients, testing, learning
+area: computed facts, evaluation protocol, evaluation runner, patients, benchmark analysis, testing, learning
 task: Implement Bernie's sprint tasks incrementally with explanations
 ai_tool: Codex
-ai_outcome: accepted for steps 1 to 4 and delegated patient sets
-human_review: reported complete by Bernie for all patient sets; remaining reviews assigned to Alex
+ai_outcome: accepted for steps 1 to 4 and delegated patient sets; benchmark analysis pending
+human_review: reported complete by Bernie for all patient sets; benchmark analysis pending; remaining reviews assigned to Alex
 decisions: ../decisions/2026-12-01-evaluation-protocol.md, ../decisions/2026-12-01-evaluation-runner.md, ../decisions/2026-12-01-overfitting-patients.md, ../decisions/2026-12-02-complete-patient-families.md
 ---
 
@@ -246,6 +246,32 @@ justification and alternatives for the report and flexibility to change the valu
   `review_status` changed. `git diff --check` passed.
 - No benchmark or patient inference run is performed by this publication task.
 
+### First benchmark and interpretation (2026-12-02)
+
+- Bernie explicitly requested executing the evaluation and analysing its results.
+  Fetched the remote: no newer commits. Alex's remaining reviews are still unreported;
+  this execution under Bernie's instruction is not recorded as Alex's approval.
+- Ran `uv run --locked python -m evaluation.run_evaluation` once, with the frozen
+  protocol `2026-12-01-primary-v1` and all 46 reviewed patients. Code revision
+  `9ced94b8a0e29d9cd1a20745ebf594e859667636`, clean working tree at execution.
+- Created `evaluation/results.md` and `evaluation/results.json`; the snapshot records
+  2026-12-02T09:23:33.389562+00:00, input hashes, all inputs and per-case conclusions.
+- Full mode: **27/32 expected diagnoses detected (84.375%)**, **1/22 healthy cases
+  with counted alarms (4.54545...%)**, zero unexpected diagnoses on sick cases.
+  Both predeclared aggregate targets are met.
+- Without CF: 32/32, 4/22, two unexpected diagnoses on sick cases. Without chaining:
+  17/32, 0/22, zero unexpected. Checklist: 20/32, 0/22, zero unexpected.
+- Full-mode misses are three preprocessing warnings at CF 0.4 (LEAK-P03/P11/P14)
+  and two hidden-leakage warnings at CF 0.3 (LEAK-P05/P09), all below the fixed 0.5
+  cutoff. The one healthy alarm is misleading F1 on MET-P15, CF 0.7.
+- Drafted `evaluation/analysis.md` with subgroup results, named error cases, Q3
+  comparisons and report limitations; expanded the Catalan guide with an explanation.
+  No labels, thresholds, rules or implementation were adjusted after observing results.
+- The result is descriptive of the constructed case set, not population accuracy,
+  statistical significance or proof of independently validated diagnostic usefulness.
+  Human review of this analysis is pending. Save locally under standing authorization;
+  no new push is authorized in this task.
+
 ## Why
 
 Step 2 separates the evaluation policy from inference and records the rationale before
@@ -262,6 +288,17 @@ the existing contracts and sprint instructions; no separate decision record is n
 for implementing them.
 
 ## How it was verified
+
+### First benchmark (2026-12-02)
+
+- CLI exited successfully after all four modes and wrote both new result files.
+- Independently recounted detected/matched/missed/unexpected diagnoses from saved
+  conclusions and frozen labels, verifying all counts, rates and target verdicts.
+  Recomputed all input SHA-256 hashes and checked the patients/protocol against disk.
+- Verified each mode has all 46 unique case IDs and all input review statuses are
+  `reviewed`. Source revision and clean-tree provenance are preserved in the snapshot.
+- The unchanged code's last suite had 280 passing tests. No code change required
+  another test run; no second benchmark or sensitivity search was performed.
 
 ### Delegated patient families (2026-12-02)
 
@@ -384,6 +421,11 @@ The same known training score is compatible with either case.
 
 ## AI usage
 
+For the first benchmark, Codex ran the evaluation at Bernie's request, independently
+audited its arithmetic from the saved data, and drafted the interpretation and learning
+guide update. Human review of the analysis is pending. Earlier reported patient
+review does not imply acceptance of these new conclusions or completion of Alex's reviews.
+
 On 2 December, Bernie explicitly delegated the missing leakage and metrics patients
 to Codex. Codex drafted the cases, tests, decision and guide/journal updates, and ran
 the automated checks. No review or authorship is attributed to Alex or Joel. Bernie's
@@ -426,7 +468,9 @@ the code or journal has been independently reviewed; `human_review` remains pend
   patients. The 2 December pull brought the engine; both other patient families are
   now drafted under Bernie's delegation and reviewed by him. Remaining reviews of
   the engine, leakage rules and protocol are assigned to Alex, with completion pending.
-  Verify integration, run the four evaluation modes, analyse Q1-Q3 and unexpected
-  diagnoses, and prepare the report and presentation with the results and limitations.
+  The first four-mode evaluation and draft analysis are now complete. Review that
+  interpretation, complete Alex's assigned reviews and test the end-to-end interfaces.
+  Prepare the report and presentation with these preserved results and limitations;
+  any later model/rule/protocol variant must be a separately recorded experiment.
 - The scope and method of any broader documentation review or independent verification
   remain unspecified. Preserve honest review notes for future report preparation.
