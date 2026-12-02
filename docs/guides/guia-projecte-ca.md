@@ -1,7 +1,7 @@
 # Doctor ML: guia viva per entendre el projecte
 
 > Responsable: Bernie. Redactada amb ajuda de Codex a petició seva.
-> Última actualització: 1 de desembre de 2026.
+> Última actualització: 2 de desembre de 2026.
 > Aquesta guia està en català per petició expressa de Bernie. La seva revisió continua oberta.
 
 ## Com utilitzarem aquest document
@@ -56,7 +56,7 @@ trobar limitacions o resultats insuficients també és una conclusió vàlida.
 
 ## 2. On som ara
 
-Estat comprovat al repositori local després d'integrar els canvis d'en Joel:
+Estat comprovat al repositori local després del pull del motor de l'Alex del 2 de desembre:
 
 | Peça | Estat | Què significa |
 |---|---|---|
@@ -64,16 +64,17 @@ Estat comprovat al repositori local després d'integrar els canvis d'en Joel:
 | Base de coneixement | 34 fets i 19 regles declarats | El coneixement ja està escrit en JSON; això sol no l'executa. |
 | Carregador, `loader.py` | Implementat i amb tests | Llegeix els JSON i comprova les condicions del contracte que implementa. |
 | Fets calculats, `computed.py` | Implementats i amb tests | Prepara les dues restes que necessiten les regles. |
-| Motor, `engine.py` | Pendent | `infer()` encara llança `NotImplementedError`. |
+| Motor, `engine.py` | Implementat per l'Alex i rebut amb el pull | Ja inclou encadenament, CF i tests. La revisió humana consta pendent al seu journal. |
 | Terminal, `cli.py` | Implementada per en Joel | Pregunta, valida dades i prepara la presentació dels resultats. Avisa si el motor no està disponible. |
 | Web, `web.py` | Incorporada des del treball d'en Joel | Interfície Streamlit opcional; els seus tests no s'han executat en la nostra última comprovació local. |
 | Protocol d'avaluació | Implementat i documentat | Configuració i funcions per comptar deteccions i comprovar objectius. |
 | Programa d'avaluació, `run_evaluation.py` | Implementat i provat amb motor simulat | Prepara quatre passades i genera informes; falta integrar-lo amb el motor real. |
-| Pacients del benchmark | 15 casos d'overfitting revisats per Bernie i publicats | Hi ha 8 casos amb problemes esperats i 7 sense diagnòstics esperats. Falten els casos de les altres famílies. |
+| Pacients del benchmark | 46 casos en les tres famílies | 15 d'overfitting revisats; 15 de leakage i 16 de mètriques redactats a petició de Bernie, amb revisió pendent. |
 | Resultats experimentals | Pendents | No hem executat el benchmark ni mesurat Q1, Q2 o Q3. |
 
-**Per tant, encara no tenim una consulta completa amb diagnòstics reals.** Les
-interfícies i els tests poden funcionar amb resultats simulats mentre falta el motor.
+**Les peces ja estan presents, però encara falta comprovar la consulta completa i
+executar el benchmark revisat.** Els tests del motor passen; això no equival a haver
+mesurat Q1, Q2 o Q3 amb els pacients.
 
 El [pla](../plan.md) encara conserva referències a «només terminal» i llindars pendents.
 La [decisió de Streamlit](../decisions/2026-12-01-streamlit-interface.md) i el
@@ -107,7 +108,7 @@ inventés noms diferents, no encaixarien.
 | [`rules/`](../../src/doctor_ml/knowledge_base/rules/) | Guarda les regles de les tres famílies. | Es pot editar el coneixement sense reescriure el motor, dins del format admès. |
 | [`loader.py`](../../src/doctor_ml/loader.py) | Llegeix i comprova els fitxers. | Detecta errors del coneixement abans d'intentar utilitzar-lo. |
 | [`computed.py`](../../src/doctor_ml/computed.py) | Calcula diferències entre dades conegudes. | Les regles comparen un fet amb un valor; no fan aquestes restes. |
-| [`engine.py`](../../src/doctor_ml/engine.py) | Haurà d'aplicar regles i registrar el raonament. | El mateix motor servirà per a terminal, web i avaluació. |
+| [`engine.py`](../../src/doctor_ml/engine.py) | Aplica regles i registra el raonament. | El mateix motor serveix per a terminal, web i avaluació. |
 | [`cli.py`](../../src/doctor_ml/cli.py) i [`web.py`](../../src/doctor_ml/web.py) | Interacció amb l'usuari. | Canviar la presentació no hauria de canviar el coneixement. |
 | [`evaluation/protocol.py`](../../evaluation/protocol.py) | Aplica els criteris per comptar i valorar resultats. | La manera d'avaluar el sistema queda separada de com diagnostica. |
 | [`evaluation/run_evaluation.py`](../../evaluation/run_evaluation.py) | Recorre els casos, crida el motor en quatre modes i prepara els informes. | Automatitza el mateix procediment per a totes les configuracions. |
@@ -137,7 +138,7 @@ train_score = 0.95 i test_score = 0.80
 ```
 
 Això és **encadenament cap endavant**: comencem amb les dades i produïm conclusions
-que poden activar noves regles. El motor encara pendent haurà de fer aquest procés.
+que poden activar noves regles. El motor rebut de l'Alex implementa aquest procés.
 El llindar `0.10` és una elecció del projecte; no és una llei universal sobre overfitting.
 
 La **traça** és el registre dels passos: quina regla s'ha activat, quins fets ha
@@ -210,7 +211,7 @@ Cal distingir tres usos:
 
 - **CF d'un fet d'entrada:** confiança amb què es proporciona la dada.
 - **CF d'una regla:** força que assignem al vincle entre condicions i conclusió.
-- **CF d'una conclusió:** suport que haurà de calcular el motor combinant els anteriors.
+- **CF d'una conclusió:** suport que calcula el motor combinant els anteriors.
 
 El criteri del projecte assigna CF a les regles segons l'evidència de la font i
 l'especificitat del símptoma. És un criteri de disseny documentat, no una calibració
@@ -221,8 +222,8 @@ tenen CF `1.0` i `0.6`, el resultat conserva `0.6`: la resta no elimina la incer
 d'un dels seus ingredients. És la convenció acordada al sprint, no una fórmula
 estadística d'errors de mesura.
 
-El motor previst també tindrà operacions amb CF: prendrà el mínim de les premisses,
-el multiplicarà pel CF de la regla i combinarà suports a una mateixa conclusió segons
+El motor també fa operacions amb CF: pren el mínim de les premisses,
+el multiplica pel CF de la regla i combina suports a una mateixa conclusió segons
 el contracte. No cal confondre aquestes operacions amb la resta de puntuacions.
 
 ## 7. Pas 1: què hem programat a `computed.py`
@@ -306,7 +307,8 @@ documentació: també podria ser un missatge que el programa mostra a l'usuari.
 
 El **protocol d'avaluació** defineix les regles de l'examen abans d'examinar el sistema.
 Hem implementat els criteris, les funcions que els apliquen i el programa que recorre
-els casos. Encara falten el motor real i els pacients per obtenir recomptes del benchmark.
+els casos. El motor i les tres famílies ja hi són; falta revisar els nous pacients
+i executar l'avaluació per obtenir recomptes del benchmark.
 
 La configuració és a [`evaluation/protocol.json`](../../evaluation/protocol.json):
 
@@ -452,7 +454,7 @@ un de perdut i un d'inesperat. Q1 rep **1 de 2**, no «un pacient encertat». L'
 inesperat es registra a part. En un pacient sa, diversos avisos compten com **un cas
 amb falsa alarma** per a Q2. L'avaluador no canvia les etiquetes esperades.
 
-Quan el motor i els pacients estiguin disponibles, des de l'arrel del repositori:
+Quan hàgim revisat els nous pacients i comprovat la integració, des de l'arrel del repositori:
 
 ```powershell
 uv run python -m evaluation.run_evaluation
@@ -485,9 +487,9 @@ SHA-256 de les dades. L'empremta és un identificador per detectar canvis, no un
 de qualitat. Si hi ha codi sense commit, això també queda indicat; abans de l'experiment
 principal convé tenir una versió del codi guardada que es pugui recuperar.
 
-El runner comprova que el motor accepti `chaining` i `use_cf`. El motor local encara
-no ho fa; caldrà integrar la implementació de l'Alex. No reemplaçarem aquest problema
-per resultats inventats. Si falten pacients, hi ha dades invàlides o el motor no està
+El runner comprova que el motor accepti `chaining` i `use_cf`. La implementació de
+l'Alex rebuda el 2 de desembre ja inclou aquestes opcions; falta executar l'avaluació
+completa amb els casos revisats. Si falten pacients, hi ha dades invàlides o el motor no està
 preparat, el programa retorna un error clar i no crea un informe d'èxit.
 
 La validació dels pacients comprova el format, però no pot decidir si l'escenari és
@@ -517,6 +519,7 @@ Comprovacions registrades durant el treball, totes l'1 de desembre de 2026:
 | Després del merge de la interfície | 140 tests correctes i 1 mòdul omès | Tests de terminal; el mòdul web es va ometre perquè falta Streamlit. |
 | Després del runner | 174 tests correctes i 1 mòdul omès | 34 casos nous per comprovar recomptes, quatre modes, fitxers, errors i protecció de resultats. |
 | Després dels pacients d'overfitting | 180 tests correctes i 1 mòdul omès | 6 comprovacions noves de format, cobertura i parelles al voltant dels llindars. Encara no són resultats del benchmark. |
+| Després del pull del motor i dels altres pacients | 271 tests correctes i 1 mòdul omès | Inclou els tests nous de l'Alex i 20 comprovacions de pacients en total. Cap resultat del benchmark. |
 
 Aquests són resultats de comprovacions ja fetes, no una nova execució per escriure
 aquesta guia. El creixement del recompte indica més comprovacions, no necessàriament
@@ -548,8 +551,8 @@ uv run pytest
 ```
 
 La primera ordre sincronitza l'entorn i exigeix que el lockfile sigui vigent; la
-segona inicia la terminal de Doctor ML; la tercera executa els tests. La terminal
-ara ja pregunta dades, però al final avisa que el motor no està disponible.
+segona inicia la terminal de Doctor ML; la tercera executa els tests. El motor ja
+està implementat; queda comprovar una consulta completa amb les peces integrades.
 
 No cal tornar a instal·lar-ho tot cada vegada. Si una terminal antiga no troba `uv`,
 pot necessitar que la tornis a obrir perquè incorpori el PATH actualitzat.
@@ -597,7 +600,10 @@ no significa que la revisió humana s'hagi completat.
 Després, Bernie també ha confirmat la revisió del pas 3 i n'ha autoritzat el push,
 que ja s'ha completat. Bernie també ha confirmat que ha revisat el pas 4 i n'ha fet
 el push. Hem comprovat directament que el remot conté `908b554`. L'actualització
-posterior que registra aquesta revisió es guarda localment, sense un nou push.
+posterior que registra aquesta revisió es va guardar al commit `a248ee7`, també
+present al remot abans del pull del 2 de desembre. Aquest pull ha incorporat el motor
+de l'Alex fins a `a9e407d`. Els nous pacients de leakage i mètriques encara es guarden
+localment; no s'ha fet un nou push en preparar-los.
 
 ## 12. Què queda i amb quin objectiu
 
@@ -609,7 +615,8 @@ Seguim la secció de Bernie de [sprint-tasks.md](../sprint-tasks.md):
 | 1. Fets calculats | Implementat i amb tests; Bernie confirma la revisió | Mantenir les comprovacions i ampliar l'explicació si apareixen dubtes nous. |
 | 2. Protocol | Implementat i documentat; Bernie confirma la revisió | Aplicar-lo a l'avaluador; no atribuir a l'Alex una aprovació no registrada. |
 | 3. Programa d'avaluació | Implementat amb tests simulats; Bernie confirma la revisió | Integrar el motor real i els pacients abans d'executar el benchmark. |
-| 4. Pacients d'overfitting | 15 casos comprovats, revisats per Bernie i publicats | Conservar-los per a l'avaluació i analitzar els resultats quan el motor estigui disponible. |
+| 4. Pacients d'overfitting | 15 casos comprovats, revisats per Bernie i publicats | Conservar-los per a l'avaluació i analitzar els resultats. |
+| Suport a l'Alex i en Joel | 31 pacients nous redactats per encàrrec de Bernie | Revisar els casos de leakage i mètriques abans del benchmark. |
 | 5. Journal | En curs | Conservar el registre de decisions, comprovacions i ús d'IA. |
 
 Un **pacient** és un cas amb dades d'entrada i diagnòstics esperats. Un pacient sa
@@ -617,13 +624,14 @@ té una llista de diagnòstics esperats buida. Inicialment seran casos escrits a
 no afirmarem que són resultats mesurats en models entrenats si no ho són.
 
 El sprint demana almenys 10 casos per família, amb almenys 3 sans i dos casos al
-voltant d'un llindar. A Bernie li corresponen els d'overfitting; en Joel prepara
-els de mètriques enganyoses i l'Alex els de data leakage. Aquesta avaluació creuada
-redueix el risc de dissenyar només proves que afavoreixen les regles pròpies.
+voltant d'un llindar. El repartiment inicial assignava a Bernie els d'overfitting,
+a en Joel els de mètriques i a l'Alex els de leakage. El 2 de desembre Bernie ha
+demanat completar també els altres dos fitxers amb Codex. Això resol la feina pendent,
+però redueix la independència del disseny dels casos i ho hem de declarar a l'informe.
 
-Podem provar el programa d'avaluació amb un motor simulat abans que l'Alex acabi
-el real. L'avaluació completa requerirà integrar el motor i els pacients de les
-tres famílies. També caldrà informar de diagnòstics inesperats en casos amb problemes,
+Hem provat el programa d'avaluació amb un motor simulat i ara el motor real ja hi és.
+L'avaluació completa requerirà revisar els nous casos i comprovar la integració.
+També caldrà informar de diagnòstics inesperats en casos amb problemes,
 perquè detectar-ne un correctament no amagui altres avisos incorrectes.
 
 ### Pas 4: els pacients que hem preparat
@@ -680,10 +688,51 @@ P06, P09/P10 i P14, i després revisa la resta. Podem corregir els casos amb mot
 documentats abans d'avaluar-los; després de veure els resultats no canviarem el
 solucionari per fer que el sistema sembli millor.
 
-Bernie ja ha confirmat la revisió dels passos 1, 2, 3 i 4 i tots quatre estan publicats.
-Ara falta integrar el motor real de l'Alex i incorporar els pacients de les altres famílies.
-Després executarem l'avaluació, discutirem les limitacions i prepararem l'informe IEEE
-i la demostració. Encara no hem avaluat el sistema real.
+### Ampliació del 2 de desembre: els pacients que faltaven
+
+A petició teva, hem redactat també els fitxers que tenien assignats l'Alex i en Joel:
+
+| Fitxer | Casos amb problemes esperats | Controls amb llista buida | Total |
+|---|---:|---:|---:|
+| [data_leakage.json](../../evaluation/patients/data_leakage.json) | 8 | 7 | 15 |
+| [misleading_metrics.json](../../evaluation/patients/misleading_metrics.json) | 8 | 8 | 16 |
+| Overfitting, ja revisat | 8 | 7 | 15 |
+| **Total** | **24** | **22** | **46** |
+
+Els de **leakage** cobreixen selecció de variables abans de separar les dades,
+individus compartits entre entrenament i test, preprocessament i sobremostreig
+abans de separar, i sospites de filtració oculta. Els de **mètriques** cobreixen
+accuracy, F1 i ROC-AUC mal interpretats, poc avantatge respecte del baseline i
+comparacions entre conjunts amb proporcions de classes diferents.
+
+Tots inclouen les 13 dades d'entrada, una explicació i el motiu del diagnòstic esperat.
+Són casos sintètics. Els nous camps indiquen `designed_by: Bernie` com a responsable
+de l'encàrrec, `generation_tool: Codex` i `planned_owner: Alex` o `Joel` per conservar
+el repartiment inicial. No atribuïm la redacció ni l'aprovació als companys.
+Els 31 casos nous tenen `review_status: pending`; els teus 15 anteriors no canvien.
+
+Hi ha tres idees que convé revisar especialment:
+
+- **Problema present però avís feble:** un preprocessament fet amb totes les dades
+  continua sent un problema esperat, encara que el seu CF de 0,4 no arribi al tall
+  de 0,5. A Q1 comptaria com a no detectat; no esborrem l'etiqueta per millorar la nota.
+- **Informació que no podem expressar:** LEAK-P05 descriu una variable coneguda només
+  després del resultat. El qüestionari no té una pregunta específica per a això.
+  El motor només llegeix `facts`, no la narració: aquest cas explora aquesta limitació.
+- **Un avís massa general:** MET-P15 descriu un F1 de la classe minoritària ben
+  contextualitzat amb altres mètriques. L'esperem sa, però la regla general podria
+  avisar perquè aquestes explicacions no caben als fets. Això seria un fals positiu.
+
+També hi ha parelles al voltant de 0,95 de puntuació, 0,80 de classe majoritària i
+0,02 de millora sobre el baseline. Com abans, comproven decisions del projecte,
+no demostren que aquests números siguin òptims. La
+[decisió de l'ampliació](../decisions/2026-12-02-complete-patient-families.md) recull
+els motius, les alternatives i la pèrdua d'independència respecte del repartiment inicial.
+
+**Ara queda:** revisar els nous casos i els acords pendents del protocol amb l'Alex,
+comprovar la integració, executar els quatre modes, analitzar els resultats i preparar
+l'informe i la demostració. La revisió anterior dels passos 1–4 continua vàlida;
+no cobreix aquesta ampliació. Encara no hem executat el benchmark real.
 
 ## 13. On trobar les explicacions i el registre original
 
@@ -697,6 +746,7 @@ i la demostració. Encara no hem avaluat el sistema real.
 | [Decisió del protocol](../decisions/2026-12-01-evaluation-protocol.md) | Per justificar llindars i alternatives a l'informe. |
 | [Decisió del runner](../decisions/2026-12-01-evaluation-runner.md) | Per entendre els tests simulats, les instantànies i la conservació dels resultats. |
 | [Decisió dels pacients](../decisions/2026-12-01-overfitting-patients.md) | Per justificar els 15 escenaris, les etiquetes esperades i les limitacions de les proves. |
+| [Ampliació dels pacients](../decisions/2026-12-02-complete-patient-families.md) | Per entendre els casos de leakage i mètriques i com documentem l'encàrrec de Bernie. |
 | [Contractes](../contracts.md) | Per consultar els formats acordats i el funcionament previst del motor. |
 | [Disseny de la base de coneixement](../knowledge-base-design.md) | Per entendre les regles, les fonts i els llindars de cada símptoma. |
 | [Pla de l'informe](../report-plan.md) | Per saber com aquest treball alimentarà l'informe final. |

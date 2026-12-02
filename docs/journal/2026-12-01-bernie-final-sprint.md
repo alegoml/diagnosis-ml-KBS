@@ -4,9 +4,9 @@ author: Bernie
 area: computed facts, evaluation protocol, evaluation runner, overfitting patients, testing, learning
 task: Implement Bernie's sprint tasks incrementally with explanations
 ai_tool: Codex
-ai_outcome: accepted for steps 1 to 4
-human_review: reported complete by Bernie for steps 1 to 4
-decisions: ../decisions/2026-12-01-evaluation-protocol.md, ../decisions/2026-12-01-evaluation-runner.md, ../decisions/2026-12-01-overfitting-patients.md
+ai_outcome: accepted for steps 1 to 4; delegated patient sets pending
+human_review: reported complete by Bernie for steps 1 to 4; new leakage and metric cases pending
+decisions: ../decisions/2026-12-01-evaluation-protocol.md, ../decisions/2026-12-01-evaluation-runner.md, ../decisions/2026-12-01-overfitting-patients.md, ../decisions/2026-12-02-complete-patient-families.md
 ---
 
 # Bernie's final sprint
@@ -16,6 +16,9 @@ pushing it, following his previous review of steps 1 to 3. Earlier pending-revie
 the status at the time of those entries. The exact review procedure and independent
 test execution were not reported; no claim of either is made. Alex's review and review
 of other work are not inferred from Bernie's confirmation.
+
+Latest work update (2026-12-02): the new leakage and metric patient sets were drafted
+under Bernie's explicit delegation. They are additional work with human review pending.
 
 ## What was done
 
@@ -198,6 +201,33 @@ justification and alternatives for the report and flexibility to change the valu
   patient data are identical. `git diff --check` passed. No benchmark or test suite
   rerun was needed for this documentation and review-metadata update.
 
+### Delegated patient families (2026-12-02)
+
+- Bernie explicitly asked Codex to create the patient sets assigned to Alex and Joel
+  because they could not do it, and required a pull first. The interrupted attempts
+  only read files or pulled; no patient drafts were left by those attempts.
+- The final `git pull --ff-only` advanced `a248ee7` to `a9e407d`, adding Alex's real
+  engine, engine tests, generic rule tests and his journal update. Those are Alex's
+  contributions, not this task's implementation. No merge conflict occurred.
+- Created `evaluation/patients/data_leakage.json` (15 cases, 7 controls) and
+  `evaluation/patients/misleading_metrics.json` (16 cases, 8 controls). Each covers
+  five family diagnoses, ordinary cases, multiple problems and numerical boundaries.
+  The combined dataset has 46 cases, 22 controls and 32 expected diagnosis instances.
+- New cases supply all 13 inputs and include scenario/label rationales. They retain
+  weak-CF expected problems and include deliberate limits of the input vocabulary,
+  rather than deriving labels from the engine or copying rule examples.
+- `designed_by` records Bernie as the delegating human, `generation_tool` records
+  Codex and `planned_owner` records Alex or Joel. All new review statuses are pending.
+  The original overfitting patients and other members' journals remain unchanged.
+- Expanded patient checks from 6 to 20, documented the design in the
+  [decision record](../decisions/2026-12-02-complete-patient-families.md), and updated
+  the living Catalan guide, including the newly available engine.
+- The deviation from independent cross-author patient design is explicit: Bernie
+  also owns the metric rules and the assistant has seen the design. Do not describe
+  these cases as an independent or blind evaluation in the report.
+- Human review is pending; prepare a local milestone commit under the standing
+  authorization. No new push or benchmark execution is part of this task.
+
 ## Why
 
 Step 2 separates the evaluation policy from inference and records the rationale before
@@ -214,6 +244,19 @@ the existing contracts and sprint instructions; no separate decision record is n
 for implementing them.
 
 ## How it was verified
+
+### Delegated patient families (2026-12-02)
+
+- `uv run --locked pytest tests/test_patients.py -q`: **20 passed in 0.32s**.
+- `uv run --locked pytest -q`: **271 passed, 1 skipped in 2.56s** on Windows.
+  The skipped module requires optional Streamlit. The increased count also includes
+  Alex's engine and rule tests received in the pull.
+- Patient tests check format, complete healthy inputs, per-family coverage, origin
+  metadata, paired boundaries/practices and joint loading with unique IDs. They do
+  not run inference on any benchmark patient or measure diagnostic accuracy.
+- `git diff --check` passed; the existing overfitting set is unchanged.
+- No trained-model experiment or Q1-Q3 result is claimed. The real engine is now
+  present, but the reviewed benchmark and an end-to-end consultation remain next work.
 
 ### Step 4
 
@@ -323,6 +366,13 @@ The same known training score is compatible with either case.
 
 ## AI usage
 
+On 2 December, Bernie explicitly delegated the missing leakage and metrics patients
+to Codex. Codex drafted the cases, tests, decision and guide/journal updates, and ran
+the automated checks. No review or authorship is attributed to Alex or Joel. Bernie's
+earlier approval covers the existing overfitting set, not these new cases. Human
+acceptance, changes, review method and independent verification of the new work are
+pending. No engine output was used to set or revise its expected labels.
+
 For step 4, Codex drafted the 15 synthetic cases, label rationales, six checks,
 decision record and guide/journal additions, and ran the automated checks. Bernie
 authorized continuing after reporting review of step 3. That confirmation does not
@@ -355,8 +405,9 @@ the code or journal has been independently reviewed; `human_review` remains pend
   the final report wording still needs review. Do not claim empirical calibration.
 - Step 3 is implemented and tested with a fake engine; Bernie reported reviewing it.
   Its authorized push is complete. Step 4 has 15 reviewed and published overfitting
-  patients. Integration still needs the actual engine with both switches and the
-  other families. Then run the four evaluation modes, analyse Q1-Q3 and unexpected
+  patients. The 2 December pull brought the engine; both other patient families are
+  now drafted under Bernie's delegation and need human review before benchmarking.
+  Verify integration, run the four evaluation modes, analyse Q1-Q3 and unexpected
   diagnoses, and prepare the report and presentation with the results and limitations.
 - The scope and method of any broader documentation review or independent verification
   remain unspecified. Preserve honest review notes for future report preparation.
