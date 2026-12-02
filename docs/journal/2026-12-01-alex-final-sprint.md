@@ -78,6 +78,17 @@ end of each section.
   `0.90 - 0.80` is `0.09999999999999998` in Python, so computed facts must be rounded
   (added to Bernie's task for `computed.py`).
 
+- **2 Dec - inference engine.** `engine.py` finished: `condition_holds` (fact known,
+  comparison true, CF > 0), `rule_can_fire` (AND of conditions, each rule fires once,
+  `chaining=False` only allows input and computed facts), `combine` (MYCIN's
+  old + new × (1 − old)) and `infer` (first rule in file order that can fire; premise CF =
+  minimum; new CF = premise × rule CF; conclusion written to working memory; trace step).
+  CFs are rounded to 6 decimals. Tests: `tests/test_engine.py` (13, including the exact
+  output of the contract-3 example, combination 0.74, both ablation switches, inputs not
+  changed) and `tests/test_rules.py` (the 64 examples of the real knowledge base run
+  through the real engine). 257 tests pass. Full consultations in the terminal work end to
+  end, including the cross-family chain (OVF-07) and the "how?" explanation.
+
 ## Why
 - Eight days left and no code: every step that did not produce part of the delivery was
   removed. Details and alternatives: `../decisions/2026-12-01-final-sprint-cuts.md`.
@@ -131,6 +142,11 @@ end of each section.
   fix text (too narrow) and documented why MET-06 excludes balanced accuracy (source:
   Chicco, Tötsch & Jurman 2021). `loader.py` and its tests were written by Claude Code at
   Alex's request; Alex has not reviewed them yet.
+
+- 2 Dec: Alex wrote the first idea of `condition_holds` (an unknown fact means the rule
+  does not fire) and asked Claude Code to write the function, then the rest of the engine
+  and its tests, and to explain them. Human review: pending (Alex to go through the
+  explanation).
 
 ## Next steps and open questions
 - Agree the fact vocabulary with Bernie and Joel; engine and loader; overfitting rules;
