@@ -1,0 +1,521 @@
+\documentclass[journal]{IEEEtran}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\ub}{\_\allowbreak}
+
+\begin{document}
+
+\title{Doctor ML: A Rule-Based Expert System for Diagnosing Evaluation Pitfalls in Machine-Learning Models}
+
+\author{Alejandro~G\'omez, Bernat~Vicens, and~Joel~Alcaraz%
+\thanks{The authors are with La Salle, Universitat Ramon Llull, Barcelona, Spain.}}
+
+\maketitle
+
+\begin{abstract}
+Misleading performance reports in machine learning (ML) frequently stem from methodological pitfalls such as overfitting, inappropriate evaluation metrics, and data leakage. Static checklists document these errors but cannot reason about a specific workflow, combine interacting symptoms, or trace how a warning follows from evidence. We present \textit{Doctor ML}, a rule-based expert system---not itself an ML model---that diagnoses evaluation pitfalls in binary tabular classification from 13 user-reported workflow facts. Its declarative JSON knowledge base contains 34 typed facts and 19 literature-backed rules across three pitfall families, each paired with a verbatim source quotation, a certainty factor (CF) from an evidence-by-specificity rubric, and an explicit separation between published rationale and project design choices. A decoupled forward-chaining engine propagates MYCIN-style positive CFs, builds step-by-step traces, and serves terminal and offline Streamlit web interfaces. Under a frozen pre-evaluation protocol ($\text{CF} \ge 0.5$; detection target $\ge 80\%$; false-alarm limit $\le 10\%$) on 46 hand-written synthetic cases (32 expected diagnoses, 22 healthy controls), the full system achieves 27/32 detections (84.38\%) and 1/22 healthy false alarms (4.55\%). A four-mode ablation shows that rule chaining adds 10 detections over non-chained inference (17/32, 53.12\%), while certainty factors cut healthy false alarms from 4/22 (18.18\%) to 1/22 (4.55\%) while holding five weak leakage warnings below cutoff. These descriptive results support transparent knowledge-based ML auditing while exposing vocabulary and synthetic-case limitations.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Expert systems, knowledge-based systems, certainty factors, forward chaining, machine learning evaluation, data leakage, overfitting.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\label{sec:intro}
+
+\IEEEPARstart{A}{pplied} machine learning (ML) has expanded across scientific and engineering domains, yet reported model performance often fails to generalize beyond the original study. Systematic reviews show that methodological errors---rather than algorithmic bugs---drive many irreproducible findings. Kapoor and Narayanan~\cite{kapoor2023} documented data leakage across 22 survey papers spanning 17 fields and 294 published studies; Roberts \textit{et al.}~\cite{roberts2021} reviewed 62 COVID-19 medical-imaging ML papers and judged none clinically usable due to methodological flaws and high risk of bias; and Yang \textit{et al.}~\cite{yang2022} statically analyzed 107,603 public notebooks, finding at least one form of data leakage in 29.6\%. Practitioners also routinely overfit through in-sample evaluation, non-nested model selection, or test-set reuse, and misread accuracy, F1, or receiver operating characteristic area under the curve (ROC-AUC) under class imbalance~\cite{lones2024,varma2006,chicco2020,saito2015}.
+
+Existing countermeasures leave a clear gap. Narrative guides and checklists---such as Lones's pitfall guide~\cite{lones2024}, the REFORMS consensus checklist~\cite{kapoor2024reforms}, the ML Test Score~\cite{breck2017}, and Model Cards~\cite{mitchell2019}---codify good practice as static prose, performing no inference over a specific case, no weighting of stronger versus weaker evidence, and no traceable justification. Conversely, automated validation tools---such as Deepchecks~\cite{chorev2022}, TensorFlow Extended (TFX) Data Validation~\cite{breck2019}, UMLAUT~\cite{schoop2021}, static notebook analyzers~\cite{yang2022}, and Dataiku ML Diagnostics~\cite{dataiku2026}---require access to raw datasets, code, or running models, embed checks mostly in imperative code, and seldom attach graded confidence, multi-step traces, and per-rule literature citations.
+
+This gap motivates \textit{Doctor ML}: a classical symbolic expert system that audits binary tabular ML evaluations solely from practitioner-supplied facts. Doctor ML does not learn from data; ML is purely the subject of diagnosis. To test whether a knowledge-based architecture adds measurable value here, we fixed our research question and operational sub-questions before running any diagnostic benchmark:
+
+\begin{quote}
+\textit{Main Research Question:} Can an expert system be a useful check-up for machine-learning models? Can it tell when a model's reported performance is misleading, and explain why?
+\end{quote}
+
+\begin{itemize}
+    \item \textbf{Q1 (Detection):} Does the system detect at least 80\% of expected diagnoses on a benchmark of documented pitfall cases?
+    \item \textbf{Q2 (Specificity):} Does it keep the false-alarm rate on healthy control cases at or below 10\%?
+    \item \textbf{Q3 (Value of expert-system reasoning):} Do rule chaining and certainty factors improve diagnostic performance relative to running the same rules as a flat, unweighted checklist?
+\end{itemize}
+
+All thresholds---the $\text{CF} \ge 0.5$ detection cutoff, Q1 $\ge 80\%$, and Q2 $\le 10\%$---were frozen before executing the engine on any patient, accepting negative or qualified outcomes as valid scientific results. Our contributions are:
+\begin{enumerate}
+    \item A declarative JSON knowledge base of 34 typed facts and 19 rules across overfitting, misleading metrics, and data leakage, backed by 12 primary sources with verbatim quotations and separated project design choices.
+    \item A GRADE-inspired~\cite{grade2013} evidence-by-specificity certainty-factor rubric enforced at load time and executed by a decoupled forward-chaining engine implementing MYCIN's positive CF calculus~\cite{shortliffe1975,buchanan1984} with ablation switches.
+    \item Dual terminal and offline Streamlit interfaces featuring ``why am I asked this?'' explanations, ``how?'' rule traces, an interactive D3 knowledge graph, and PDF/Markdown reports, verified by 291 automated tests.
+    \item A reproducible four-mode evaluation on 46 hand-written synthetic cases (32 expected diagnoses, 22 healthy controls) with case-level error analysis quantifying the recall-versus-specificity trade-off.
+\end{enumerate}
+
+\section{Related Work}
+\label{sec:related}
+
+Table~\ref{tab:related} compares Doctor ML against representative checklists, documentation templates, and automated validation systems across representation, explanation, uncertainty handling, source attribution, and required inputs.
+
+\begin{table*}[t]
+\centering
+\caption{Comparison of Doctor ML with Existing ML Validation Tools, Rubrics, and Debugging Systems}
+\label{tab:related}
+\scriptsize
+\renewcommand{\arraystretch}{0.94}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}p{2.0cm}p{1.2cm}p{2.7cm}p{2.3cm}p{2.1cm}p{1.7cm}p{1.4cm}p{2.0cm}@{}}
+\toprule
+\textbf{System} & \textbf{Year / Venue} & \textbf{Scope Checked} & \textbf{Rule / Knowledge Base} & \textbf{Explanation} & \textbf{Confidence} & \textbf{Cites Sources} & \textbf{Input Needed} \\
+\midrule
+Deepchecks~\cite{chorev2022} & 2022, JMLR & Data integrity, leakage, overfitting (62 checks) & Code checks with thresholds (no KB) & Status + short statement & No (pass / warn / fail) & Not verified per result & Raw/train/test data and model \\
+TFX Data Validation~\cite{breck2019} & 2019, MLSys & Data anomalies, schema violations, skew & Declarative data schema (not ML methods) & Templated alert + schema update & Not verified & Not verified & Data batches and schema \\
+ML Test Score~\cite{breck2017} & 2017, IEEE Big Data & 28 production readiness assertions & Manual rubric from engineering practice & N/A (human rubric) & No (0 / 0.5 / 1 adoption score) & Partly (some tests) & Team interview / self-assessment \\
+CheckList~\cite{ribeiro2020} & 2020, ACL & NLP behavioral capabilities (MFT/INV/DIR) & Guiding matrix + user templates & Failing cases + failure rate & No (failure rate) & Not verified & Model predictions + user tests \\
+Model Cards~\cite{mitchell2019} & 2019, FAT* & Structured model reporting template & No (documentation sections) & N/A & N/A (asks for metric CI) & N/A & Human-written documentation \\
+Yang \textit{et al.}~\cite{yang2022} & 2022, ASE & Preprocessing, overlap, multi-test leakage & Yes: Datalog rules + API specs & Code highlights + HTML summary & No per-warning CF & Not verified per warning & Notebook Python code \\
+UMLAUT~\cite{schoop2021} & 2021, CHI & 10 deep-learning training heuristics & Coded heuristics (no separate KB/chaining) & Rich messages, hints, doc links & No (manual severity label) & Partly (docs / SO links) & Running Keras program \\
+Dataiku ML Diagnostics~\cite{dataiku2026} & 2026, DSS 14 docs & Overfitting, misleading metrics, leakage & Fixed threshold checks (KB unverified) & Warning text + suggested fix & No (some $p<0.05$ tests) & No & Data and model inside DSS \\
+\textbf{Doctor ML (this work)} & \textbf{2026} & \textbf{Overfitting, misleading metrics, leakage} & \textbf{Yes: JSON KB + forward chainer} & \textbf{Yes: fired-rule trace + fix + graph} & \textbf{Yes: MYCIN-style CF} & \textbf{Yes: source + quote / rule} & \textbf{13 user answers (no model/code)} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Guidelines and Checklists for ML Pitfalls}
+
+Methodological guides catalogue recurring evaluation flaws: Lones~\cite{lones2024} surveyed pitfalls from data preparation to reporting; Kapoor and Narayanan~\cite{kapoor2023} organized leakage into train-test separation failures, illegitimate features, and non-independent splits; and Kapoor \textit{et al.}~\cite{kapoor2024reforms} translated those findings into the 32-item REFORMS reporting checklist. In industrial practice, Breck \textit{et al.}~\cite{breck2017} proposed the 28-assertion ML Test Score evaluated across 36 Google teams, while Mitchell \textit{et al.}~\cite{mitchell2019} introduced Model Cards to standardize transparent performance reporting. Like Doctor ML, these approaches rely on practitioner self-reporting when direct code inspection is impractical, but static documents neither chain intermediate conclusions nor attach graded confidence or case-specific derivation traces.
+
+\subsection{Automated ML Validation and Debugging Tools}
+
+Automated validation tools inspect artifacts directly. Deepchecks~\cite{chorev2022} runs 62 programmatic checks (42 for tabular tasks) returning pass/warn/fail statuses; TFX Data Validation~\cite{breck2019} checks production batches against declarative data schemas; and CheckList~\cite{ribeiro2020} structures NLP behavioral testing via capability matrices, helping users uncover nearly three times as many bugs. Closer in mechanism or scope are Yang \textit{et al.}~\cite{yang2022}, who encode preprocessing, overlap, and multi-test leakage as Datalog rules over Python notebooks (97.6\% precision, 67.8\% recall); UMLAUT~\cite{schoop2021}, which wraps 10 Keras debugging heuristics in contextual error messages with manual severity labels; and Dataiku ML Diagnostics~\cite{dataiku2026}, a commercial feature of Dataiku DSS that flags the exact same three families---overfitting, misleading metrics under imbalance, and potential leakage (e.g., $\text{AUC} > 98\%$)---from datasets and models inside its platform.
+
+Doctor ML does not claim to be the first system to warn about these three families; Dataiku ML Diagnostics already checks all three automatically inside DSS~\cite{dataiku2026}. Doctor ML's distinction is its \textit{knowledge-based architecture}: declarative rules separated from a general engine, cross-family chaining, MYCIN-style certainty propagation, and per-rule literature citations with verbatim quotes, operable from 13 answers without exposing proprietary data or code---at the trade-off of relying on truthful user input.
+
+\subsection{Expert Systems, Certainty Factors, and Earlier Advisors}
+
+Early advisory shells such as REX for regression~\cite{pregibon1984} and Consultant-2 for ML pre/post-processing~\cite{sleeman1995} demonstrated knowledge-based guidance for data analysis. Doctor ML draws its core inference and uncertainty foundations from Stanford's MYCIN~\cite{shortliffe1975,buchanan1984}, with one essential architectural distinction: \textit{MYCIN primarily used backward chaining} (goal-directed reasoning supplemented by a few antecedent rules), whereas \textit{Doctor ML uses forward chaining} (data-driven reasoning~\cite{russell2020}) to derive all supported diagnoses from user answers in a single pass while adopting MYCIN's positive certainty-factor calculus.
+
+MYCIN certainty factors are heuristic belief measures rather than calibrated probabilities~\cite{shortliffe1975,buchanan1984}; Adams~\cite{adams1976} and Heckerman~\cite{heckerman1985} proved their probabilistic consistency requires strong conditional-independence assumptions rarely met in practice. We therefore treat CFs as transparent ordinal support scores. Three further MYCIN insights shaped our work: Clancey's ``support knowledge'' critique~\cite{clancey1983} (motivating explicit per-rule justifications and quotes), static rule-base consistency checks (Suwa \textit{et al.} in~\cite{buchanan1984}, Ch.~8), and pre-labeled case evaluation with CF sensitivity analysis (Yu \textit{et al.}~\cite{yu1979}; Clancey and Cooper in~\cite{buchanan1984}, Ch.~10).
+
+\section{Methodology}
+\label{sec:methodology}
+
+\subsection{Diagnostic Scope and Inputs}
+
+Doctor ML targets supervised \textit{binary classification on tabular data}, where majority-class baseline accuracy, minority-class targeting, and imbalance metrics are unambiguous. Its knowledge base spans three families (five diagnoses each):
+\begin{enumerate}
+    \item \textbf{Overfitting:} generalization gap, in-sample evaluation, non-nested model selection, test-set reuse, and optimistic small-sample results.
+    \item \textbf{Misleading metrics:} misleading accuracy, misleading F1, ROC-AUC hiding false positives, accuracy no better than majority baseline, and cross-dataset comparisons across differing class ratios.
+    \item \textbf{Data leakage:} pre-split feature selection, subject/entity leakage, pre-split preprocessing, pre-split resampling, and possible hidden leakage.
+\end{enumerate}
+
+The system collects up to 13 structured input facts: numeric scores (\texttt{train\ub score}, \texttt{test\ub score}), dataset properties (\texttt{n\ub samples}, \texttt{majority\ub class\ub ratio}), evaluation protocol (\texttt{reported\ub score\ub origin} with five choices, \texttt{test\ub set\ub reused}), metric choice (\texttt{main\ub metric} with seven choices, \texttt{minority\ub class\ub is\ub target}, \texttt{compared\ub with\ub different\ub class\ub ratio}), and pipeline order (\texttt{feature\ub selection\ub before\ub split}, \texttt{repeated\ub entities\ub split\ub randomly}, \texttt{preprocessing\ub before\ub split}, \texttt{resampling\ub before\ub split}). Any question may be left unknown without imputation.
+
+\subsection{Knowledge Acquisition and Source Selection}
+
+Every rule follows a strict provenance policy prioritizing (1) peer-reviewed empirical studies with experiments, simulations, or corpus analyses, (2) peer-reviewed consensus guidelines or versioned official documentation (scikit-learn 1.9.1 User Guide), and (3) classic methodological formulations where no benchmark exists. Each source was read in full, and every rule stores one primary source with a verifiable DOI, arXiv ID, or versioned URL and a verbatim quote. Because papers rarely prescribe universal cutoffs (e.g., a 0.10 generalization gap or 0.80 majority ratio), every rule separates \texttt{justification} (literature claim) from \texttt{design\ub choices} (team-selected thresholds and ratings), operationalizing Clancey's support-knowledge principle~\cite{clancey1983}. Table~\ref{tab:sources} maps all 19 rules to their 12 primary sources, evidence levels, specificity categories, and CFs.
+
+\begin{table*}[t]
+\centering
+\caption{Knowledge Base Summary: All 19 Rules Mapped to Primary Sources, Evidence Levels, Specificity, and Certainty Factors}
+\label{tab:sources}
+\scriptsize
+\renewcommand{\arraystretch}{0.92}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llllllc@{}}
+\toprule
+\textbf{Family} & \textbf{Rule ID} & \textbf{Concluded Fact} & \textbf{Primary Source} & \textbf{Evidence} & \textbf{Specificity} & \textbf{CF} \\
+\midrule
+Overfitting & OVF-01 & \texttt{large\_generalization\_gap} (interm.) & scikit-learn 1.9.1 \S3.5.1~\cite{sklearn_vc} & Definition & --- & 1.0 \\
+ & OVF-02 & \texttt{overfitting} & scikit-learn 1.9.1 \S3.5.1~\cite{sklearn_vc} & B & \texttt{other\_causes} & 0.6 \\
+ & OVF-03 & \texttt{in\_sample\_evaluation} & Varma \& Simon (2006)~\cite{varma2006} & B & \texttt{specific} & 0.8 \\
+ & OVF-04 & \texttt{optimistic\_model\_selection} & Varma \& Simon (2006)~\cite{varma2006} & A & \texttt{specific} & 0.9 \\
+ & OVF-05 & \texttt{test\_set\_overfitting} & Kapoor \textit{et al.} (2024, REFORMS)~\cite{kapoor2024reforms} & B & \texttt{specific} & 0.8 \\
+ & OVF-06 & \texttt{small\_sample} (interm.) & Varoquaux (2018)~\cite{varoquaux2018} & Definition & --- & 1.0 \\
+ & OVF-07 & \texttt{optimistic\_small\_sample\_result} & Vabalas \textit{et al.} (2019)~\cite{vabalas2019} & A & \texttt{other\_causes} & 0.7 \\
+\midrule
+Misleading & MET-01 & \texttt{imbalanced\_classes} (interm.) & Chicco \& Jurman (2020)~\cite{chicco2020} & Definition & --- & 1.0 \\
+Metrics & MET-02 & \texttt{misleading\_accuracy} & Chicco \& Jurman (2020)~\cite{chicco2020} & A & \texttt{specific} & 0.9 \\
+ & MET-03 & \texttt{misleading\_f1} & Chicco \& Jurman (2020)~\cite{chicco2020} & A & \texttt{other\_causes} & 0.7 \\
+ & MET-04 & \texttt{roc\_auc\_hides\_false\_positives} & Saito \& Rehmsmeier (2015)~\cite{saito2015} & A & \texttt{other\_causes} & 0.7 \\
+ & MET-05 & \texttt{no\_better\_than\_baseline} & scikit-learn 1.9.1 \S3.4.8~\cite{sklearn_met} & Definition & --- & 1.0 \\
+ & MET-06 & \texttt{misleading\_cross\_dataset\_comparison} & Jeni \textit{et al.} (2013)~\cite{jeni2013} & A & \texttt{other\_causes} & 0.7 \\
+\midrule
+Data & LEAK-01 & \texttt{feature\_selection\_leakage} & Rosenblatt \textit{et al.} (2024)~\cite{rosenblatt2024} & A & \texttt{specific} & 0.9 \\
+Leakage & LEAK-02 & \texttt{subject\_leakage} & Rosenblatt \textit{et al.} (2024)~\cite{rosenblatt2024} & A & \texttt{specific} & 0.9 \\
+ & LEAK-03 & \texttt{preprocessing\_leakage} & Yang \textit{et al.} (2022)~\cite{yang2022} & A & \texttt{weak\_hint} & 0.4 \\
+ & LEAK-04 & \texttt{oversampling\_leakage} & Whalen \textit{et al.} (2022)~\cite{whalen2022} & A & \texttt{specific} & 0.9 \\
+ & LEAK-05 & \texttt{suspiciously\_high\_score} (interm.) & Kaufman \textit{et al.} (2011)~\cite{kaufman2011} & Definition & --- & 1.0 \\
+ & LEAK-06 & \texttt{possible\_hidden\_leakage} & Kaufman \textit{et al.} (2011)~\cite{kaufman2011} & C & \texttt{weak\_hint} & 0.3 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Two provenance nuances are noted explicitly: \texttt{MET-06} exempts \texttt{balanced\ub accuracy} alongside \texttt{roc\ub auc} as prevalence-invariant based on Chicco \textit{et al.}~\cite{chicco2021} (unlike MCC, which shifts with prevalence), and \texttt{LEAK-01}/\texttt{LEAK-02} draw on Rosenblatt \textit{et al.}~\cite{rosenblatt2024}, whose empirical measurements are neuroimaging regression but whose leakage mechanisms transfer directly to binary tabular splits.
+
+\subsection{Knowledge Representation}
+
+Knowledge is stored declaratively in JSON files separate from inference code. \texttt{facts.json} defines 34 typed facts across four kinds:
+\begin{itemize}
+    \item \textbf{Input (13):} user answers (boolean, bounded number, or categorical choice) with question and help text.
+    \item \textbf{Computed (2):} deterministic pre-inference arithmetic---\texttt{train\ub test\ub gap = train\ub score - test\ub score} and \texttt{accuracy\ub over\ub baseline = test\ub score - majority\ub class\ub ratio}.
+    \item \textbf{Intermediate (4):} boolean findings (\texttt{large\ub generalization\ub gap}, \texttt{small\ub sample}, \texttt{imbalanced\ub classes}, \texttt{suspiciously\ub high\ub score}) linking raw inputs to downstream rules.
+    \item \textbf{Diagnosis (15):} five pitfalls per family, each declaring a human-readable \texttt{title} and actionable \texttt{fix}.
+\end{itemize}
+
+Three family files (\texttt{overfitting.json}, \texttt{misleading\ub metrics.json}, \texttt{data\ub leakage.json}) hold the 19 rules. Each rule declares a conjunction (\texttt{if}) of atomic comparisons (\texttt{==}, \texttt{!=}, \texttt{<}, \texttt{<=}, \texttt{>}, \texttt{>=}), a boolean conclusion (\texttt{then}), \texttt{cf}, \texttt{cf\ub basis}, \texttt{justification}, \texttt{source} (citation, link, location, quote), \texttt{design\ub choices}, and unit-test \texttt{examples}. Below is an excerpt of cross-family rule \texttt{OVF-07}:
+
+\smallskip
+\noindent\fbox{\parbox{0.96\columnwidth}{\ttfamily\scriptsize
+\{"id": "OVF-07", "family": "overfitting",\\
+\hspace*{0.5em}"if": [\{"fact": "small\_sample", "op": "==", "value": true\},\\
+\hspace*{2.2em}\{"fact": "suspiciously\_high\_score", "op": "==",\\
+\hspace*{2.6em}"value": true\}],\\
+\hspace*{0.5em}"then": "optimistic\_small\_sample\_result", "cf": 0.7,\\
+\hspace*{0.5em}"cf\_basis": \{"evidence": "A", "specificity": "other\_causes"\},\\
+\hspace*{0.5em}"justification": "Across published studies, smaller sample\\
+\hspace*{1.0em}sizes are strongly correlated with higher reported\\
+\hspace*{1.0em}accuracy...",\\
+\hspace*{0.5em}"source": \{"citation": "A. Vabalas et al., PLOS ONE, 2019",\\
+\hspace*{1.0em}"link": "https://doi.org/10.1371/journal.pone.0224365",\\
+\hspace*{1.0em}"location": "Abstract", "quote": "Our review of studies..."\},\\
+\hspace*{0.5em}"design\_choices": "Evidence A: survey of 55 studies..."\}
+}}
+\smallskip
+
+Four intermediate facts feed six diagnostic rules, including a cross-family chain illustrated in Fig.~\ref{fig:chain}: \texttt{OVF-06} and \texttt{LEAK-05} assert \texttt{small\ub sample} and \texttt{suspiciously\ub high\ub score} ($\text{CF}=1.0$); \texttt{OVF-07} combines both across families to conclude \texttt{optimistic\ub small\ub sample\ub result} ($\text{CF}=0.70$, detected), while \texttt{LEAK-06} emits \texttt{possible\ub hidden\ub leakage} ($\text{CF}=0.30$, below cutoff).
+
+\begin{figure}[t]
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[
+    every node/.style={font=\scriptsize, align=center, rounded corners=2pt},
+    input/.style={draw=black!70, fill=blue!6, minimum width=3.9cm, minimum height=0.52cm, inner sep=3pt},
+    rule/.style={draw=teal!70!black, fill=teal!8, minimum width=2.3cm, minimum height=0.44cm, inner sep=2.5pt, font=\scriptsize\bfseries},
+    interm/.style={draw=orange!75!black, fill=orange!10, minimum width=3.9cm, minimum height=0.52cm, inner sep=3pt},
+    diag/.style={draw=red!65!black, fill=red!7, minimum width=3.9cm, minimum height=0.62cm, inner sep=3pt},
+    weak/.style={draw=gray!75, fill=gray!10, minimum width=3.9cm, minimum height=0.62cm, inner sep=3pt},
+    arr/.style={-{Latex[length=1.7mm]}, semithick, draw=black!75}
+]
+    \node[input] (n) {\texttt{n\_samples} $= 120$ (CF 1.0)};
+    \node[input, right=0.85cm of n] (ts) {\texttt{test\_score} $= 0.96$ (CF 1.0)};
+
+    \node[rule, below=0.34cm of n] (r6) {OVF-06 (CF 1.0)};
+    \node[rule, below=0.34cm of ts] (rl5) {LEAK-05 (CF 1.0)};
+
+    \node[interm, below=0.34cm of r6] (ss) {\texttt{small\_sample} = true (CF 1.0)};
+    \node[interm, below=0.34cm of rl5] (shs) {\texttt{suspiciously\_high\_score} (CF 1.0)};
+
+    \node[rule, below=0.52cm of ss] (r7) {OVF-07 (CF 0.7)};
+    \node[rule, below=0.52cm of shs] (rl6) {LEAK-06 (CF 0.3)};
+
+    \node[diag, below=0.34cm of r7] (d1) {\texttt{optimistic\_small\_sample\_result}\\CF 0.70 ($\ge 0.5$, detected)};
+    \node[weak, below=0.34cm of rl6] (d2) {\texttt{possible\_hidden\_leakage}\\CF 0.30 ($< 0.5$, advisory)};
+
+    \draw[arr] (n) -- (r6);
+    \draw[arr] (r6) -- (ss);
+    \draw[arr] (ts) -- (rl5);
+    \draw[arr] (rl5) -- (shs);
+    \draw[arr] (ss) -- (r7);
+    \draw[arr] (shs.south west) -- (r7.north east);
+    \draw[arr] (shs) -- (rl6);
+    \draw[arr] (r7) -- (d1);
+    \draw[arr] (rl6) -- (d2);
+\end{tikzpicture}%
+}
+\caption{Real cross-family reasoning chain in Doctor ML. Inputs trigger definitional rules OVF-06 and LEAK-05 to assert intermediate findings; OVF-07 combines both across families to diagnose \texttt{optimistic\ub small\ub sample\ub result} ($\text{CF}=0.70$), while LEAK-06 produces a weak warning below the 0.50 cutoff.}
+\label{fig:chain}
+\end{figure}
+
+\subsection{Certainty-Factor Criterion and Calculus}
+
+Clancey and Cooper's MYCIN sensitivity analysis showed that diagnostic rankings stay stable across coarse CF scales~\cite{buchanan1984}. Rather than choosing ad-hoc weights, we created a two-dimensional rubric conceptually inspired by GRADE~\cite{grade2013}, whose handbook notes that discrete ratings trade minor arbitrariness for ``simplicity, transparency, and vividness.'' GRADE itself is non-quantitative; mapping evidence level (\textbf{A}: empirical data, \textbf{B}: consensus/official docs, \textbf{C}: single author's reasoning) and symptom specificity (\texttt{specific}, \texttt{other\ub causes}, \texttt{weak\ub hint}) to numeric CFs in Table~\ref{tab:cf_matrix} is strictly our own design choice, enforced programmatically by \texttt{CF\ub TABLE} in \texttt{loader.py}. Definitional rules receive \texttt{definition} = 1.0 because they merely name an operational cutoff.
+
+\begin{table}[t]
+\centering
+\caption{Evidence-by-Specificity Certainty-Factor Rubric (Our Design, Conceptually Inspired by GRADE~\cite{grade2013})}
+\label{tab:cf_matrix}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Evidence Level} & \textbf{\texttt{specific}} & \textbf{\texttt{other\_causes}} & \textbf{\texttt{weak\_hint}} \\
+\midrule
+\textbf{A:} Empirical data & 0.9 & 0.7 & 0.4 \\
+\textbf{B:} Consensus / official docs & 0.8 & 0.6 & 0.3 \\
+\textbf{C:} Single author's reasoning & 0.7 & 0.5 & 0.3 \\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{\texttt{definition}} (operational threshold naming)} & 1.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Doctor ML implements MYCIN's positive-evidence CF equations~\cite{shortliffe1975,buchanan1984} on $\text{CF} \in (0, 1]$ (negative CFs are deferred to future work). For a rule $r$ with conditions $C_r = \{c_1, \dots, c_k\}$, conclusion $h$, and weight $\text{CF}_r$, when every condition holds with $\text{CF}(c_i) > 0$:
+\begin{equation}
+\label{eq:premise}
+\text{CF}_{\text{prem}}(r) = \min_{c_i \in C_r} \text{CF}(c_i),
+\end{equation}
+\begin{equation}
+\label{eq:newcf}
+\text{CF}_{\text{new}}(r) = \text{round}\!\left(\text{CF}_{\text{prem}}(r) \cdot \text{CF}_r,\; 6\right).
+\end{equation}
+If $h$ is absent from working memory, its certainty becomes $\text{CF}_{\text{new}}(r)$; if $h$ already holds with $\text{CF}_{\text{old}}$, MYCIN's positive combining rule merges both:
+\begin{equation}
+\label{eq:combine}
+\text{CF}_{\text{comb}} = \text{round}\!\left(\text{CF}_{\text{old}} + \text{CF}_{\text{new}} \cdot (1 - \text{CF}_{\text{old}}),\; 6\right).
+\end{equation}
+Because (\ref{eq:combine}) equals $1 - (1 - \text{CF}_{\text{old}})(1 - \text{CF}_{\text{new}})$, combination is commutative, associative, monotonic, and bounded by 1.0~\cite{shortliffe1975,adams1976}, though only probabilistically exact under conditional independence~\cite{adams1976,heckerman1985}.
+
+\subsection{Forward-Chaining Inference Engine}
+
+Doctor ML uses a data-driven forward-chaining loop~\cite{russell2020} so users receive a complete audit of all supported pitfalls rather than testing one pre-chosen hypothesis as in MYCIN's backward chainer~\cite{buchanan1984}. Algorithm~\ref{alg:forward} mirrors \texttt{infer()} in \texttt{src/doctor\ub ml/engine.py}, including the \texttt{chaining} and \texttt{use\ub cf} switches for Q3.
+
+\begin{algorithm}[t]
+\caption{Forward-Chaining Inference with CFs and Ablation Switches (\texttt{engine.py})}
+\label{alg:forward}
+\scriptsize
+\begin{algorithmic}[1]
+\Require Rules $R$ (file order), initial facts $F_0$ (inputs + computed), flags $\textit{chaining}, \textit{use\_cf} \in \{\top,\bot\}$
+\Ensure Working memory $W$, conclusions $K$, trace $T$
+\State $W \gets \{f \mapsto (\text{val}, 1.0 \text{ if } \neg\textit{use\_cf} \text{ else } \text{cf}) \mid (f, (\text{val}, \text{cf})) \in F_0\}$
+\State $A \gets \text{None}$ \textbf{if} $\textit{chaining}$ \textbf{else} $\text{keys}(F_0)$; \quad $K \gets \{\}$, $T \gets []$, $\textit{fired} \gets \emptyset$
+\Loop
+    \State Find first $r \in R \setminus \textit{fired}$ where $\forall c \in r.\text{if}$: $(A = \text{None} \lor c.\text{fact} \in A)$
+    \State \quad $\land\; c.\text{fact} \in W \land W[c.\text{fact}].\text{cf} > 0 \land \text{compare}(W[c.\text{fact}].\text{val}, c.\text{op}, c.\text{val})$
+    \If{no such $r$ exists} \textbf{break} \EndIf
+    \State $\textit{fired} \gets \textit{fired} \cup \{r\}$; \quad $\text{cf}_{\text{prem}} \gets \min_{c \in r.\text{if}} W[c.\text{fact}].\text{cf}$
+    \State $\text{cf}_{\text{rule}} \gets r.\text{cf}$ \textbf{if} $\textit{use\_cf}$ \textbf{else} $1.0$; \quad $\text{cf}_{\text{new}} \gets \text{round}(\text{cf}_{\text{prem}} \cdot \text{cf}_{\text{rule}}, 6)$
+    \State $h \gets r.\text{then}$
+    \State $\text{cf}_{\text{final}} \gets \text{round}(W[h].\text{cf} + \text{cf}_{\text{new}}(1 - W[h].\text{cf}), 6)$ \textbf{if} $h \in W$ \textbf{else} $\text{cf}_{\text{new}}$
+    \State $W[h] \gets (\top, \text{cf}_{\text{final}})$; \quad $K[h] \gets (\top, \text{cf}_{\text{final}})$
+    \State Append $(r.\text{id}, \text{used facts}, h, \text{cf}_{\text{new}}, \text{cf}_{\text{final}})$ to $T$
+\EndLoop
+\State \Return $(W, K, T)$
+\end{algorithmic}
+\end{algorithm}
+
+Each rule fires at most once, guaranteeing termination in at most $|R|$ steps. Setting \texttt{chaining=False} restricts readable premises to $F_0$; setting \texttt{use\ub cf=False} forces all input and rule CFs to 1.0. Because each intermediate fact in our 19-rule KB has exactly one producer rule, single-fire execution never misses an intermediate CF update.
+
+\subsection{Validation and Evaluation Design}
+
+We separated software verification from diagnostic evaluation:
+\begin{enumerate}
+    \item \textbf{Static KB verification:} \texttt{loader.py} checks schema, fact types, operators, references, unique IDs, and exact agreement with Table~\ref{tab:cf_matrix}~\cite{buchanan1984}; automated tests execute all 64 positive/negative rule examples through \texttt{infer()}.
+    \item \textbf{Pre-declared diagnostic benchmark:} Following MYCIN's pre-labeled case trials~\cite{yu1979}, we authored 46 synthetic cases across \texttt{overfitting.json} (8 sick / 10 expected, 7 controls), \texttt{misleading\ub metrics.json} (8 sick / 10 expected, 8 controls), and \texttt{data\ub leakage.json} (8 sick / 12 expected, 7 controls): 24 sick patients (32 expected diagnosis instances, including multi-pitfall cases) and 22 healthy controls. Each patient supplies all 13 raw inputs, a scenario narrative, and pre-run \texttt{label\ub rationale}, mixing standard scenarios, multi-problem cases, paired single-parameter boundary checks (gap 0.10/0.09, $N=299/300$, score 0.95/0.949, majority ratio 0.80/0.79, baseline margin 0.019/0.020), and intentional vocabulary-limit cases (\texttt{LEAK-P05}, \texttt{MET-P15}).
+\end{enumerate}
+
+Before running the engine on any patient, we froze protocol \texttt{2026-12-01-primary-v1} in \texttt{evaluation/protocol.json}: counted detection requires $\text{CF} \ge 0.5$ (excluding intermediate facts); Q1 $\ge 0.80$ over 32 expected diagnoses; Q2 $\le 0.10$ over 22 healthy controls; unexpected diagnoses on sick patients tracked separately; and four modes compared on identical inputs: \texttt{full} (T/T), \texttt{without\ub cf} (T/F), \texttt{without\ub chaining} (F/T), and \texttt{checklist} (F/F). Schedule constraints prevented our planned cross-author separation, as Bernat Vicens oversaw and reviewed all three patient files including misleading metrics; we address this limitation in Section~\ref{sec:discussion}.
+
+\section{Implementation}
+\label{sec:implementation}
+
+\subsection{Modular Architecture and Data Flow}
+
+Doctor ML is packaged as \texttt{doctor\ub ml} in Python ($\ge 3.12$, managed with \texttt{uv}), enforcing strict separation between declarative JSON knowledge, inference logic, user interfaces, and evaluation scripts (Fig.~\ref{fig:arch}).
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+    every node/.style={font=\scriptsize, align=center, rounded corners=2pt},
+    kb/.style={draw=orange!70!black, fill=orange!8, minimum width=2.45cm, minimum height=0.76cm, inner sep=3pt},
+    core/.style={draw=teal!75!black, fill=teal!8, minimum width=2.45cm, minimum height=0.76cm, inner sep=3pt},
+    ui/.style={draw=blue!65!black, fill=blue!6, minimum width=2.55cm, minimum height=0.72cm, inner sep=3pt},
+    eval/.style={draw=purple!65!black, fill=purple!6, minimum width=6.4cm, minimum height=0.62cm, inner sep=3pt},
+    arr/.style={-{Latex[length=1.7mm]}, semithick, draw=black!75}
+]
+    \node[kb] (kb) {\textbf{Knowledge Base (JSON)}\\ \texttt{facts.json} (34 facts)\\ \texttt{rules/*.json} (19 rules)};
+    \node[core, below=0.45cm of kb] (loader) {\textbf{\texttt{loader.py}}\\Schema, ref \&\\CF-table validation};
+
+    \node[core, right=1.35cm of kb] (computed) {\textbf{\texttt{computed.py}}\\ \texttt{compute\_facts()}\\(6-dec rounding, $\min$ CF)};
+    \node[core, right=1.35cm of loader] (engine) {\textbf{\texttt{engine.py}}\\Forward chaining + MYCIN CF\\(\texttt{chaining}, \texttt{use\_cf})};
+
+    \node[ui, right=1.15cm of computed, yshift=0.22cm] (cli) {\textbf{\texttt{cli.py}}\\Terminal Q\&A, conflicts,\\``how?'' trace};
+    \node[ui, below=0.30cm of cli] (web) {\textbf{\texttt{web.py} + \texttt{words.py}}\\Streamlit UI (4 views),\\``why?'' popover, Markdown};
+    \node[ui, right=0.65cm of web] (vis) {\textbf{\texttt{graph.py} \& \texttt{report\_pdf.py}}\\Offline D3 v7.9.0 graph\\\& \texttt{fpdf2} A4 PDF export};
+
+    \node[eval, below=0.52cm of engine, xshift=1.2cm] (evalrun) {\textbf{\texttt{evaluation/run\_evaluation.py} + \texttt{protocol.py}}: 46 patients $\rightarrow$ 4 modes $\rightarrow$ \texttt{results.md} \& SHA-256 \texttt{results.json}};
+
+    \draw[arr] (kb) -- (loader);
+    \draw[arr] (loader) -- node[above=1pt, font=\tiny]{validated rules} (engine);
+    \draw[arr] (computed) -- node[right=1pt, font=\tiny]{facts} (engine);
+    \draw[arr] (cli.west) -- ++(-0.38,0) |- (computed.east);
+    \draw[arr] (web.west) -- ++(-0.38,0) |- (computed.east);
+    \draw[arr] (engine.east) -- ++(0.38,0) |- (cli.south west);
+    \draw[arr] (engine.east) -- ++(0.38,0) |- (web.west);
+    \draw[arr] (web) -- (vis);
+    \draw[arr] (loader.south) |- (evalrun.west);
+    \draw[arr] (engine.south) -- ++(0,-0.22) -| (evalrun.north);
+\end{tikzpicture}
+\caption{Modular architecture and data flow of Doctor ML. The JSON knowledge base, loader, arithmetic preprocessor (\texttt{computed.py}), and inference engine (\texttt{engine.py}) are shared unchanged by the CLI (\texttt{cli.py}), Streamlit web app (\texttt{web.py}, \texttt{graph.py}, \texttt{report\ub pdf.py}), and evaluation runner.}
+\label{fig:arch}
+\end{figure*}
+
+The core modules (\texttt{loader.py}, \texttt{computed.py}, \texttt{engine.py}, \texttt{cli.py}) depend exclusively on the Python standard library. The web interface adds \texttt{streamlit==1.67.0} and \texttt{fpdf2==2.9.0}, bundling IBM Plex fonts and D3 v7.9.0 locally under \texttt{src/doctor\ub ml/static/} for fully offline execution. Shared phrasing helpers in \texttt{words.py} keep web cards, Markdown, PDF, and D3 node inspectors consistent.
+
+\subsection{Terminal and Web User Interfaces}
+
+\textbf{Terminal interface (\texttt{cli.py}):} Invoked via \texttt{uv run doctor-ml}, the CLI prompts all 13 inputs with ranges or numbered choices, allows skipping (\texttt{?} or empty input), and accepts hedged booleans (\texttt{probably yes/no}, $\text{CF}=0.6$, alongside \texttt{yes/no}, $\text{CF}=1.0$). It ranks diagnoses by descending CF with verbal tiers ($\ge 0.8$ high, $\ge 0.5$ moderate, $< 0.5$ low---worth checking), prints fixes and citations, lists skipped inputs, and provides an interactive ``how?'' trace explorer.
+
+\textbf{Web interface (\texttt{web.py}, \texttt{web.css}, \texttt{graph.py}, \texttt{report\ub pdf.py}):} Built on Streamlit with accessible non-red/green confidence palettes and \texttt{prefers-reduced-motion} support, it provides four views:
+\begin{enumerate}
+    \item \textit{Start view:} scope summary, four one-click demo patients, and an interactive D3 graph of all 34 facts and 19 rules.
+    \item \textit{Questionnaire:} one-question-at-a-time flow with progress bar, keyboard shortcuts (\texttt{1}--\texttt{9}, \texttt{0} to skip), back navigation, glossary help, and a MYCIN-inspired ``Why am I asked this?'' popover that statically inspects the rule graph to show which rules and diagnoses depend on the current fact.
+    \item \textit{Diagnostic report (Fig.~\ref{fig:webreport}):} diagnosis cards (confidence bar, fix, expandable ``How did I conclude this?'' trace with per-diagnosis Graphviz tree, and literature quote/link) alongside a sticky D3 graph highlighting active paths with animated directional pulses and clickable node cards, plus answer editing and offline Markdown/A4 PDF export.
+    \item \textit{Knowledge browser:} inspects all 19 rules by family with plain-language conditions, CF basis, design choices, and source quotes.
+\end{enumerate}
+
+\begin{figure*}[t]
+\centering
+\IfFileExists{figures/web-report.png}{\includegraphics[width=0.82\textwidth]{figures/web-report.png}}{\fbox{\parbox{0.8\textwidth}{\centering Screenshot of the web report}}}
+\caption{Web diagnostic report for the built-in data-leakage example (\texttt{web.py}, \texttt{graph.py}). Left: diagnosis cards with confidence bar and verbal level, fix, reasoning (expandable ``How did I conclude this?'' trace) and literature source. Right: interactive D3 graph of the knowledge base with the rules that fired and their conclusions highlighted, colored by confidence.}
+\label{fig:webreport}
+\end{figure*}
+
+\subsection{Robustness, Error Handling, and Automated Testing}
+
+Boundary safeguards cover five failure modes: (1) \textit{invalid input}---both interfaces use strict text parsing rejecting out-of-range values, \texttt{NaN}, and \texttt{Inf}, allowing decimal commas for scores while enforcing whole positive digits for \texttt{n\ub samples}; (2) \textit{unknown answers}---omitted cleanly without zero-imputation; (3) \textit{IEEE-754 rounding}---computed gaps and CFs round to six decimals so \texttt{0.90 - 0.80} never falls below \texttt{0.10}; (4) \textit{conflicting inputs}---non-blocking warnings fire when \texttt{test\ub score} exceeds \texttt{train\ub score} by $> 0.05$ or when \texttt{reported\ub score\ub origin == "training\ub data"} with unequal train/test scores; and (5) \textit{corrupted KB}---\texttt{loader.py} aggregates all schema, reference, operator, and CF errors into a readable \texttt{KnowledgeBaseError} caught cleanly by both UIs.
+
+An automated \texttt{pytest} suite of \textbf{291 passing tests} (0 skipped, 1.42\,s) verifies software correctness across nine modules: \texttt{test\ub evaluation.py} (73), \texttt{test\ub cli.py} (71), \texttt{test\ub rules.py} (64 running all rule examples through \texttt{infer()}), \texttt{test\ub patients.py} (20 schema/boundary checks), \texttt{test\ub web.py} (20), \texttt{test\ub computed.py} (18), \texttt{test\ub engine.py} (13), \texttt{test\ub loader.py} (11), and \texttt{test\ub knowledge\ub base\ub files.py} (1). These software-verification tests are strictly distinct from the 46-patient diagnostic benchmark below.
+
+\section{Results}
+\label{sec:results}
+
+The benchmark ran once via \texttt{evaluation/run\ub evaluation.py} under frozen protocol \texttt{2026-12-01-primary-v1} on clean Git commit \texttt{9ced94b}, recording SHA-256 input hashes in \texttt{results.json}. No rules, CFs, thresholds, or patient labels were altered after observing results.
+
+\subsection{Four-Mode Ablation Results}
+
+Table~\ref{tab:ablation} summarizes Q1, Q2, unexpected sick-case alarms, and target status across all four modes on the 46 patients (32 expected diagnosis instances, 22 healthy controls). Only \texttt{full} meets both pre-declared targets simultaneously: 27/32 expected detections (84.38\%, $\ge 80\%$), 1/22 healthy false alarms (4.55\%, $\le 10\%$), and 0 unexpected diagnoses on sick patients.
+
+\begin{table}[t]
+\centering
+\caption{Four-Mode Ablation Results on 46 Hand-Written Patients (Protocol {\normalfont\ttfamily\footnotesize 2026-12-01-primary-v1}: $\text{CF}\ge 0.5$, Q1 $\ge 80\%$, Q2 $\le 10\%$)}
+\label{tab:ablation}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Mode} & \textbf{Q1 Detected} & \textbf{Q2 False Alarms} & \textbf{Unexp.} & \textbf{Targets} \\
+\textbf{(Chain / CF)} & \textbf{(of 32)} & \textbf{(of 22 healthy)} & \textbf{(sick)} & \textbf{Met?} \\
+\midrule
+\textbf{Full} (T / T) & 27 (84.38\%) & 1 (4.55\%) & 0 & \textbf{Both} \\
+Without CF (T / F) & 32 (100.00\%) & 4 (18.18\%) & 2 & Q1 only \\
+Without chaining (F / T) & 17 (53.12\%) & 0 (0.00\%) & 0 & Q2 only \\
+Checklist (F / F) & 20 (62.50\%) & 0 (0.00\%) & 0 & Q2 only \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Per-Family Breakdown}
+
+Table~\ref{tab:perfamily} breaks down \texttt{full}-mode results by patient file. Overfitting (10/10, 100.00\%) and misleading metrics (10/10, 100.00\%) reach full detection, whereas data leakage reaches 7/12 (58.33\%). Healthy controls produce zero alarms in overfitting (0/7) and data leakage (0/7), while misleading metrics accounts for the sole healthy false alarm (1/8, 12.50\%).
+
+\begin{table}[t]
+\centering
+\caption{Full-Mode Performance Breakdown by Patient-File Family}
+\label{tab:perfamily}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Family} & \textbf{Sick/Ctrl} & \textbf{Q1 Expected} & \textbf{Q2 Healthy} & \textbf{Unexp.} \\
+\midrule
+Overfitting & 8 / 7 & 10/10 (100.00\%) & 0/7 (0.00\%) & 0 \\
+Misleading metrics & 8 / 8 & 10/10 (100.00\%) & 1/8 (12.50\%) & 0 \\
+Data leakage & 8 / 7 & 7/12 (58.33\%) & 0/7 (0.00\%) & 0 \\
+\midrule
+\textbf{Total} & \textbf{24 / 22} & \textbf{27/32 (84.38\%)} & \textbf{1/22 (4.55\%)} & \textbf{0} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Case-Level Error Analysis}
+
+Every miss and false alarm in \texttt{full} mode stems from an explicit design or vocabulary trade-off rather than an engine bug:
+\begin{itemize}
+    \item \textbf{Three missed \texttt{preprocessing\ub leakage} cases (\texttt{LEAK-P03}, \texttt{P11}, \texttt{P14}):} \texttt{LEAK-03} fired at $\text{CF} = 0.40$ (Evidence A $\times$ \texttt{weak\ub hint}, reflecting Yang \textit{et al.}'s observation of often marginal scaling impact~\cite{yang2022}), remaining logged as an advisory below the 0.50 cutoff.
+    \item \textbf{Two missed \texttt{possible\ub hidden\ub leakage} cases (\texttt{LEAK-P05}, \texttt{P09}):} the definitional rule \texttt{LEAK-05} ($\text{CF} = 1.0$) asserted \texttt{suspiciously\ub high\ub score}, and \texttt{LEAK-06} then concluded \texttt{possible\ub hidden\ub leakage} at $\text{CF} = 0.30$ (Evidence C $\times$ \texttt{weak\ub hint}), also below 0.50. \texttt{LEAK-P05} further involves a post-outcome proxy feature not representable in our 13 questions, while \texttt{LEAK-P09} tests the 0.95 score boundary.
+    \item \textbf{One healthy false alarm (\texttt{MET-P15}):} A sound imbalanced classifier reporting minority-class F1 alongside complementary metrics triggered \texttt{MET-03} ($\text{CF}=0.70$) because the vocabulary records \texttt{main\ub metric == "f1"} and \texttt{majority\ub class\ub ratio >= 0.80} but neither positive-class designation nor secondary metrics.
+    \item \textbf{Boundary pairs:} All five paired threshold contrasts (\texttt{OVF-P09/P10}, \texttt{P11/P12}, \texttt{P11/P13}; \texttt{MET-P09/P10}, \texttt{P11/P12}) behaved exactly as specified.
+\end{itemize}
+
+\subsection{Ablation Analysis (Q3)}
+
+\textbf{Certainty factors (\texttt{full} vs.\ \texttt{without\ub cf}):} Removing CFs promotes all conclusions to $\text{CF}=1.0$, raising Q1 to 32/32 (100.00\%) by counting the five weak leakage warnings, but quadrupling healthy false alarms from 1/22 (4.55\%) to 4/22 (18.18\%, failing Q2) on three clean high-scoring controls (\texttt{LEAK-P15}, \texttt{OVF-P12}, \texttt{OVF-P15}) and adding two unexpected \texttt{possible\ub hidden\ub leakage} alarms on sick overfitting cases (\texttt{OVF-P05}, \texttt{OVF-P11}).
+
+\textbf{Rule chaining (\texttt{full} vs.\ \texttt{without\ub chaining}):} Disabling chaining drops Q1 by 10 detections to 17/32 (53.12\%, failing Q1), silencing every intermediate-fed diagnosis (\texttt{overfitting} $\times 3$, \texttt{optimistic\ub small\ub sample\ub result} $\times 2$, \texttt{misleading\ub accuracy} $\times 3$, \texttt{misleading\ub f1} $\times 1$, \texttt{roc\ub auc\ub hides\ub false\ub positives} $\times 1$). Q2 drops to 0/22 only because disabling chaining also silences \texttt{MET-03} on \texttt{MET-P15}.
+
+\textbf{Flat checklist (\texttt{full} vs.\ \texttt{checklist}):} Disabling both yields Q1 = 20/32 (62.50\%, failing Q1) and Q2 = 0/22 (0.00\%): removing CFs recovers three direct \texttt{LEAK-03} detections relative to \texttt{without\ub chaining}, while all 10 chained diagnoses and both \texttt{LEAK-06} cases remain unreachable. Thus, neither mechanism dominates alone; only their combination meets both targets simultaneously.
+
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Answering the Research Sub-Questions}
+
+Because the 46 cases are constructed synthetic scenarios rather than a random sample of real ML studies, all answers are descriptive of this benchmark:
+\begin{itemize}
+    \item \textbf{Q1 (Detection $\ge 80\%$): Supported on this benchmark} (27/32, 84.38\%), tempered by the family split: overfitting and misleading metrics reach 100.00\%, whereas data leakage reaches 58.33\% due to two weak-CF rules below 0.50.
+    \item \textbf{Q2 (False alarms $\le 10\%$): Supported on this benchmark} (1/22, 4.55\%), with the single false alarm (\texttt{MET-P15}) isolating an F1 positive-class vocabulary gap.
+    \item \textbf{Q3 (Chaining and CFs vs.\ checklist): Supported as a concrete trade-off.} Chaining adds +10 detections over \texttt{without\ub chaining} (+7 net over \texttt{checklist}), while CFs suppress three healthy false alarms and two unexpected sick-case alarms; conversely, disabling chaining eliminates \texttt{MET-P15} solely by silencing \texttt{MET-03}.
+\end{itemize}
+
+\subsection{The Detection vs.\ False-Alarm Trade-Off}
+
+Placing \texttt{LEAK-03} ($\text{CF}=0.4$) and \texttt{LEAK-06} ($\text{CF}=0.3$) in \texttt{weak\ub hint} was a deliberate pre-evaluation choice reflecting Yang \textit{et al.}~\cite{yang2022} and Kaufman \textit{et al.}~\cite{kaufman2011}. Under the 0.50 cutoff, both act as \textit{advisory notes}: they protected three clean high-scoring controls from false alarms while making all five benchmark instances of those two diagnoses uncountable in \texttt{full} mode. Post-hoc provenance review also revealed a subtle grading tension in \texttt{LEAK-03}: Yang \textit{et al.}~\cite{yang2022} supply empirical prevalence data (Evidence A, 32.9\% of scaling notebooks), whereas the ``marginal influence'' remark is conceptual reasoning (closer to Evidence C, CF 0.3). Both remain below 0.50, leaving benchmark counts unchanged, yet illustrating why auditable provenance matters.
+
+\subsection{Limitations}
+
+Six limitations bound our findings:
+\begin{enumerate}
+    \item \textbf{Synthetic patients:} All 46 cases are hand-written scenarios rather than real broken scikit-learn models, precluding statistical generalization claims.
+    \item \textbf{Small benchmark size:} One case shifts Q1 by 3.12 percentage points and Q2 by 4.55 points; paired boundary cases verify threshold consistency rather than threshold optimality.
+    \item \textbf{Incomplete evaluation independence:} Rules and patients were created by the same small team reading the same sources, and during the final sprint one member (Bernat Vicens) oversaw and reviewed all three patient files---including misleading metrics, whose rules he owns---using an authoring workflow with visibility into rule thresholds. Although labels were frozen prior to running the engine, the benchmark is not blind.
+    \item \textbf{Uncalibrated CFs and cutoffs:} Table~\ref{tab:cf_matrix} and operational thresholds (gap $\ge 0.10$, $N<300$, majority ratio $\ge 0.80$, margin $<0.02$, score $\ge 0.95$) are transparent engineering choices; MYCIN's calculus assumes conditional independence~\cite{adams1976,heckerman1985}, and single-fire chaining does not recompute downstream rules if an intermediate CF rises later.
+    \item \textbf{Scope and vocabulary gaps:} Only binary tabular classification and 13 inputs are covered, missing F1 positive-class/secondary-metric context (\texttt{MET-P15}), post-outcome proxies (\texttt{LEAK-P05}), and an extreme-imbalance edge case where \texttt{majority\ub class\ub ratio > 0.98} forces \texttt{MET-05} to fire even at 1.00 accuracy.
+    \item \textbf{Self-reporting dependence:} Like Model Cards~\cite{mitchell2019} and ML Test Score interviews~\cite{breck2017}, accuracy depends entirely on truthful practitioner answers.
+\end{enumerate}
+
+\subsection{Scope Evolution: Proposal vs.\ Final Delivery}
+
+Our 27 October 2026 proposal envisioned automatic scikit-learn fact extractors, real trained-and-broken test models, a custom web UI, and an optional large language model (LLM) explanation layer. Facing tight schedule constraints on 1 December, we cut automatic extractors, trained-model patients, and the LLM layer to complete and thoroughly verify the declarative KB, inference engine, CLI, and frozen evaluation protocol. Because \texttt{engine.py} and the KB were strictly decoupled from UI code from day one, we later delivered a complete offline Streamlit web app with interactive D3 graph and PDF export without altering a line of inference logic.
+
+\section{Future Work: How Doctor ML Can Grow}
+\label{sec:future}
+
+Doctor ML's decoupled architecture supports seven direct extensions:
+\begin{enumerate}
+    \item \textbf{Automatic fact extractors:} Python adapters inspecting a scikit-learn \texttt{Pipeline}, splits, and scores (akin to Deepchecks~\cite{chorev2022} and~\cite{yang2022}) to populate observable facts automatically while keeping user prompts for unobservable domain context~\cite{kaufman2011}.
+    \item \textbf{Empirical CF calibration:} Replacing rubric weights on a held-out calibration dataset via MYCIN's empirical measure of belief $\text{MB}[h,e] = (\hat{P}(h \mid e) - \hat{P}(h))/(1 - \hat{P}(h))$~\cite{shortliffe1975,buchanan1984} or back-propagation over acyclic expert networks~\cite{lacher1992}.
+    \item \textbf{Richer uncertainty and logic:} Adding negative CFs via van Melle's revised combining rule~\cite{buchanan1984}, native \texttt{OR} disjunctions, and fixed-point CF recomputation for multi-producer intermediate facts.
+    \item \textbf{Goal-directed backward chaining:} Adding a MYCIN-style backward mode~\cite{buchanan1984} to ask only hypothesis-relevant questions with dynamic goal-stack \texttt{WHY} explanations.
+    \item \textbf{Knowledge-base and vocabulary expansion:} Covering temporal leakage, duplicate datasets~\cite{kapoor2023,roberts2021}, post-rebalancing miscalibration~\cite{whalen2022}, missing confidence intervals~\cite{varoquaux2018,kapoor2024reforms}, multiclass/regression tasks, and targeted fixes for \texttt{MET-03} (positive-class/secondary metrics), \texttt{MET-05} (\texttt{majority\ub class\ub ratio > 0.98} guard), and \texttt{LEAK-P05} (proxy-feature question).
+    \item \textbf{Real broken-model benchmark:} Training and intentionally breaking real models on public tabular datasets (including grouped data) with blind external labeling~\cite{yu1979}.
+    \item \textbf{Optional LLM explanation wrapper:} Translating deterministic traces, CFs, and quotes into beginner-friendly prose without altering diagnoses.
+\end{enumerate}
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+We presented \textit{Doctor ML}, a rule-based expert system for diagnosing overfitting, misleading metrics, and data leakage in binary tabular ML evaluations. Separating a 34-fact, 19-rule JSON knowledge base backed by 12 primary sources from a forward-chaining engine with MYCIN-style positive certainty factors yields auditable diagnoses, confidence tiers, actionable fixes, interactive reasoning graphs, and verbatim literature support from 13 answers without code or data access.
+
+On our frozen 46-case synthetic benchmark, the full system detected 27/32 expected diagnoses (84.38\%, $\ge 80\%$) with 1/22 healthy false alarms (4.55\%, $\le 10\%$) and zero unexpected sick-case alarms, whereas disabling either chaining or certainty factors missed at least one target. Our answer to the research question is therefore a qualified yes: on this benchmark, an expert system can act as a useful check-up that tells when reported performance may be misleading and explains why, with every warning traceable to its rules and sources. At the same time, five weak leakage warnings fell below the 0.50 cutoff, one healthy F1 case revealed a vocabulary gap, and synthetic partially non-independent cases cannot replace real-model validation. Automatic extractors, empirical CF calibration, richer logic, and real broken-model benchmarks define a clear path from course prototype to practical ML evaluation auditor.
+
+\section*{Contribution of Authors}
+
+Alejandro G\'omez led the inference engine (\texttt{engine.py}), knowledge-base loader (\texttt{loader.py}), overfitting rules, system integration, and web redesign (\texttt{web.py}, \texttt{graph.py}, \texttt{report\ub pdf.py}). Bernat Vicens led computed facts (\texttt{computed.py}), the evaluation protocol and runner (\texttt{evaluation/protocol.py}, \texttt{evaluation/run\ub evaluation.py}), benchmark patients, and misleading-metrics rules. Joel Alcaraz led the terminal interface (\texttt{cli.py}), initial Streamlit interface (\texttt{web.py}), and data-leakage rules. All three authors jointly formulated the research question, reviewed literature sources, and verified the final system.
+
+\section*{Use of AI Tools}
+
+AI assistants (Claude Code, Codex, and Antigravity with Gemini 4 Neon) were used more than initially planned, mainly because of the limited time. The team decided the structure of the rules, the design of the inference engine, the research question and the evaluation. AI tools let the project grow in scale by helping to implement code following those decisions, helped the team research the literature in depth and understand the concepts involved, and gave a better view for making better decisions. All the work was reviewed and understood by the team. This paper was drafted by Gemini 4 Neon from the team's decisions and conclusions, following a structure defined by the team.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

@@ -158,6 +158,33 @@ end of each section.
   free matches its text. Checked by measuring the page in the browser (the screenshot
   tool timed out on this page): no visible labels overlap and none leave the box, on the
   landing and on the reports of three example patients. 291 tests pass.
+- **2 Dec - review and paper.** Alex reported that the team has reviewed and understood
+  all the work, and that Joel agrees with the web redesign. Paper structure agreed with
+  Alex (8-10 pages, IEEEtran journal, names without e-mails, the "Use of AI Tools" text
+  approved by Alex). At Alex's request the paper is being drafted by Gemini 4 Neon
+  (Antigravity, thinking level xhigh) after reading all the code and documentation; Claude
+  Code will check its references and numbers against the repository.
+- **2 Dec - Fig. 3 and a graph fix.** The screenshot of the web report for the paper
+  (`report/figures/web-report.png`) was taken with a headless Chromium (Playwright),
+  because the preview tool timed out on pages with the graph. The first real screenshot
+  showed what the measurements had missed: in a report the legend covered the lowest
+  group of points. The graph's framing now leaves the legend's strip free.
+- **3 Dec - analysis and presentation split.** At Alex's request, Claude Code analysed
+  the whole project (code, knowledge base, evaluation and paper) and proposed ways to
+  split the final presentation. Findings worth knowing for the questions: no conclusion
+  is produced by two rules, so MYCIN's combination is implemented and tested but never
+  used by the current knowledge base; results do not depend on rule order (checked by
+  shuffling the rules 200 times); a "probably yes" answer can move a diagnosis below
+  0.5. Paper issues found: it says LEAK-05 fires at 0.30 (it is 1.0, only LEAK-06 is
+  0.3), its main question differs from `plan.md`, and Fig. 3 is small. Alex asked for a
+  split balanced in study time and chose A2
+  (`../decisions/2026-12-03-presentation-split.md`).
+- **3 Dec - paper fixes.** At Alex's request Claude Code fixed the paper: LEAK-05 is
+  now described as the definitional rule (CF 1.0) and only LEAK-06 at 0.30; the main
+  research question uses the wording of `plan.md`; Fig. 3 spans both columns with a
+  caption that describes only what the screenshot shows; the conclusion now answers the
+  research question explicitly ("a qualified yes"). Rebuilt with Tectonic: 9 pages, no
+  errors, no overfull boxes.
 
 ## Why
 - Eight days left and no code: every step that did not produce part of the delivery was

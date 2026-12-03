@@ -309,8 +309,10 @@ function fit(duration) {{
     const half = 3.6 * d.wide + 10;
     xs.push(d.x - half, d.x + half); ys.push(d.y - 14, d.y + 14 + 14 * d.lines.length); }});
   const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-  const k = Math.min(on ? 2.2 : 1.4, 0.94 * Math.min(width / (x1 - x0), height / (y1 - y0)));
-  const t = d3.zoomIdentity.translate(width / 2, height / 2).scale(k)
+  // Keep the bottom strip free for the legend and the top-left corner for the zoom buttons.
+  const free = height - document.getElementById("legend").offsetHeight - 24;
+  const k = Math.min(on ? 2.2 : 1.4, 0.92 * Math.min((width - 60) / (x1 - x0), free / (y1 - y0)));
+  const t = d3.zoomIdentity.translate(width / 2 + 20, free / 2).scale(k)
     .translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
   svg.transition().duration(duration).call(zoom.transform, t);
 }}
