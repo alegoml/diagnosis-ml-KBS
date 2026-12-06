@@ -219,6 +219,19 @@ def test_report_lists_answers_with_a_change_button_and_can_be_downloaded():
     assert page.session_state["step"] == 0
 
 
+def test_changing_one_answer_from_the_report_goes_back_to_the_report():
+    page = open_page("report", raw={"train_score": "0.9", "test_score": "0.8"})
+    click(page, "Change")  # the first one: train_score
+    page.text_input(key="number_train_score").set_value("0.99")
+    click(page, "Continue")
+    assert page.session_state["view"] == "report"
+    assert page.session_state["raw"]["train_score"] == "0.99"
+    click(page, "Change my answers")  # this one still goes through every question
+    click(page, "Continue")
+    assert page.session_state["view"] == "questions"
+    assert page.session_state["step"] == 1
+
+
 def example_report(name="An overfitted model"):
     from doctor_ml import cli
     from doctor_ml.computed import compute_facts

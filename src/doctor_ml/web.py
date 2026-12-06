@@ -145,6 +145,13 @@ def go_to(view: str, step: int = 0) -> None:
     st.session_state["view"] = view
     st.session_state["step"] = step
     st.session_state.pop("error", None)
+    st.session_state.pop("back_to_report", None)
+
+
+def change_one_answer(step: int) -> None:
+    """Open one question from the report; after answering it, go back to the report."""
+    go_to("questions", step)
+    st.session_state["back_to_report"] = True
 
 
 def start_again() -> None:
@@ -165,7 +172,9 @@ def save_and_continue(name: str, raw, total: int) -> None:
         st.session_state["raw"][name] = raw
     st.session_state.pop("error", None)
     next_step = st.session_state["step"] + 1
-    if next_step < total:
+    if st.session_state.get("back_to_report"):
+        go_to("report")  # only one answer was being changed
+    elif next_step < total:
         st.session_state["step"] = next_step
     else:
         go_to("report")
@@ -407,7 +416,7 @@ def show_answers(raw: dict, input_facts: list[dict]) -> None:
             question.markdown(text)
             value.markdown(f"**{shown}**")
             action.button("Change", key=f"change_{fact['name']}", type="tertiary",
-                          on_click=go_to, args=("questions", index))
+                          on_click=change_one_answer, args=(index,))
 
 
 def show_report(input_facts: list[dict], rules: list[dict], facts_by_name: dict) -> None:

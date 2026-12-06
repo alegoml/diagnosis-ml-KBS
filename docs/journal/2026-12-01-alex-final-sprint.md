@@ -185,6 +185,15 @@ end of each section.
   caption that describes only what the screenshot shows; the conclusion now answers the
   research question explicitly ("a qualified yes"). Rebuilt with Tectonic: 9 pages, no
   errors, no overfull boxes.
+- **3 Dec - presentation and a web fix for the live demo.** The final presentation is
+  framed as the three research questions put to the test, with a live demo of one case
+  per question. Rehearsing the demo with a script (Playwright on the real web app)
+  showed that changing one answer from the report walked through every remaining
+  question (about 8 extra clicks on stage). At Alex's request, `web.py` now returns to
+  the report after a single "Change"; "Change my answers" still goes through all of
+  them. New test in `tests/test_web.py`; 292 tests pass; the script confirmed 0 extra
+  clicks. The slide texts were drafted by Gemini 4 Neon (Antigravity) at Alex's request
+  and checked against the repository by Claude Code, which designs the deck.
 
 ## Why
 - Eight days left and no code: every step that did not produce part of the delivery was
