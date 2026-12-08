@@ -20,8 +20,8 @@
 
 \title{Doctor ML: A Rule-Based Expert System for Diagnosing Evaluation Pitfalls in Machine-Learning Models}
 
-\author{Alejandro~G\'omez, Bernat~Vicens, and~Joel~Alcaraz%
-\thanks{The authors are with La Salle, Universitat Ramon Llull, Barcelona, Spain.}}
+\author{Alejandro~G\'omez~L\'opez, Bernat~Vicens~Mant\`e, and~Joel~Alcaraz~Claret%
+\thanks{This work was carried out for the Knowledge-Based Systems course of the Bachelor's Degree in Artificial Intelligence and Data Science. The authors are with La Salle, Universitat Ramon Llull, Barcelona, Spain.}}
 
 \maketitle
 
@@ -318,7 +318,7 @@ We separated software verification from diagnostic evaluation:
     \item \textbf{Pre-declared diagnostic benchmark:} Following MYCIN's pre-labeled case trials~\cite{yu1979}, we authored 46 synthetic cases across \texttt{overfitting.json} (8 sick / 10 expected, 7 controls), \texttt{misleading\ub metrics.json} (8 sick / 10 expected, 8 controls), and \texttt{data\ub leakage.json} (8 sick / 12 expected, 7 controls): 24 sick patients (32 expected diagnosis instances, including multi-pitfall cases) and 22 healthy controls. Each patient supplies all 13 raw inputs, a scenario narrative, and pre-run \texttt{label\ub rationale}, mixing standard scenarios, multi-problem cases, paired single-parameter boundary checks (gap 0.10/0.09, $N=299/300$, score 0.95/0.949, majority ratio 0.80/0.79, baseline margin 0.019/0.020), and intentional vocabulary-limit cases (\texttt{LEAK-P05}, \texttt{MET-P15}).
 \end{enumerate}
 
-Before running the engine on any patient, we froze protocol \texttt{2026-12-01-primary-v1} in \texttt{evaluation/protocol.json}: counted detection requires $\text{CF} \ge 0.5$ (excluding intermediate facts); Q1 $\ge 0.80$ over 32 expected diagnoses; Q2 $\le 0.10$ over 22 healthy controls; unexpected diagnoses on sick patients tracked separately; and four modes compared on identical inputs: \texttt{full} (T/T), \texttt{without\ub cf} (T/F), \texttt{without\ub chaining} (F/T), and \texttt{checklist} (F/F). Schedule constraints prevented our planned cross-author separation, as Bernat Vicens oversaw and reviewed all three patient files including misleading metrics; we address this limitation in Section~\ref{sec:discussion}.
+Before running the engine on any patient, we froze protocol \texttt{2026-12-01-primary-v1} in \texttt{evaluation/protocol.json}: counted detection requires $\text{CF} \ge 0.5$ (excluding intermediate facts); Q1 $\ge 0.80$ over 32 expected diagnoses; Q2 $\le 0.10$ over 22 healthy controls; unexpected diagnoses on sick patients tracked separately; and four modes compared on identical inputs: \texttt{full} (T/T), \texttt{without\ub cf} (T/F), \texttt{without\ub chaining} (F/T), and \texttt{checklist} (F/F). Schedule constraints prevented our planned cross-author separation, as Bernat Vicens Mant\`e oversaw and reviewed all three patient files including misleading metrics; we address this limitation in Section~\ref{sec:discussion}.
 
 \section{Implementation}
 \label{sec:implementation}
@@ -482,7 +482,7 @@ Six limitations bound our findings:
 \begin{enumerate}
     \item \textbf{Synthetic patients:} All 46 cases are hand-written scenarios rather than real broken scikit-learn models, precluding statistical generalization claims.
     \item \textbf{Small benchmark size:} One case shifts Q1 by 3.12 percentage points and Q2 by 4.55 points; paired boundary cases verify threshold consistency rather than threshold optimality.
-    \item \textbf{Incomplete evaluation independence:} Rules and patients were created by the same small team reading the same sources, and during the final sprint one member (Bernat Vicens) oversaw and reviewed all three patient files---including misleading metrics, whose rules he owns---using an authoring workflow with visibility into rule thresholds. Although labels were frozen prior to running the engine, the benchmark is not blind.
+    \item \textbf{Incomplete evaluation independence:} Rules and patients were created by the same small team reading the same sources, and during the final sprint one member (Bernat Vicens Mant\`e) oversaw and reviewed all three patient files---including misleading metrics, whose rules he owns---using an authoring workflow with visibility into rule thresholds. Although labels were frozen prior to running the engine, the benchmark is not blind.
     \item \textbf{Uncalibrated CFs and cutoffs:} Table~\ref{tab:cf_matrix} and operational thresholds (gap $\ge 0.10$, $N<300$, majority ratio $\ge 0.80$, margin $<0.02$, score $\ge 0.95$) are transparent engineering choices; MYCIN's calculus assumes conditional independence~\cite{adams1976,heckerman1985}, and single-fire chaining does not recompute downstream rules if an intermediate CF rises later.
     \item \textbf{Scope and vocabulary gaps:} Only binary tabular classification and 13 inputs are covered, missing F1 positive-class/secondary-metric context (\texttt{MET-P15}), post-outcome proxies (\texttt{LEAK-P05}), and an extreme-imbalance edge case where \texttt{majority\ub class\ub ratio > 0.98} forces \texttt{MET-05} to fire even at 1.00 accuracy.
     \item \textbf{Self-reporting dependence:} Like Model Cards~\cite{mitchell2019} and ML Test Score interviews~\cite{breck2017}, accuracy depends entirely on truthful practitioner answers.
@@ -515,7 +515,7 @@ On our frozen 46-case synthetic benchmark, the full system detected 27/32 expect
 
 \section*{Contribution of Authors}
 
-Alejandro G\'omez led the inference engine (\texttt{engine.py}), knowledge-base loader (\texttt{loader.py}), overfitting rules, system integration, and web redesign (\texttt{web.py}, \texttt{graph.py}, \texttt{report\ub pdf.py}). Bernat Vicens led computed facts (\texttt{computed.py}), the evaluation protocol and runner (\texttt{evaluation/protocol.py}, \texttt{evaluation/run\ub evaluation.py}), benchmark patients, and misleading-metrics rules. Joel Alcaraz led the terminal interface (\texttt{cli.py}), initial Streamlit interface (\texttt{web.py}), and data-leakage rules. All three authors jointly formulated the research question, reviewed literature sources, and verified the final system.
+Alejandro G\'omez L\'opez led the inference engine (\texttt{engine.py}), knowledge-base loader (\texttt{loader.py}), overfitting rules, system integration, and web redesign (\texttt{web.py}, \texttt{graph.py}, \texttt{report\ub pdf.py}). Bernat Vicens Mant\`e led computed facts (\texttt{computed.py}), the evaluation protocol and runner (\texttt{evaluation/protocol.py}, \texttt{evaluation/run\ub evaluation.py}), benchmark patients, and misleading-metrics rules. Joel Alcaraz Claret led the terminal interface (\texttt{cli.py}), initial Streamlit interface (\texttt{web.py}), and data-leakage rules. All three authors jointly formulated the research question, reviewed literature sources, and verified the final system.
 
 \section*{Use of AI Tools}
 
