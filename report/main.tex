@@ -72,7 +72,7 @@ Table~\ref{tab:related} compares Doctor ML against representative checklists, do
 \scriptsize
 \renewcommand{\arraystretch}{0.94}
 \setlength{\tabcolsep}{3.5pt}
-\begin{tabular}{@{}p{2.0cm}p{1.2cm}p{2.7cm}p{2.3cm}p{2.1cm}p{1.7cm}p{1.4cm}p{2.0cm}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}p{1.2cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{1.7cm}>{\raggedright\arraybackslash}p{1.4cm}>{\raggedright\arraybackslash}p{2.0cm}@{}}
 \toprule
 \textbf{System} & \textbf{Year / Venue} & \textbf{Scope Checked} & \textbf{Rule / Knowledge Base} & \textbf{Explanation} & \textbf{Confidence} & \textbf{Cites Sources} & \textbf{Input Needed} \\
 \midrule
@@ -176,18 +176,24 @@ Three family files (\texttt{overfitting.json}, \texttt{misleading\ub metrics.jso
 \smallskip
 \noindent\fbox{\parbox{0.96\columnwidth}{\ttfamily\scriptsize
 \{"id": "OVF-07", "family": "overfitting",\\
-\hspace*{0.5em}"if": [\{"fact": "small\_sample", "op": "==", "value": true\},\\
-\hspace*{2.2em}\{"fact": "suspiciously\_high\_score", "op": "==",\\
-\hspace*{2.6em}"value": true\}],\\
-\hspace*{0.5em}"then": "optimistic\_small\_sample\_result", "cf": 0.7,\\
-\hspace*{0.5em}"cf\_basis": \{"evidence": "A", "specificity": "other\_causes"\},\\
-\hspace*{0.5em}"justification": "Across published studies, smaller sample\\
-\hspace*{1.0em}sizes are strongly correlated with higher reported\\
-\hspace*{1.0em}accuracy...",\\
-\hspace*{0.5em}"source": \{"citation": "A. Vabalas et al., PLOS ONE, 2019",\\
-\hspace*{1.0em}"link": "https://doi.org/10.1371/journal.pone.0224365",\\
-\hspace*{1.0em}"location": "Abstract", "quote": "Our review of studies..."\},\\
-\hspace*{0.5em}"design\_choices": "Evidence A: survey of 55 studies..."\}
+\hspace*{0.5em}"if": [\{"fact": "small\_sample",\\
+\hspace*{2.0em}"op": "==", "value": true\},\\
+\hspace*{1.5em}\{"fact": "suspiciously\_high\_score",\\
+\hspace*{2.0em}"op": "==", "value": true\}],\\
+\hspace*{0.5em}"then": "optimistic\_small\_sample\_result",\\
+\hspace*{0.5em}"cf": 0.7,\\
+\hspace*{0.5em}"cf\_basis": \{"evidence": "A",\\
+\hspace*{2.0em}"specificity": "other\_causes"\},\\
+\hspace*{0.5em}"justification": "Across published studies,\\
+\hspace*{1.0em}smaller sample sizes are strongly correlated\\
+\hspace*{1.0em}with higher reported accuracy...",\\
+\hspace*{0.5em}"source": \{"citation": "A. Vabalas, E. Gowen, ...",\\
+\hspace*{1.0em}"link": "https://doi.org/10.1371/\\
+\hspace*{2.0em}journal.pone.0224365",\\
+\hspace*{1.0em}"location": "Abstract",\\
+\hspace*{1.0em}"quote": "Our review of studies..."\},\\
+\hspace*{0.5em}"design\_choices": "Evidence A: survey of 55\\
+\hspace*{1.0em}studies..."\}
 }}
 \smallskip
 
