@@ -1,4 +1,4 @@
-"""Generic rule test (contract 2, "Rule tests").
+"""Generic rule test: the examples written inside each rule.
 
 Runs the whole real knowledge base on every example written inside the rules files and
 checks that the rule appears in the trace ("fires") or does not ("does_not_fire").

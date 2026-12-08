@@ -1,9 +1,7 @@
 """Inference engine: forward chaining with certainty factors.
 
 Owner: Alex (written with Claude Code at Alex's request, 2026-12-02).
-Input and output: docs/contracts.md, contract 3 (including "How the engine reasons"
-and the certainty formulas). The engine contains no domain knowledge and knows nothing
-about the terminal program.
+The engine contains no domain knowledge and knows nothing about the user interfaces.
 """
 
 import operator
@@ -70,7 +68,8 @@ def infer(rules: list[dict], facts: dict, chaining: bool = True, use_cf: bool = 
     `rules` is the list returned by loader.load_rules().
     `facts` maps a fact name to {"value": ..., "cf": ...} (input and computed facts).
     `chaining=False` and `use_cf=False` switch reasoning off for the ablation (Q3).
-    Returns {"conclusions": {...}, "trace": [...]} exactly as in contract 3, "Output".
+    Returns {"conclusions": {...}, "trace": [...]}: each conclusion with its CF and the
+    rules that gave it, and one trace step per rule that fired.
     """
     # Working memory: everything known so far. It starts as a copy of the facts, so the
     # caller's dict is never changed. Without certainty factors every fact counts as 1.0.
@@ -83,7 +82,7 @@ def infer(rules: list[dict], facts: dict, chaining: bool = True, use_cf: bool = 
     trace = []
 
     while True:
-        # Step 2 of contract 3: the first rule, in file order, that can fire.
+        # The first rule, in file order, that can fire.
         rule = next((r for r in rules if rule_can_fire(r, memory, fired, allowed_facts)), None)
         if rule is None:
             break  # no rule can fire any more: reasoning is finished

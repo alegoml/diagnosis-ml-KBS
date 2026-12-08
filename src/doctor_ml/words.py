@@ -38,6 +38,7 @@ def fact_label(fact: dict) -> str:
 
 
 def value_label(value) -> str:
+    """Show a fact value in words: yes or no, the label of a choice, or the number."""
     if isinstance(value, bool):
         return "yes" if value else "no"
     return CHOICE_LABELS.get(value, str(value))

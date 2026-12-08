@@ -30,6 +30,7 @@ class ReportPDF(FPDF):
     """An A4 page with the project's fonts and a page number at the bottom."""
 
     def __init__(self):
+        """Set the page size, the margins and the IBM Plex fonts."""
         super().__init__(format="A4")
         self.set_margins(MARGIN, MARGIN, MARGIN)
         self.set_auto_page_break(True, margin=MARGIN)
@@ -38,6 +39,7 @@ class ReportPDF(FPDF):
         self.add_font("PlexMono", "", FONTS / "IBMPlexMono-Regular.ttf")
 
     def footer(self):
+        """Print the page number at the bottom right of every page."""
         self.set_y(-12)
         self.set_font("Plex", "", 8)
         self.set_text_color(*MUTED)
@@ -67,6 +69,7 @@ def card_rows(item):
 
 
 def card_height(pdf, item, inner):
+    """Height in mm of a diagnosis card, to know if it still fits on the page."""
     value_width = inner - LABEL_WIDTH
     height = PADDING * 2 + 8 + text_height(pdf, 9.5, item["description"], inner) + 3
     height += 7  # confidence row

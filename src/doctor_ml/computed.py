@@ -1,7 +1,7 @@
 """Computed facts: arithmetic on input facts, done in Python before inference.
 
-Owner: Bernie (docs/sprint-tasks.md, section 4).
-Format: docs/contracts.md, contract 1 (facts of kind "computed", e.g. train_test_gap).
+Owner: Bernie.
+The computed facts are the facts of kind "computed" in facts.json (e.g. train_test_gap).
 Rule conditions can only compare a fact with a value, so any subtraction or ratio
 between facts is calculated here, using the "formula" written in facts.json.
 """
@@ -10,7 +10,7 @@ between facts is calculated here, using the "formula" written in facts.json.
 def compute_facts(facts: dict) -> dict:
     """Return a new dict with the input facts and any computable facts added.
 
-    `facts` contains input facts as {"value": ..., "cf": ...} (contract 3).
+    `facts` contains input facts as {"value": ..., "cf": ...}.
     Missing inputs are left unknown; they are never replaced with zero.
     Each calculation keeps the lowest CF of its inputs and rounds to six decimals.
     The baseline margin is meaningful for accuracy; the rule checks that metric.

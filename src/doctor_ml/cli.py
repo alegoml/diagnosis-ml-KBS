@@ -6,7 +6,7 @@ answers, calls the engine and prints each diagnosis with its certainty (CF), fix
 sources, plus the trace ("how did you conclude that?").
 
 This module contains no diagnostic knowledge: the rules are in the JSON files and the
-reasoning is in engine.py. Formats: docs/contracts.md.
+reasoning is in engine.py.
 
 `uv run doctor-ml` runs main() (see [project.scripts] in pyproject.toml).
 """
@@ -17,14 +17,14 @@ from doctor_ml.computed import compute_facts
 from doctor_ml.engine import infer
 from doctor_ml.loader import KnowledgeBaseError, load_facts, load_rules
 
-# Boolean answers: text -> (value, certainty). Contract 3 allows less certain answers.
+# Boolean answers: text -> (value, certainty). "Probably" gives a less certain answer.
 BOOLEAN_ANSWERS = {
     "y": (True, 1.0), "yes": (True, 1.0),
     "n": (False, 1.0), "no": (False, 1.0),
     "probably yes": (True, 0.6), "probably no": (False, 0.6),
 }
 
-# The contract only has the type "number", but these facts are counts. Asking for digits
+# facts.json only has the type "number", but these facts are counts. Asking for digits
 # only also avoids reading "1,000" samples as 1.0.
 WHOLE_NUMBER_FACTS = {"n_samples"}
 
@@ -76,7 +76,7 @@ def parse_boolean(text: str, fact: dict) -> tuple[bool, float]:
 
 
 def parse_answer(text: str, fact: dict) -> dict | None:
-    """Return {"value", "cf"} (contract 3), or None if the answer is "I don't know"."""
+    """Return {"value", "cf"} for the engine, or None if the answer is "I don't know"."""
     text = text.strip()
     if text in ("", "?"):
         return None
@@ -119,7 +119,7 @@ def ask_question(fact: dict) -> dict | None:
 
 
 def ask_all(input_facts: list[dict]) -> dict:
-    """Ask every question, in file order. Unknown facts are left out (contract 3)."""
+    """Ask every question, in file order. Unknown facts are left out, never set to zero."""
     answers = {}
     for number, fact in enumerate(input_facts, start=1):
         print(f"\nQuestion {number} of {len(input_facts)}")
@@ -316,5 +316,5 @@ def main() -> None:
         print("\nGoodbye!")
     except KnowledgeBaseError as error:
         print(f"The knowledge base has errors, so Doctor ML cannot start.\n{error}")
-    except NotImplementedError:  # raised while compute_facts() or infer() is not written
+    except NotImplementedError:  # a reasoning part that is missing never shows a traceback
         print("\nThe diagnosis is not available yet: the reasoning part is not finished.")

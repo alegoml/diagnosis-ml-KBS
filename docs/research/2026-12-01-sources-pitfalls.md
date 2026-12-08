@@ -2,7 +2,7 @@
 
 # Doctor ML: more verified pitfall sources (research part 1 of 3)
 
-Research date: 2026-12-01. Complements `2026-10-24-sources-per-family.md` (Lones 2024, Kapoor & Narayanan 2023, REFORMS 2024, Cawley & Talbot 2010, Chicco & Jurman 2020, Saito & Rehmsmeier 2015, scikit-learn 1.9): those are not repeated here. Evidence levels A/B/C as in `docs/contracts.md`, "Certainty-factor criterion" (A = shown with data; B = consensus or official documentation without data; C = a single author's or group's reasoning without data). The team writes the rules.
+Research date: 2026-12-01. Complements `2026-10-24-sources-per-family.md` (Lones 2024, Kapoor & Narayanan 2023, REFORMS 2024, Cawley & Talbot 2010, Chicco & Jurman 2020, Saito & Rehmsmeier 2015, scikit-learn 1.9): those are not repeated here. Evidence levels A/B/C as in the certainty-factor table of the paper (A = shown with data; B = consensus or official documentation without data; C = a single author's or group's reasoning without data). The team writes the rules.
 
 Row numbers continue those of the 2026-10-24 file (O1–O10, M1–M10, L0–L8), so a rule's `research_row` can point to either file without clashes.
 

@@ -5,8 +5,8 @@
 # Sources: expert-system foundations, evidence grading and evaluation
 
 Part 2 of 3 of the Methodology research for Doctor ML. Builds on
-`2026-10-24-qa-fact-check.md` (MYCIN CF facts, not repeated here) and
-`../decisions/2026-12-01-certainty-factor-criterion.md`.
+`2026-10-24-qa-fact-check.md` (MYCIN CF facts, not repeated here) and on the team's
+certainty-factor table.
 
 Conventions: "p." = printed page number; "PDF p." = page of the PDF file. Quotes are exact
 substrings of text extracted locally from the source (only whitespace, hyphenation,

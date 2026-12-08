@@ -124,6 +124,7 @@ def active_parts(result: dict, facts: list[dict], levels: dict) -> dict:
 def legend_html(active: dict | None) -> str:
     """A small key: what each kind of point is, and (in a report) the confidence colours."""
     def dot(size, fill, border=None):
+        """One coloured point of the legend."""
         style = f"width:{size}px;height:{size}px;background:{fill}"
         if border:
             style += f";border:2px solid {border};box-sizing:border-box"

@@ -1,8 +1,7 @@
 > Background research for the proposal presentation, written by an AI research agent
 > (Claude Code) on 2026-10-24 at Alex's request. Every source and quote was checked
 > against the original during the research, but the team has not reviewed this file
-> yet: check a quote in the source before citing it. Context:
-> `../journal/2026-10-24-alex-proposal-presentation.md`.
+> yet: check a quote in the source before citing it.
 
 # Q&A fact check: MYCIN, chaining and certainty factors
 

@@ -108,7 +108,7 @@ def evaluate(patients, rules, infer_fn, *, protocol=None, fact_definitions=None,
     try:
         inspect.signature(infer_fn).bind([], {}, chaining=chaining, use_cf=use_cf)
     except TypeError as error:
-        raise ValueError("Engine must accept chaining and use_cf as defined in contract 3.") from error
+        raise ValueError("Engine must accept the chaining and use_cf switches.") from error
     diagnosis_names = {fact["name"] for fact in fact_definitions if fact["kind"] == "diagnosis"}
     conclusion_names = {
         fact["name"] for fact in fact_definitions if fact["kind"] in ("intermediate", "diagnosis")
@@ -243,7 +243,7 @@ def format_report(report: dict) -> str:
         "The companion JSON preserves inputs, thresholds, hashes and per-patient conclusions,",
         "including warnings below the counting threshold. Missing input facts remain unknown.",
         "Check case coverage and labels before interpreting these metrics as a final benchmark.",
-        "With use_cf=False, fired conclusions have CF 1.0 by contract, not measured certainty.", "",
+        "With use_cf=False, fired conclusions have CF 1.0 by design, not measured certainty.", "",
     ]
     return "\n".join(lines)
 

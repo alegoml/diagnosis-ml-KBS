@@ -1,4 +1,4 @@
-"""Load and apply the evaluation thresholds documented in the decision record.
+"""Load and apply the evaluation thresholds fixed in protocol.json before any run.
 
 Owner: Bernie. These thresholds do not change rule CFs or inference.
 The evaluation runner uses these helpers for every engine mode.

@@ -1,12 +1,11 @@
 """Knowledge-base loader: reads facts.json and the rules files, and checks them.
 
 Owner: Alex (drafted by the AI tool at Alex's request, 2026-12-01).
-Formats: docs/contracts.md, contract 1 (facts.json) and contract 2 (rules files).
 
-The loader is the guard of the knowledge base: if any file breaks the contracts, it
+The loader is the guard of the knowledge base: if any file breaks the format, it
 stops with a KnowledgeBaseError that lists every problem found, so the engine never
-reasons with broken knowledge. The checks are the ones in contract 2, "What the loader
-checks", plus the certainty-factor table ("Certainty-factor criterion").
+reasons with broken knowledge. It also checks that every certainty factor is the one
+the certainty-factor table gives for its basis.
 """
 
 import json
@@ -16,14 +15,14 @@ from pathlib import Path
 # both macOS and Windows.
 KNOWLEDGE_BASE_DIR = Path(__file__).parent / "knowledge_base"
 
-# Rules files, read in this order and joined into one list (contract 2).
+# Rules files, one per pitfall family, read in this order and joined into one list.
 RULE_FILES = ["overfitting", "misleading_metrics", "data_leakage"]
 
 FACT_KINDS = {"input", "computed", "intermediate", "diagnosis"}
 FACT_TYPES = {"number", "boolean", "choice"}
 OPERATORS = {"==", "!=", "<", "<=", ">", ">="}
 
-# Certainty-factor table (contracts.md, "Certainty-factor criterion").
+# Certainty-factor table: (strength of the evidence, specificity of the symptom) -> CF.
 CF_TABLE = {
     ("A", "specific"): 0.9, ("A", "other_causes"): 0.7, ("A", "weak_hint"): 0.4,
     ("B", "specific"): 0.8, ("B", "other_causes"): 0.6, ("B", "weak_hint"): 0.3,
@@ -37,11 +36,11 @@ SOURCE_FIELDS = ["citation", "link", "location", "quote"]
 
 
 class KnowledgeBaseError(Exception):
-    """A knowledge-base file breaks the contracts. The message lists every problem."""
+    """A knowledge-base file breaks the format. The message lists every problem."""
 
 
 def load_facts(kb_dir: Path = KNOWLEDGE_BASE_DIR) -> list[dict]:
-    """Read facts.json, check it against contract 1 and return the list of facts."""
+    """Read facts.json, check every fact and return the list of facts."""
     facts = _read_json_list(kb_dir / "facts.json")
     problems = []
     seen = set()
@@ -56,7 +55,7 @@ def load_facts(kb_dir: Path = KNOWLEDGE_BASE_DIR) -> list[dict]:
 
 
 def load_rules(kb_dir: Path = KNOWLEDGE_BASE_DIR) -> list[dict]:
-    """Read every rules file, check them against contract 2 and return one list.
+    """Read every rules file, check every rule and return one list.
 
     Files are read in the order of RULE_FILES. The facts are loaded (and checked)
     first, because every rule may only use declared facts.

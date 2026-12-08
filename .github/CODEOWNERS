@@ -1,4 +1,0 @@
-# Alex owns the whole repository: every pull request needs his approval.
-# Enforced by the "protect-main" ruleset (Require review from Code Owners).
-# See docs/decisions/2026-10-14-review-policy.md
-* @alegoml

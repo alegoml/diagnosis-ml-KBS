@@ -351,7 +351,7 @@ Doctor ML is packaged as \texttt{doctor\ub ml} in Python ($\ge 3.12$, managed wi
     \draw[arr] (engine.east) -- ++(0.38,0) |- (cli.south west);
     \draw[arr] (engine.east) -- ++(0.38,0) |- (web.west);
     \draw[arr] (web) -- (vis);
-    \draw[arr] (loader.south) |- (evalrun.west);
+    \draw[arr] (loader.south) -- (loader.south |- evalrun.north);
     \draw[arr] (engine.south) -- ++(0,-0.22) -| (evalrun.north);
 \end{tikzpicture}
 \caption{Modular architecture and data flow of Doctor ML. The JSON knowledge base, loader, arithmetic preprocessor (\texttt{computed.py}), and inference engine (\texttt{engine.py}) are shared unchanged by the CLI (\texttt{cli.py}), Streamlit web app (\texttt{web.py}, \texttt{graph.py}, \texttt{report\ub pdf.py}), and evaluation runner.}

@@ -40,7 +40,7 @@ def test_condition_fails_when_cf_is_zero():
 
 # --- infer --------------------------------------------------------------------------
 
-# The two example rules of contract 3 (docs/contracts.md), reduced to what the engine reads.
+# Two example rules (MET-01 and MET-02 as first drafted), reduced to what the engine reads.
 MET_01 = {"id": "MET-01", "if": [{"fact": "majority_class_ratio", "op": ">=", "value": 0.9}],
           "then": "imbalanced_classes", "cf": 1.0}
 MET_02 = {"id": "MET-02", "if": [{"fact": "imbalanced_classes", "op": "==", "value": True},
@@ -85,7 +85,7 @@ def test_uncertain_answer_lowers_the_conclusion():
 
 
 def test_two_rules_with_the_same_conclusion_are_combined():
-    # Contract 3 table: 0.48 + 0.5 × (1 − 0.48) = 0.74.
+    # MYCIN combination: 0.48 + 0.5 × (1 − 0.48) = 0.74.
     first = {"id": "R1", "if": [{"fact": "a", "op": "==", "value": True}], "then": "d", "cf": 0.8}
     second = {"id": "R2", "if": [{"fact": "b", "op": "==", "value": True}], "then": "d", "cf": 0.5}
     facts = {"a": {"value": True, "cf": 0.6}, "b": {"value": True, "cf": 1.0}}

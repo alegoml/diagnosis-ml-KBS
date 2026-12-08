@@ -1,7 +1,7 @@
 """Basic check of the knowledge-base files.
 
 Every .json file in the knowledge_base folder must be valid JSON and contain a list.
-The real rule tests (contract 2, "Rule tests") will be added by the team.
+The rules themselves are tested in test_rules.py and test_loader.py.
 """
 
 import json

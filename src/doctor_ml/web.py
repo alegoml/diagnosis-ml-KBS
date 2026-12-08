@@ -142,6 +142,7 @@ def why_asked(name: str, facts_by_name: dict, rules: list[dict]) -> str:
 # option the user gave. A question that is not there was answered "I don't know".
 
 def go_to(view: str, step: int = 0) -> None:
+    """Switch to a view (start, questions, report or knowledge) and clear old messages."""
     st.session_state["view"] = view
     st.session_state["step"] = step
     st.session_state.pop("error", None)
@@ -155,11 +156,13 @@ def change_one_answer(step: int) -> None:
 
 
 def start_again() -> None:
+    """Forget every answer and go back to the start page."""
     st.session_state["raw"] = {}
     go_to("start")
 
 
 def load_example(name: str) -> None:
+    """Load the answers of an example patient and open its report."""
     st.session_state["raw"] = dict(EXAMPLE_PATIENTS[name])
     go_to("report")
 
@@ -195,12 +198,13 @@ def submit_number(fact: dict, total: int) -> None:
 
 
 def go_back() -> None:
+    """Go to the previous question."""
     st.session_state.pop("error", None)
     st.session_state["step"] = max(0, st.session_state["step"] - 1)
 
 
 def read_answers(raw: dict, input_facts: list[dict]) -> dict:
-    """Turn the stored answers into facts (contract 3), leaving unknown facts out."""
+    """Turn the stored answers into facts for the engine, leaving unknown facts out."""
     answers = {}
     for fact in input_facts:
         if fact["name"] in raw:
@@ -267,6 +271,7 @@ def report_row(label: str, value_html: str) -> str:
 
 
 def reasoning_words(steps: list) -> str:
+    """The rules that led to a diagnosis, in order, e.g. "Rules OVF-01, then OVF-02"."""
     rule_ids = [step["rule"] for step in steps]
     if len(rule_ids) > 1:
         return "Rules " + ", then ".join(rule_ids)
@@ -303,6 +308,7 @@ def report_card_html(fact: dict, conclusion: dict, steps: list, rules_by_id: dic
 
 
 def dot_text(text: str) -> str:
+    """Escape backslashes and quotes so a text can go inside a Graphviz label."""
     return text.replace("\\", "\\\\").replace('"', '\\"')
 
 
@@ -354,6 +360,7 @@ REPORT_NOTE = ("Doctor ML is a rule-based expert system (Knowledge-Based Systems
 
 
 def summary_sentence(n_diagnoses: int) -> str:
+    """One sentence that says how many problems were found."""
     if n_diagnoses == 0:
         return "No rule found a problem in these answers."
     if n_diagnoses == 1:
@@ -431,7 +438,7 @@ def show_report(input_facts: list[dict], rules: list[dict], facts_by_name: dict)
 
     try:
         result = infer(rules, compute_facts(answers))
-    except NotImplementedError:  # raised while compute_facts() or infer() is not written
+    except NotImplementedError:  # a reasoning part that is missing never shows a traceback
         st.info("The diagnosis is not available yet: the reasoning part is not finished.")
         return
 
